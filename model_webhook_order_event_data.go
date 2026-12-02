@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -26,6 +26,10 @@ type WebhookOrderEventData struct {
 	// The previous published status. Null when the order had not been published before. A draft order is not visible on `/data/orders`, so its first event has no `from`.
 	From NullableString `json:"from,omitempty"`
 	To   *string        `json:"to,omitempty"`
+	// How the order ended. Null while it is still in progress. `to` is `Failed` for three different endings, and this field tells them apart. `Rejected` means the carrier refused the order. `Cancelled` means it was cancelled, by you, by us or by the carrier. `Failed` means we could not place it. It is always one of these words, never the carrier's text. `statusReason` says why. On a `numberPort`, `Rejected` means the port was rejected and `Completed` means it finished, in or out.
+	Outcome NullableString `json:"outcome,omitempty"`
+	// What a `data` order is for, the same as `type` on `/data/orders`. `Modify` is a speed change. Absent on a `numberPort`.
+	Type *string `json:"type,omitempty"`
 	// Why the order failed. Present only when `to` is `Failed`. On a `numberPort`, why it was rejected, withdrawn or cancelled.
 	StatusReason NullableString `json:"statusReason,omitempty"`
 	// On a `numberPort`, the port's own reference, as `GET /ports/{reference}` takes it. Absent on other order types.
@@ -39,8 +43,12 @@ type WebhookOrderEventData struct {
 	ScheduledFor NullableTime `json:"scheduledFor,omitempty"`
 	// On a port `out`, the industry response code we gave the gaining carrier. `000` means approved. Any other code says why it was refused.
 	PortOutResponseCode NullableString `json:"portOutResponseCode,omitempty"`
-	// What kind of order this is. `data` is a carrier connect/disconnect order on `/data/orders`. `numberPort` is a number moving between carriers. See `numbers`. A port OUT reaching `Completed` means the numbers have left you.
+	// What kind of order this is. `data` is a carrier connect/disconnect order on `/data/orders`. `numberPort` is a number moving between carriers. See `numbers`. A port OUT reaching `Completed` means the numbers have left you. `enterpriseEthernet` is an order placed on a quote with `POST /nbn/enterprise-ethernet/orders`, whose `orderId` `GET /nbn/enterprise-ethernet/orders/{orderId}` reads.
 	OrderType *string `json:"orderType,omitempty"`
+	// On an `enterpriseEthernet` order, the step this event is for. Ours are `submitted`, `accepted`, `rejected`, `placed` (we have placed it with the carrier), `completed` and `cancelled`; the rest are the carrier's. Absent on other order types.
+	EnterpriseEthernetStep *string `json:"enterpriseEthernetStep,omitempty"`
+	// On an `enterpriseEthernet` order, the quote it was placed on. Absent on other order types.
+	QuoteId *string `json:"quoteId,omitempty"`
 	// Which way a `numberPort` is moving the numbers. `in` brings them onto your account; `out` takes them off it. Present on `numberPort` only.  **Read this together with `to`.** On an `out` port, `Completed` means the numbers have LEFT you. That is the opposite of what `Completed` means on every other order. Branch on `direction`, not on the fact that something finished.
 	Direction *string `json:"direction,omitempty"`
 	// The carrier delivering the order. Null on a `numberPort`. A port has a losing carrier and a gaining one, and naming either as \"the network\" would be wrong half the time. See `losingCarrier` and `gainingCarrier`.
@@ -53,7 +61,17 @@ type WebhookOrderEventData struct {
 	OrderReference NullableString `json:"orderReference,omitempty"`
 	// The same value as `orderReference`, under the name your own reference has on trunks, numbers and services (`externalRef`).
 	SalesReference NullableString `json:"salesReference,omitempty"`
-	// The service the order produced, once one exists. Null until the carrier has allocated it. Expect it to be populated by the time the order reaches `Completed`. Always null on a `numberPort`, which moves an existing number rather than producing a service.
+	// On a `data` order, your own reference for the service, as you gave it in `externalRef` when you placed the order, or as the service holds it now. On a `numberPort`, the port's own `externalRef`, as you gave it in `POST /ports`. Null when there is none.
+	ExternalRef NullableString `json:"externalRef,omitempty"`
+	// Your own key-value pairs on this object. You can set at most 20 keys. Each key can be up to 40 letters, digits, `_`, `.` or `-`. Each value is text of up to 255 characters. We store them and send them back on reads and webhooks. We never act on them. A map you send replaces the one we hold. Send `{}` or null to clear it. An empty object when none is set.
+	Metadata *map[string]string `json:"metadata,omitempty"`
+	// The end user's number. On a `data` order, as `/data/orders` gives it. On a `numberPort`, the end user the port named in `endUser`, else the end user of its trunk or Residential Line. Null when there is none.
+	EndUser NullableString `json:"endUser,omitempty"`
+	// On a `numberPort`, the `sipUsername` of the trunk or Residential Line the numbers land on, or on a port `out` the one they leave from. Null when there is none. Absent on other order types.
+	Trunk NullableString `json:"trunk,omitempty"`
+	// On a `numberPort`, whether `trunk` is a trunk or a Residential Line, so you know whether to read it at `/trunks/{username}` or `/residential-lines/{username}`. Absent on other order types.
+	TrunkType NullableString `json:"trunkType,omitempty"`
+	// The service the order produced, once one exists. Null until the carrier has allocated it. Expect it to be populated by the time the order reaches `Completed`. On a `numberPort`, the same as `trunk`: the trunk or Residential Line the port is for.
 	ServiceId NullableString `json:"serviceId,omitempty"`
 	// The numbers on a `numberPort`, in E.164. Absent on other order types.
 	Numbers              []string `json:"numbers,omitempty"`
@@ -188,6 +206,81 @@ func (o *WebhookOrderEventData) HasTo() bool {
 // SetTo gets a reference to the given string and assigns it to the To field.
 func (o *WebhookOrderEventData) SetTo(v string) {
 	o.To = &v
+}
+
+// GetOutcome returns the Outcome field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookOrderEventData) GetOutcome() string {
+	if o == nil || IsNil(o.Outcome.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Outcome.Get()
+}
+
+// GetOutcomeOk returns a tuple with the Outcome field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookOrderEventData) GetOutcomeOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Outcome.Get(), o.Outcome.IsSet()
+}
+
+// HasOutcome returns a boolean if a field has been set.
+func (o *WebhookOrderEventData) HasOutcome() bool {
+	if o != nil && o.Outcome.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetOutcome gets a reference to the given NullableString and assigns it to the Outcome field.
+func (o *WebhookOrderEventData) SetOutcome(v string) {
+	o.Outcome.Set(&v)
+}
+
+// SetOutcomeNil sets the value for Outcome to be an explicit nil
+func (o *WebhookOrderEventData) SetOutcomeNil() {
+	o.Outcome.Set(nil)
+}
+
+// UnsetOutcome ensures that no value is present for Outcome, not even an explicit nil
+func (o *WebhookOrderEventData) UnsetOutcome() {
+	o.Outcome.Unset()
+}
+
+// GetType returns the Type field value if set, zero value otherwise.
+func (o *WebhookOrderEventData) GetType() string {
+	if o == nil || IsNil(o.Type) {
+		var ret string
+		return ret
+	}
+	return *o.Type
+}
+
+// GetTypeOk returns a tuple with the Type field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookOrderEventData) GetTypeOk() (*string, bool) {
+	if o == nil || IsNil(o.Type) {
+		return nil, false
+	}
+	return o.Type, true
+}
+
+// HasType returns a boolean if a field has been set.
+func (o *WebhookOrderEventData) HasType() bool {
+	if o != nil && !IsNil(o.Type) {
+		return true
+	}
+
+	return false
+}
+
+// SetType gets a reference to the given string and assigns it to the Type field.
+func (o *WebhookOrderEventData) SetType(v string) {
+	o.Type = &v
 }
 
 // GetStatusReason returns the StatusReason field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -512,6 +605,70 @@ func (o *WebhookOrderEventData) SetOrderType(v string) {
 	o.OrderType = &v
 }
 
+// GetEnterpriseEthernetStep returns the EnterpriseEthernetStep field value if set, zero value otherwise.
+func (o *WebhookOrderEventData) GetEnterpriseEthernetStep() string {
+	if o == nil || IsNil(o.EnterpriseEthernetStep) {
+		var ret string
+		return ret
+	}
+	return *o.EnterpriseEthernetStep
+}
+
+// GetEnterpriseEthernetStepOk returns a tuple with the EnterpriseEthernetStep field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookOrderEventData) GetEnterpriseEthernetStepOk() (*string, bool) {
+	if o == nil || IsNil(o.EnterpriseEthernetStep) {
+		return nil, false
+	}
+	return o.EnterpriseEthernetStep, true
+}
+
+// HasEnterpriseEthernetStep returns a boolean if a field has been set.
+func (o *WebhookOrderEventData) HasEnterpriseEthernetStep() bool {
+	if o != nil && !IsNil(o.EnterpriseEthernetStep) {
+		return true
+	}
+
+	return false
+}
+
+// SetEnterpriseEthernetStep gets a reference to the given string and assigns it to the EnterpriseEthernetStep field.
+func (o *WebhookOrderEventData) SetEnterpriseEthernetStep(v string) {
+	o.EnterpriseEthernetStep = &v
+}
+
+// GetQuoteId returns the QuoteId field value if set, zero value otherwise.
+func (o *WebhookOrderEventData) GetQuoteId() string {
+	if o == nil || IsNil(o.QuoteId) {
+		var ret string
+		return ret
+	}
+	return *o.QuoteId
+}
+
+// GetQuoteIdOk returns a tuple with the QuoteId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookOrderEventData) GetQuoteIdOk() (*string, bool) {
+	if o == nil || IsNil(o.QuoteId) {
+		return nil, false
+	}
+	return o.QuoteId, true
+}
+
+// HasQuoteId returns a boolean if a field has been set.
+func (o *WebhookOrderEventData) HasQuoteId() bool {
+	if o != nil && !IsNil(o.QuoteId) {
+		return true
+	}
+
+	return false
+}
+
+// SetQuoteId gets a reference to the given string and assigns it to the QuoteId field.
+func (o *WebhookOrderEventData) SetQuoteId(v string) {
+	o.QuoteId = &v
+}
+
 // GetDirection returns the Direction field value if set, zero value otherwise.
 func (o *WebhookOrderEventData) GetDirection() string {
 	if o == nil || IsNil(o.Direction) {
@@ -759,6 +916,210 @@ func (o *WebhookOrderEventData) UnsetSalesReference() {
 	o.SalesReference.Unset()
 }
 
+// GetExternalRef returns the ExternalRef field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookOrderEventData) GetExternalRef() string {
+	if o == nil || IsNil(o.ExternalRef.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ExternalRef.Get()
+}
+
+// GetExternalRefOk returns a tuple with the ExternalRef field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookOrderEventData) GetExternalRefOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ExternalRef.Get(), o.ExternalRef.IsSet()
+}
+
+// HasExternalRef returns a boolean if a field has been set.
+func (o *WebhookOrderEventData) HasExternalRef() bool {
+	if o != nil && o.ExternalRef.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetExternalRef gets a reference to the given NullableString and assigns it to the ExternalRef field.
+func (o *WebhookOrderEventData) SetExternalRef(v string) {
+	o.ExternalRef.Set(&v)
+}
+
+// SetExternalRefNil sets the value for ExternalRef to be an explicit nil
+func (o *WebhookOrderEventData) SetExternalRefNil() {
+	o.ExternalRef.Set(nil)
+}
+
+// UnsetExternalRef ensures that no value is present for ExternalRef, not even an explicit nil
+func (o *WebhookOrderEventData) UnsetExternalRef() {
+	o.ExternalRef.Unset()
+}
+
+// GetMetadata returns the Metadata field value if set, zero value otherwise.
+func (o *WebhookOrderEventData) GetMetadata() map[string]string {
+	if o == nil || IsNil(o.Metadata) {
+		var ret map[string]string
+		return ret
+	}
+	return *o.Metadata
+}
+
+// GetMetadataOk returns a tuple with the Metadata field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookOrderEventData) GetMetadataOk() (*map[string]string, bool) {
+	if o == nil || IsNil(o.Metadata) {
+		return nil, false
+	}
+	return o.Metadata, true
+}
+
+// HasMetadata returns a boolean if a field has been set.
+func (o *WebhookOrderEventData) HasMetadata() bool {
+	if o != nil && !IsNil(o.Metadata) {
+		return true
+	}
+
+	return false
+}
+
+// SetMetadata gets a reference to the given map[string]string and assigns it to the Metadata field.
+func (o *WebhookOrderEventData) SetMetadata(v map[string]string) {
+	o.Metadata = &v
+}
+
+// GetEndUser returns the EndUser field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookOrderEventData) GetEndUser() string {
+	if o == nil || IsNil(o.EndUser.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.EndUser.Get()
+}
+
+// GetEndUserOk returns a tuple with the EndUser field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookOrderEventData) GetEndUserOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.EndUser.Get(), o.EndUser.IsSet()
+}
+
+// HasEndUser returns a boolean if a field has been set.
+func (o *WebhookOrderEventData) HasEndUser() bool {
+	if o != nil && o.EndUser.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetEndUser gets a reference to the given NullableString and assigns it to the EndUser field.
+func (o *WebhookOrderEventData) SetEndUser(v string) {
+	o.EndUser.Set(&v)
+}
+
+// SetEndUserNil sets the value for EndUser to be an explicit nil
+func (o *WebhookOrderEventData) SetEndUserNil() {
+	o.EndUser.Set(nil)
+}
+
+// UnsetEndUser ensures that no value is present for EndUser, not even an explicit nil
+func (o *WebhookOrderEventData) UnsetEndUser() {
+	o.EndUser.Unset()
+}
+
+// GetTrunk returns the Trunk field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookOrderEventData) GetTrunk() string {
+	if o == nil || IsNil(o.Trunk.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Trunk.Get()
+}
+
+// GetTrunkOk returns a tuple with the Trunk field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookOrderEventData) GetTrunkOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Trunk.Get(), o.Trunk.IsSet()
+}
+
+// HasTrunk returns a boolean if a field has been set.
+func (o *WebhookOrderEventData) HasTrunk() bool {
+	if o != nil && o.Trunk.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetTrunk gets a reference to the given NullableString and assigns it to the Trunk field.
+func (o *WebhookOrderEventData) SetTrunk(v string) {
+	o.Trunk.Set(&v)
+}
+
+// SetTrunkNil sets the value for Trunk to be an explicit nil
+func (o *WebhookOrderEventData) SetTrunkNil() {
+	o.Trunk.Set(nil)
+}
+
+// UnsetTrunk ensures that no value is present for Trunk, not even an explicit nil
+func (o *WebhookOrderEventData) UnsetTrunk() {
+	o.Trunk.Unset()
+}
+
+// GetTrunkType returns the TrunkType field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookOrderEventData) GetTrunkType() string {
+	if o == nil || IsNil(o.TrunkType.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.TrunkType.Get()
+}
+
+// GetTrunkTypeOk returns a tuple with the TrunkType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookOrderEventData) GetTrunkTypeOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.TrunkType.Get(), o.TrunkType.IsSet()
+}
+
+// HasTrunkType returns a boolean if a field has been set.
+func (o *WebhookOrderEventData) HasTrunkType() bool {
+	if o != nil && o.TrunkType.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetTrunkType gets a reference to the given NullableString and assigns it to the TrunkType field.
+func (o *WebhookOrderEventData) SetTrunkType(v string) {
+	o.TrunkType.Set(&v)
+}
+
+// SetTrunkTypeNil sets the value for TrunkType to be an explicit nil
+func (o *WebhookOrderEventData) SetTrunkTypeNil() {
+	o.TrunkType.Set(nil)
+}
+
+// UnsetTrunkType ensures that no value is present for TrunkType, not even an explicit nil
+func (o *WebhookOrderEventData) UnsetTrunkType() {
+	o.TrunkType.Unset()
+}
+
 // GetServiceId returns the ServiceId field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *WebhookOrderEventData) GetServiceId() string {
 	if o == nil || IsNil(o.ServiceId.Get()) {
@@ -853,6 +1214,12 @@ func (o WebhookOrderEventData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.To) {
 		toSerialize["to"] = o.To
 	}
+	if o.Outcome.IsSet() {
+		toSerialize["outcome"] = o.Outcome.Get()
+	}
+	if !IsNil(o.Type) {
+		toSerialize["type"] = o.Type
+	}
 	if o.StatusReason.IsSet() {
 		toSerialize["statusReason"] = o.StatusReason.Get()
 	}
@@ -877,6 +1244,12 @@ func (o WebhookOrderEventData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.OrderType) {
 		toSerialize["orderType"] = o.OrderType
 	}
+	if !IsNil(o.EnterpriseEthernetStep) {
+		toSerialize["enterpriseEthernetStep"] = o.EnterpriseEthernetStep
+	}
+	if !IsNil(o.QuoteId) {
+		toSerialize["quoteId"] = o.QuoteId
+	}
 	if !IsNil(o.Direction) {
 		toSerialize["direction"] = o.Direction
 	}
@@ -894,6 +1267,21 @@ func (o WebhookOrderEventData) ToMap() (map[string]interface{}, error) {
 	}
 	if o.SalesReference.IsSet() {
 		toSerialize["salesReference"] = o.SalesReference.Get()
+	}
+	if o.ExternalRef.IsSet() {
+		toSerialize["externalRef"] = o.ExternalRef.Get()
+	}
+	if !IsNil(o.Metadata) {
+		toSerialize["metadata"] = o.Metadata
+	}
+	if o.EndUser.IsSet() {
+		toSerialize["endUser"] = o.EndUser.Get()
+	}
+	if o.Trunk.IsSet() {
+		toSerialize["trunk"] = o.Trunk.Get()
+	}
+	if o.TrunkType.IsSet() {
+		toSerialize["trunkType"] = o.TrunkType.Get()
 	}
 	if o.ServiceId.IsSet() {
 		toSerialize["serviceId"] = o.ServiceId.Get()
@@ -926,6 +1314,8 @@ func (o *WebhookOrderEventData) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "orderId")
 		delete(additionalProperties, "from")
 		delete(additionalProperties, "to")
+		delete(additionalProperties, "outcome")
+		delete(additionalProperties, "type")
 		delete(additionalProperties, "statusReason")
 		delete(additionalProperties, "portReference")
 		delete(additionalProperties, "step")
@@ -934,12 +1324,19 @@ func (o *WebhookOrderEventData) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "scheduledFor")
 		delete(additionalProperties, "portOutResponseCode")
 		delete(additionalProperties, "orderType")
+		delete(additionalProperties, "enterpriseEthernetStep")
+		delete(additionalProperties, "quoteId")
 		delete(additionalProperties, "direction")
 		delete(additionalProperties, "network")
 		delete(additionalProperties, "losingCarrier")
 		delete(additionalProperties, "gainingCarrier")
 		delete(additionalProperties, "orderReference")
 		delete(additionalProperties, "salesReference")
+		delete(additionalProperties, "externalRef")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "endUser")
+		delete(additionalProperties, "trunk")
+		delete(additionalProperties, "trunkType")
 		delete(additionalProperties, "serviceId")
 		delete(additionalProperties, "numbers")
 		o.AdditionalProperties = additionalProperties

@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -21,8 +21,15 @@ var _ MappedNullable = &DataServiceQualificationAvailablePlansInner{}
 
 // DataServiceQualificationAvailablePlansInner struct for DataServiceQualificationAvailablePlansInner
 type DataServiceQualificationAvailablePlansInner struct {
-	Sku                  string `json:"sku"`
-	Name                 string `json:"name"`
+	// The plan's SKU. Send it as `bandwidthProductSku` on an order.
+	Sku  string `json:"sku"`
+	Name string `json:"name"`
+	// The plan's advertised download speed in Mbps, from the product it sells as. Null when `productSku` is null.
+	DownloadMbps NullableInt32 `json:"downloadMbps"`
+	// The plan's advertised upload speed in Mbps, from the product it sells as. Null when `productSku` is null.
+	UploadMbps NullableInt32 `json:"uploadMbps"`
+	// The product the plan sells as. Your price for it is the row with this `productSku` on `GET /account/pricing`. Null for a plan we have not yet linked to a product.
+	ProductSku           NullableString `json:"productSku"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -32,10 +39,13 @@ type _DataServiceQualificationAvailablePlansInner DataServiceQualificationAvaila
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewDataServiceQualificationAvailablePlansInner(sku string, name string) *DataServiceQualificationAvailablePlansInner {
+func NewDataServiceQualificationAvailablePlansInner(sku string, name string, downloadMbps NullableInt32, uploadMbps NullableInt32, productSku NullableString) *DataServiceQualificationAvailablePlansInner {
 	this := DataServiceQualificationAvailablePlansInner{}
 	this.Sku = sku
 	this.Name = name
+	this.DownloadMbps = downloadMbps
+	this.UploadMbps = uploadMbps
+	this.ProductSku = productSku
 	return &this
 }
 
@@ -95,6 +105,84 @@ func (o *DataServiceQualificationAvailablePlansInner) SetName(v string) {
 	o.Name = v
 }
 
+// GetDownloadMbps returns the DownloadMbps field value
+// If the value is explicit nil, the zero value for int32 will be returned
+func (o *DataServiceQualificationAvailablePlansInner) GetDownloadMbps() int32 {
+	if o == nil || o.DownloadMbps.Get() == nil {
+		var ret int32
+		return ret
+	}
+
+	return *o.DownloadMbps.Get()
+}
+
+// GetDownloadMbpsOk returns a tuple with the DownloadMbps field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *DataServiceQualificationAvailablePlansInner) GetDownloadMbpsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.DownloadMbps.Get(), o.DownloadMbps.IsSet()
+}
+
+// SetDownloadMbps sets field value
+func (o *DataServiceQualificationAvailablePlansInner) SetDownloadMbps(v int32) {
+	o.DownloadMbps.Set(&v)
+}
+
+// GetUploadMbps returns the UploadMbps field value
+// If the value is explicit nil, the zero value for int32 will be returned
+func (o *DataServiceQualificationAvailablePlansInner) GetUploadMbps() int32 {
+	if o == nil || o.UploadMbps.Get() == nil {
+		var ret int32
+		return ret
+	}
+
+	return *o.UploadMbps.Get()
+}
+
+// GetUploadMbpsOk returns a tuple with the UploadMbps field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *DataServiceQualificationAvailablePlansInner) GetUploadMbpsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.UploadMbps.Get(), o.UploadMbps.IsSet()
+}
+
+// SetUploadMbps sets field value
+func (o *DataServiceQualificationAvailablePlansInner) SetUploadMbps(v int32) {
+	o.UploadMbps.Set(&v)
+}
+
+// GetProductSku returns the ProductSku field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *DataServiceQualificationAvailablePlansInner) GetProductSku() string {
+	if o == nil || o.ProductSku.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.ProductSku.Get()
+}
+
+// GetProductSkuOk returns a tuple with the ProductSku field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *DataServiceQualificationAvailablePlansInner) GetProductSkuOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ProductSku.Get(), o.ProductSku.IsSet()
+}
+
+// SetProductSku sets field value
+func (o *DataServiceQualificationAvailablePlansInner) SetProductSku(v string) {
+	o.ProductSku.Set(&v)
+}
+
 func (o DataServiceQualificationAvailablePlansInner) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -107,6 +195,9 @@ func (o DataServiceQualificationAvailablePlansInner) ToMap() (map[string]interfa
 	toSerialize := map[string]interface{}{}
 	toSerialize["sku"] = o.Sku
 	toSerialize["name"] = o.Name
+	toSerialize["downloadMbps"] = o.DownloadMbps.Get()
+	toSerialize["uploadMbps"] = o.UploadMbps.Get()
+	toSerialize["productSku"] = o.ProductSku.Get()
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -122,6 +213,9 @@ func (o *DataServiceQualificationAvailablePlansInner) UnmarshalJSON(data []byte)
 	requiredProperties := []string{
 		"sku",
 		"name",
+		"downloadMbps",
+		"uploadMbps",
+		"productSku",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -153,6 +247,9 @@ func (o *DataServiceQualificationAvailablePlansInner) UnmarshalJSON(data []byte)
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "sku")
 		delete(additionalProperties, "name")
+		delete(additionalProperties, "downloadMbps")
+		delete(additionalProperties, "uploadMbps")
+		delete(additionalProperties, "productSku")
 		o.AdditionalProperties = additionalProperties
 	}
 

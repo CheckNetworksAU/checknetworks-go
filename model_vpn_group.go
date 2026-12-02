@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -30,7 +30,7 @@ type VpnGroup struct {
 	// For a `split` group, the networks its users reach through the tunnel, as CIDRs. A bare address is a /32. Empty for a `full` group.
 	Destinations []string       `json:"destinations"`
 	Notes        NullableString `json:"notes"`
-	// The group's own public address on the internet, when we have given it one (billed monthly). Ask support for one.
+	// The group's own public address on the internet, when it has one (billed monthly). Add one with `POST /vpn/groups/{id}/dedicated-ip`, and release it with `DELETE` on the same path. Null when it has none.
 	DedicatedEgressIp NullableString `json:"dedicatedEgressIp"`
 	// The group's users, not counting removed ones.
 	UserCount            int32        `json:"userCount"`

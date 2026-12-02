@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -16,40 +16,40 @@ import (
 	"fmt"
 )
 
-// checks if the SipTrunkConnection type satisfies the MappedNullable interface at compile time
-var _ MappedNullable = &SipTrunkConnection{}
+// checks if the ConnectionDetails type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &ConnectionDetails{}
 
-// SipTrunkConnection What a PBX needs to connect to the trunk, as the portal's Trunk Configuration panel shows it.
-type SipTrunkConnection struct {
-	// The host name the PBX registers to and sends calls to.
+// ConnectionDetails What a PBX, ATA or phone needs to connect to a trunk or Residential Line, as the portal's Trunk Configuration panel shows it.
+type ConnectionDetails struct {
+	// The host name the device registers to and sends calls to.
 	Registrar NullableString `json:"registrar"`
 	// The SIP port for UDP and TCP.
 	UdpTcpPort int32 `json:"udpTcpPort"`
 	// The SIP port for TLS.
 	TlsPort int32 `json:"tlsPort"`
-	// Whether the trunk requires SRTP. When it does, the PBX must use TLS on `tlsPort`.
+	// Whether SRTP is required. When it is, the device must use TLS on `tlsPort`.
 	SrtpRequired bool `json:"srtpRequired"`
 	// The codecs offered, in preference order.
 	Codecs []string `json:"codecs"`
-	// How DTMF digits travel between the network and the PBX.
+	// How DTMF digits travel between the network and the device.
 	DtmfMode string `json:"dtmfMode"`
 	// A warning when `dtmfMode` is `inband`, which loses digits on some calls. Null otherwise.
 	DtmfWarning NullableString `json:"dtmfWarning"`
 	// How an Australian number is written on calls delivered to a trunk. `national` is `0` plus the national number (`0755501234`). `international` is the international number with a plus (`+61755501234`). `internationalDigits` is the international digits only, with no plus (`61755501234`).
 	NumberFormat string `json:"numberFormat"`
-	// The addresses to allow through your firewall for this trunk, read from DNS. Returned by `GET /trunks/{username}` only, not on the list. Empty when DNS could not be read.
+	// The addresses to allow through your firewall, read from DNS. Returned by the single read only (`GET /trunks/{username}` or `GET /residential-lines/{username}`), not on a list. Empty when DNS could not be read.
 	AllowList            []string `json:"allowList,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
-type _SipTrunkConnection SipTrunkConnection
+type _ConnectionDetails ConnectionDetails
 
-// NewSipTrunkConnection instantiates a new SipTrunkConnection object
+// NewConnectionDetails instantiates a new ConnectionDetails object
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewSipTrunkConnection(registrar NullableString, udpTcpPort int32, tlsPort int32, srtpRequired bool, codecs []string, dtmfMode string, dtmfWarning NullableString, numberFormat string) *SipTrunkConnection {
-	this := SipTrunkConnection{}
+func NewConnectionDetails(registrar NullableString, udpTcpPort int32, tlsPort int32, srtpRequired bool, codecs []string, dtmfMode string, dtmfWarning NullableString, numberFormat string) *ConnectionDetails {
+	this := ConnectionDetails{}
 	this.Registrar = registrar
 	this.UdpTcpPort = udpTcpPort
 	this.TlsPort = tlsPort
@@ -61,17 +61,17 @@ func NewSipTrunkConnection(registrar NullableString, udpTcpPort int32, tlsPort i
 	return &this
 }
 
-// NewSipTrunkConnectionWithDefaults instantiates a new SipTrunkConnection object
+// NewConnectionDetailsWithDefaults instantiates a new ConnectionDetails object
 // This constructor will only assign default values to properties that have it defined,
 // but it doesn't guarantee that properties required by API are set
-func NewSipTrunkConnectionWithDefaults() *SipTrunkConnection {
-	this := SipTrunkConnection{}
+func NewConnectionDetailsWithDefaults() *ConnectionDetails {
+	this := ConnectionDetails{}
 	return &this
 }
 
 // GetRegistrar returns the Registrar field value
 // If the value is explicit nil, the zero value for string will be returned
-func (o *SipTrunkConnection) GetRegistrar() string {
+func (o *ConnectionDetails) GetRegistrar() string {
 	if o == nil || o.Registrar.Get() == nil {
 		var ret string
 		return ret
@@ -83,7 +83,7 @@ func (o *SipTrunkConnection) GetRegistrar() string {
 // GetRegistrarOk returns a tuple with the Registrar field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *SipTrunkConnection) GetRegistrarOk() (*string, bool) {
+func (o *ConnectionDetails) GetRegistrarOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -91,12 +91,12 @@ func (o *SipTrunkConnection) GetRegistrarOk() (*string, bool) {
 }
 
 // SetRegistrar sets field value
-func (o *SipTrunkConnection) SetRegistrar(v string) {
+func (o *ConnectionDetails) SetRegistrar(v string) {
 	o.Registrar.Set(&v)
 }
 
 // GetUdpTcpPort returns the UdpTcpPort field value
-func (o *SipTrunkConnection) GetUdpTcpPort() int32 {
+func (o *ConnectionDetails) GetUdpTcpPort() int32 {
 	if o == nil {
 		var ret int32
 		return ret
@@ -107,7 +107,7 @@ func (o *SipTrunkConnection) GetUdpTcpPort() int32 {
 
 // GetUdpTcpPortOk returns a tuple with the UdpTcpPort field value
 // and a boolean to check if the value has been set.
-func (o *SipTrunkConnection) GetUdpTcpPortOk() (*int32, bool) {
+func (o *ConnectionDetails) GetUdpTcpPortOk() (*int32, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -115,12 +115,12 @@ func (o *SipTrunkConnection) GetUdpTcpPortOk() (*int32, bool) {
 }
 
 // SetUdpTcpPort sets field value
-func (o *SipTrunkConnection) SetUdpTcpPort(v int32) {
+func (o *ConnectionDetails) SetUdpTcpPort(v int32) {
 	o.UdpTcpPort = v
 }
 
 // GetTlsPort returns the TlsPort field value
-func (o *SipTrunkConnection) GetTlsPort() int32 {
+func (o *ConnectionDetails) GetTlsPort() int32 {
 	if o == nil {
 		var ret int32
 		return ret
@@ -131,7 +131,7 @@ func (o *SipTrunkConnection) GetTlsPort() int32 {
 
 // GetTlsPortOk returns a tuple with the TlsPort field value
 // and a boolean to check if the value has been set.
-func (o *SipTrunkConnection) GetTlsPortOk() (*int32, bool) {
+func (o *ConnectionDetails) GetTlsPortOk() (*int32, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -139,12 +139,12 @@ func (o *SipTrunkConnection) GetTlsPortOk() (*int32, bool) {
 }
 
 // SetTlsPort sets field value
-func (o *SipTrunkConnection) SetTlsPort(v int32) {
+func (o *ConnectionDetails) SetTlsPort(v int32) {
 	o.TlsPort = v
 }
 
 // GetSrtpRequired returns the SrtpRequired field value
-func (o *SipTrunkConnection) GetSrtpRequired() bool {
+func (o *ConnectionDetails) GetSrtpRequired() bool {
 	if o == nil {
 		var ret bool
 		return ret
@@ -155,7 +155,7 @@ func (o *SipTrunkConnection) GetSrtpRequired() bool {
 
 // GetSrtpRequiredOk returns a tuple with the SrtpRequired field value
 // and a boolean to check if the value has been set.
-func (o *SipTrunkConnection) GetSrtpRequiredOk() (*bool, bool) {
+func (o *ConnectionDetails) GetSrtpRequiredOk() (*bool, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -163,12 +163,12 @@ func (o *SipTrunkConnection) GetSrtpRequiredOk() (*bool, bool) {
 }
 
 // SetSrtpRequired sets field value
-func (o *SipTrunkConnection) SetSrtpRequired(v bool) {
+func (o *ConnectionDetails) SetSrtpRequired(v bool) {
 	o.SrtpRequired = v
 }
 
 // GetCodecs returns the Codecs field value
-func (o *SipTrunkConnection) GetCodecs() []string {
+func (o *ConnectionDetails) GetCodecs() []string {
 	if o == nil {
 		var ret []string
 		return ret
@@ -179,7 +179,7 @@ func (o *SipTrunkConnection) GetCodecs() []string {
 
 // GetCodecsOk returns a tuple with the Codecs field value
 // and a boolean to check if the value has been set.
-func (o *SipTrunkConnection) GetCodecsOk() ([]string, bool) {
+func (o *ConnectionDetails) GetCodecsOk() ([]string, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -187,12 +187,12 @@ func (o *SipTrunkConnection) GetCodecsOk() ([]string, bool) {
 }
 
 // SetCodecs sets field value
-func (o *SipTrunkConnection) SetCodecs(v []string) {
+func (o *ConnectionDetails) SetCodecs(v []string) {
 	o.Codecs = v
 }
 
 // GetDtmfMode returns the DtmfMode field value
-func (o *SipTrunkConnection) GetDtmfMode() string {
+func (o *ConnectionDetails) GetDtmfMode() string {
 	if o == nil {
 		var ret string
 		return ret
@@ -203,7 +203,7 @@ func (o *SipTrunkConnection) GetDtmfMode() string {
 
 // GetDtmfModeOk returns a tuple with the DtmfMode field value
 // and a boolean to check if the value has been set.
-func (o *SipTrunkConnection) GetDtmfModeOk() (*string, bool) {
+func (o *ConnectionDetails) GetDtmfModeOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -211,13 +211,13 @@ func (o *SipTrunkConnection) GetDtmfModeOk() (*string, bool) {
 }
 
 // SetDtmfMode sets field value
-func (o *SipTrunkConnection) SetDtmfMode(v string) {
+func (o *ConnectionDetails) SetDtmfMode(v string) {
 	o.DtmfMode = v
 }
 
 // GetDtmfWarning returns the DtmfWarning field value
 // If the value is explicit nil, the zero value for string will be returned
-func (o *SipTrunkConnection) GetDtmfWarning() string {
+func (o *ConnectionDetails) GetDtmfWarning() string {
 	if o == nil || o.DtmfWarning.Get() == nil {
 		var ret string
 		return ret
@@ -229,7 +229,7 @@ func (o *SipTrunkConnection) GetDtmfWarning() string {
 // GetDtmfWarningOk returns a tuple with the DtmfWarning field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *SipTrunkConnection) GetDtmfWarningOk() (*string, bool) {
+func (o *ConnectionDetails) GetDtmfWarningOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -237,12 +237,12 @@ func (o *SipTrunkConnection) GetDtmfWarningOk() (*string, bool) {
 }
 
 // SetDtmfWarning sets field value
-func (o *SipTrunkConnection) SetDtmfWarning(v string) {
+func (o *ConnectionDetails) SetDtmfWarning(v string) {
 	o.DtmfWarning.Set(&v)
 }
 
 // GetNumberFormat returns the NumberFormat field value
-func (o *SipTrunkConnection) GetNumberFormat() string {
+func (o *ConnectionDetails) GetNumberFormat() string {
 	if o == nil {
 		var ret string
 		return ret
@@ -253,7 +253,7 @@ func (o *SipTrunkConnection) GetNumberFormat() string {
 
 // GetNumberFormatOk returns a tuple with the NumberFormat field value
 // and a boolean to check if the value has been set.
-func (o *SipTrunkConnection) GetNumberFormatOk() (*string, bool) {
+func (o *ConnectionDetails) GetNumberFormatOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -261,12 +261,12 @@ func (o *SipTrunkConnection) GetNumberFormatOk() (*string, bool) {
 }
 
 // SetNumberFormat sets field value
-func (o *SipTrunkConnection) SetNumberFormat(v string) {
+func (o *ConnectionDetails) SetNumberFormat(v string) {
 	o.NumberFormat = v
 }
 
 // GetAllowList returns the AllowList field value if set, zero value otherwise.
-func (o *SipTrunkConnection) GetAllowList() []string {
+func (o *ConnectionDetails) GetAllowList() []string {
 	if o == nil || IsNil(o.AllowList) {
 		var ret []string
 		return ret
@@ -276,7 +276,7 @@ func (o *SipTrunkConnection) GetAllowList() []string {
 
 // GetAllowListOk returns a tuple with the AllowList field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *SipTrunkConnection) GetAllowListOk() ([]string, bool) {
+func (o *ConnectionDetails) GetAllowListOk() ([]string, bool) {
 	if o == nil || IsNil(o.AllowList) {
 		return nil, false
 	}
@@ -284,7 +284,7 @@ func (o *SipTrunkConnection) GetAllowListOk() ([]string, bool) {
 }
 
 // HasAllowList returns a boolean if a field has been set.
-func (o *SipTrunkConnection) HasAllowList() bool {
+func (o *ConnectionDetails) HasAllowList() bool {
 	if o != nil && !IsNil(o.AllowList) {
 		return true
 	}
@@ -293,11 +293,11 @@ func (o *SipTrunkConnection) HasAllowList() bool {
 }
 
 // SetAllowList gets a reference to the given []string and assigns it to the AllowList field.
-func (o *SipTrunkConnection) SetAllowList(v []string) {
+func (o *ConnectionDetails) SetAllowList(v []string) {
 	o.AllowList = v
 }
 
-func (o SipTrunkConnection) MarshalJSON() ([]byte, error) {
+func (o ConnectionDetails) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
 		return []byte{}, err
@@ -305,7 +305,7 @@ func (o SipTrunkConnection) MarshalJSON() ([]byte, error) {
 	return json.Marshal(toSerialize)
 }
 
-func (o SipTrunkConnection) ToMap() (map[string]interface{}, error) {
+func (o ConnectionDetails) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["registrar"] = o.Registrar.Get()
 	toSerialize["udpTcpPort"] = o.UdpTcpPort
@@ -326,7 +326,7 @@ func (o SipTrunkConnection) ToMap() (map[string]interface{}, error) {
 	return toSerialize, nil
 }
 
-func (o *SipTrunkConnection) UnmarshalJSON(data []byte) (err error) {
+func (o *ConnectionDetails) UnmarshalJSON(data []byte) (err error) {
 	// This validates that all required properties are included in the JSON object
 	// by unmarshalling the object into a generic map with string keys and checking
 	// that every required field exists as a key in the generic map.
@@ -355,15 +355,15 @@ func (o *SipTrunkConnection) UnmarshalJSON(data []byte) (err error) {
 		}
 	}
 
-	varSipTrunkConnection := _SipTrunkConnection{}
+	varConnectionDetails := _ConnectionDetails{}
 
-	err = json.Unmarshal(data, &varSipTrunkConnection)
+	err = json.Unmarshal(data, &varConnectionDetails)
 
 	if err != nil {
 		return err
 	}
 
-	*o = SipTrunkConnection(varSipTrunkConnection)
+	*o = ConnectionDetails(varConnectionDetails)
 
 	additionalProperties := make(map[string]interface{})
 
@@ -383,38 +383,38 @@ func (o *SipTrunkConnection) UnmarshalJSON(data []byte) (err error) {
 	return err
 }
 
-type NullableSipTrunkConnection struct {
-	value *SipTrunkConnection
+type NullableConnectionDetails struct {
+	value *ConnectionDetails
 	isSet bool
 }
 
-func (v NullableSipTrunkConnection) Get() *SipTrunkConnection {
+func (v NullableConnectionDetails) Get() *ConnectionDetails {
 	return v.value
 }
 
-func (v *NullableSipTrunkConnection) Set(val *SipTrunkConnection) {
+func (v *NullableConnectionDetails) Set(val *ConnectionDetails) {
 	v.value = val
 	v.isSet = true
 }
 
-func (v NullableSipTrunkConnection) IsSet() bool {
+func (v NullableConnectionDetails) IsSet() bool {
 	return v.isSet
 }
 
-func (v *NullableSipTrunkConnection) Unset() {
+func (v *NullableConnectionDetails) Unset() {
 	v.value = nil
 	v.isSet = false
 }
 
-func NewNullableSipTrunkConnection(val *SipTrunkConnection) *NullableSipTrunkConnection {
-	return &NullableSipTrunkConnection{value: val, isSet: true}
+func NewNullableConnectionDetails(val *ConnectionDetails) *NullableConnectionDetails {
+	return &NullableConnectionDetails{value: val, isSet: true}
 }
 
-func (v NullableSipTrunkConnection) MarshalJSON() ([]byte, error) {
+func (v NullableConnectionDetails) MarshalJSON() ([]byte, error) {
 	return json.Marshal(v.value)
 }
 
-func (v *NullableSipTrunkConnection) UnmarshalJSON(src []byte) error {
+func (v *NullableConnectionDetails) UnmarshalJSON(src []byte) error {
 	v.isSet = true
 	return json.Unmarshal(src, &v.value)
 }

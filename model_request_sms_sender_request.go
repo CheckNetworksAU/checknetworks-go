@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -24,7 +24,12 @@ type RequestSmsSenderRequest struct {
 	// An E.164 number, or a sender ID of 3 to 11 letters and digits.
 	Sender string `json:"sender"`
 	// What the sender is for, for our team's check.
-	Notes                NullableString `json:"notes,omitempty"`
+	Notes NullableString `json:"notes,omitempty"`
+	// The end user the sender is for, by its public number. It must be one of your end users, and not archived. Any other number is a 422. Leave it out, or send null, to ask for your own.
+	EndUser NullableString `json:"endUser,omitempty"`
+	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks and residential lines count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
+	ExternalRef          NullableString        `json:"externalRef,omitempty" validate:"regexp=^[A-Za-z0-9_.\\-]+$"`
+	Metadata             NullableMetadataInput `json:"metadata,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -115,6 +120,135 @@ func (o *RequestSmsSenderRequest) UnsetNotes() {
 	o.Notes.Unset()
 }
 
+// GetEndUser returns the EndUser field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *RequestSmsSenderRequest) GetEndUser() string {
+	if o == nil || IsNil(o.EndUser.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.EndUser.Get()
+}
+
+// GetEndUserOk returns a tuple with the EndUser field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *RequestSmsSenderRequest) GetEndUserOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.EndUser.Get(), o.EndUser.IsSet()
+}
+
+// HasEndUser returns a boolean if a field has been set.
+func (o *RequestSmsSenderRequest) HasEndUser() bool {
+	if o != nil && o.EndUser.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetEndUser gets a reference to the given NullableString and assigns it to the EndUser field.
+func (o *RequestSmsSenderRequest) SetEndUser(v string) {
+	o.EndUser.Set(&v)
+}
+
+// SetEndUserNil sets the value for EndUser to be an explicit nil
+func (o *RequestSmsSenderRequest) SetEndUserNil() {
+	o.EndUser.Set(nil)
+}
+
+// UnsetEndUser ensures that no value is present for EndUser, not even an explicit nil
+func (o *RequestSmsSenderRequest) UnsetEndUser() {
+	o.EndUser.Unset()
+}
+
+// GetExternalRef returns the ExternalRef field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *RequestSmsSenderRequest) GetExternalRef() string {
+	if o == nil || IsNil(o.ExternalRef.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ExternalRef.Get()
+}
+
+// GetExternalRefOk returns a tuple with the ExternalRef field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *RequestSmsSenderRequest) GetExternalRefOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ExternalRef.Get(), o.ExternalRef.IsSet()
+}
+
+// HasExternalRef returns a boolean if a field has been set.
+func (o *RequestSmsSenderRequest) HasExternalRef() bool {
+	if o != nil && o.ExternalRef.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetExternalRef gets a reference to the given NullableString and assigns it to the ExternalRef field.
+func (o *RequestSmsSenderRequest) SetExternalRef(v string) {
+	o.ExternalRef.Set(&v)
+}
+
+// SetExternalRefNil sets the value for ExternalRef to be an explicit nil
+func (o *RequestSmsSenderRequest) SetExternalRefNil() {
+	o.ExternalRef.Set(nil)
+}
+
+// UnsetExternalRef ensures that no value is present for ExternalRef, not even an explicit nil
+func (o *RequestSmsSenderRequest) UnsetExternalRef() {
+	o.ExternalRef.Unset()
+}
+
+// GetMetadata returns the Metadata field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *RequestSmsSenderRequest) GetMetadata() MetadataInput {
+	if o == nil || IsNil(o.Metadata.Get()) {
+		var ret MetadataInput
+		return ret
+	}
+	return *o.Metadata.Get()
+}
+
+// GetMetadataOk returns a tuple with the Metadata field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *RequestSmsSenderRequest) GetMetadataOk() (*MetadataInput, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Metadata.Get(), o.Metadata.IsSet()
+}
+
+// HasMetadata returns a boolean if a field has been set.
+func (o *RequestSmsSenderRequest) HasMetadata() bool {
+	if o != nil && o.Metadata.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetMetadata gets a reference to the given NullableMetadataInput and assigns it to the Metadata field.
+func (o *RequestSmsSenderRequest) SetMetadata(v MetadataInput) {
+	o.Metadata.Set(&v)
+}
+
+// SetMetadataNil sets the value for Metadata to be an explicit nil
+func (o *RequestSmsSenderRequest) SetMetadataNil() {
+	o.Metadata.Set(nil)
+}
+
+// UnsetMetadata ensures that no value is present for Metadata, not even an explicit nil
+func (o *RequestSmsSenderRequest) UnsetMetadata() {
+	o.Metadata.Unset()
+}
+
 func (o RequestSmsSenderRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -128,6 +262,15 @@ func (o RequestSmsSenderRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize["sender"] = o.Sender
 	if o.Notes.IsSet() {
 		toSerialize["notes"] = o.Notes.Get()
+	}
+	if o.EndUser.IsSet() {
+		toSerialize["endUser"] = o.EndUser.Get()
+	}
+	if o.ExternalRef.IsSet() {
+		toSerialize["externalRef"] = o.ExternalRef.Get()
+	}
+	if o.Metadata.IsSet() {
+		toSerialize["metadata"] = o.Metadata.Get()
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -174,6 +317,9 @@ func (o *RequestSmsSenderRequest) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "sender")
 		delete(additionalProperties, "notes")
+		delete(additionalProperties, "endUser")
+		delete(additionalProperties, "externalRef")
+		delete(additionalProperties, "metadata")
 		o.AdditionalProperties = additionalProperties
 	}
 

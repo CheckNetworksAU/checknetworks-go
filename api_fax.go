@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -836,6 +836,221 @@ func (a *FaxAPIService) ListFaxesExecute(r ApiListFaxesRequest) (*ListFaxes200Re
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiReceiveSandboxTestFaxRequest struct {
+	ctx                          context.Context
+	ApiService                   *FaxAPIService
+	receiveSandboxTestFaxRequest *ReceiveSandboxTestFaxRequest
+	idempotencyKey               *string
+}
+
+func (r ApiReceiveSandboxTestFaxRequest) ReceiveSandboxTestFaxRequest(receiveSandboxTestFaxRequest ReceiveSandboxTestFaxRequest) ApiReceiveSandboxTestFaxRequest {
+	r.receiveSandboxTestFaxRequest = &receiveSandboxTestFaxRequest
+	return r
+}
+
+// Optional. Send a unique value for this operation, such as a UUID. A retry then never does the work twice. Send the same key and the same request again and you get the stored response, with &#x60;Idempotent-Replayed: true&#x60;. See Idempotency, above.
+func (r ApiReceiveSandboxTestFaxRequest) IdempotencyKey(idempotencyKey string) ApiReceiveSandboxTestFaxRequest {
+	r.idempotencyKey = &idempotencyKey
+	return r
+}
+
+func (r ApiReceiveSandboxTestFaxRequest) Execute() (*ReceiveSandboxTestFax202Response, *http.Response, error) {
+	return r.ApiService.ReceiveSandboxTestFaxExecute(r)
+}
+
+/*
+ReceiveSandboxTestFax Receive a Test Fax
+
+>**Required Scope(s):** fax:send
+
+**Sandbox only.** Call it on `https://api.checknetworks.dev`. Production
+answers `404`.
+
+A test fax arrives on one of your fax numbers a few seconds later. It
+carries a one-page sample document and comes from `61255500199`. It is
+received as a real fax is. We store it, route it as the number's fax
+settings say and add it to your fax history, and `fax.received` fires.
+The sandbox sends no email, so a fax routed to email reaches no inbox.
+
+The number must be one of yours and on a fax plan. A number that isn't
+yours answers `404`. One on no fax plan answers `422`.
+
+A key for one end user can use only a number on one of that end user's
+fax plans. Any other number answers `404`.
+
+The call answers `202` with the fax's id. Read it with
+`GET /fax/documents/{id}` once it has arrived.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiReceiveSandboxTestFaxRequest
+*/
+func (a *FaxAPIService) ReceiveSandboxTestFax(ctx context.Context) ApiReceiveSandboxTestFaxRequest {
+	return ApiReceiveSandboxTestFaxRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return ReceiveSandboxTestFax202Response
+func (a *FaxAPIService) ReceiveSandboxTestFaxExecute(r ApiReceiveSandboxTestFaxRequest) (*ReceiveSandboxTestFax202Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPost
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *ReceiveSandboxTestFax202Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "FaxAPIService.ReceiveSandboxTestFax")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/sandbox/fax/inbound"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.receiveSandboxTestFaxRequest == nil {
+		return localVarReturnValue, nil, reportError("receiveSandboxTestFaxRequest is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.idempotencyKey != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "Idempotency-Key", r.idempotencyKey, "simple", "")
+	}
+	// body params
+	localVarPostBody = r.receiveSandboxTestFaxRequest
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiSendFaxRequest struct {
 	ctx            context.Context
 	ApiService     *FaxAPIService
@@ -908,6 +1123,11 @@ A key for one end user sends only from a number on one of that end user's
 fax plans. Any other number is refused as a number on no plan. We record
 each fax against that end user and bill it to you as usual.
 
+A fax your own key sends from a number on an end user's fax plan is
+recorded against that end user too. It shows in their fax history and
+their webhook endpoints get its events. One from your own fax plan is
+recorded against no end user.
+
 Send `multipart/form-data`. Documents are PDF or TIFF only, at most 5 of
 them, each at most 10 MB. If the cover page is on in your fax settings, it
 goes first and shows the subject, note and `replyEmail`.
@@ -926,6 +1146,8 @@ The call answers `422` in these cases:
 - A document is the wrong type or too large.
 - There are too many documents.
 - A document fails the virus scan.
+
+In the [sandbox](https://api.checknetworks.tools/docs/start/sandbox/#fax), fax only the numbers set aside for fiction. Four of them have a fixed outcome. Any other destination answers `422` on `to`.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiSendFaxRequest
@@ -1126,17 +1348,6 @@ func (a *FaxAPIService) SendFaxExecute(r ApiSendFaxRequest) (*SendFax202Response
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 500 {
-			var v Error
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-			newErr.model = v
-			return localVarReturnValue, localVarHTTPResponse, newErr
-		}
-		if localVarHTTPResponse.StatusCode == 501 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

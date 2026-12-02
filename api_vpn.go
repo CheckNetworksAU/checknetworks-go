@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -208,6 +208,188 @@ func (a *VPNAPIService) DeleteVpnGroupExecute(r ApiDeleteVpnGroupRequest) (*http
 	return localVarHTTPResponse, nil
 }
 
+type ApiDeleteVpnGroupDedicatedIpRequest struct {
+	ctx            context.Context
+	ApiService     *VPNAPIService
+	id             string
+	idempotencyKey *string
+}
+
+// Optional. Send a unique value for this operation, such as a UUID. A retry then never does the work twice. Send the same key and the same request again and you get the stored response, with &#x60;Idempotent-Replayed: true&#x60;. See Idempotency, above.
+func (r ApiDeleteVpnGroupDedicatedIpRequest) IdempotencyKey(idempotencyKey string) ApiDeleteVpnGroupDedicatedIpRequest {
+	r.idempotencyKey = &idempotencyKey
+	return r
+}
+
+func (r ApiDeleteVpnGroupDedicatedIpRequest) Execute() (*http.Response, error) {
+	return r.ApiService.DeleteVpnGroupDedicatedIpExecute(r)
+}
+
+/*
+DeleteVpnGroupDedicatedIp Release a VPN Group's Dedicated IP
+
+Releases the group's dedicated egress address, as the portal's Release
+Dedicated IP does. Its monthly charge ends today, and its users' traffic
+leaves from our shared address again. A group with none answers `409`.
+If we can't release it just now, the call answers `503` and nothing
+changes. The address and its charge stay until you try again.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param id The group's id.
+	@return ApiDeleteVpnGroupDedicatedIpRequest
+*/
+func (a *VPNAPIService) DeleteVpnGroupDedicatedIp(ctx context.Context, id string) ApiDeleteVpnGroupDedicatedIpRequest {
+	return ApiDeleteVpnGroupDedicatedIpRequest{
+		ApiService: a,
+		ctx:        ctx,
+		id:         id,
+	}
+}
+
+// Execute executes the request
+func (a *VPNAPIService) DeleteVpnGroupDedicatedIpExecute(r ApiDeleteVpnGroupDedicatedIpRequest) (*http.Response, error) {
+	var (
+		localVarHTTPMethod = http.MethodDelete
+		localVarPostBody   interface{}
+		formFiles          []formFile
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "VPNAPIService.DeleteVpnGroupDedicatedIp")
+	if err != nil {
+		return nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/vpn/groups/{id}/dedicated-ip"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.idempotencyKey != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "Idempotency-Key", r.idempotencyKey, "simple", "")
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 409 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarHTTPResponse, newErr
+	}
+
+	return localVarHTTPResponse, nil
+}
+
 type ApiDeleteVpnUserRequest struct {
 	ctx            context.Context
 	ApiService     *VPNAPIService
@@ -230,7 +412,7 @@ DeleteVpnUser Remove a VPN User
 
 Revokes the user's certificate and stops its monthly charge, as the
 portal's Remove does. This cannot be undone. Order a new user to replace
-it.
+it. Its `externalRef` is let go, so a new user can take it at once.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id The user's id.
@@ -869,12 +1051,19 @@ func (a *VPNAPIService) GetVpnUserProfileExecute(r ApiGetVpnUserProfileRequest) 
 }
 
 type ApiGetVpnUsersRequest struct {
-	ctx        context.Context
-	ApiService *VPNAPIService
-	group      *string
-	endUser    *string
-	page       *int32
-	perPage    *int32
+	ctx         context.Context
+	ApiService  *VPNAPIService
+	externalRef *string
+	group       *string
+	endUser     *string
+	page        *int32
+	perPage     *int32
+}
+
+// Only the object holding this &#x60;externalRef&#x60;, matched exactly (case counts). Send up to 64 letters, digits, &#x60;_&#x60;, &#x60;.&#x60; or &#x60;-&#x60;. Any other value is refused with &#x60;422 - validation_failed&#x60;. A reference no object holds gives an empty list.
+func (r ApiGetVpnUsersRequest) ExternalRef(externalRef string) ApiGetVpnUsersRequest {
+	r.externalRef = &externalRef
+	return r
 }
 
 // Only this group&#39;s users, by the group&#39;s id. A group not on your account is &#x60;422&#x60;.
@@ -908,7 +1097,8 @@ func (r ApiGetVpnUsersRequest) Execute() (*GetVpnUsers200Response, *http.Respons
 /*
 GetVpnUsers List VPN Users
 
-Your VPN users, by name. Removed users are not listed.
+Your VPN users, by name. Removed users are not listed. Filter by
+`externalRef` for the user holding your own reference.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiGetVpnUsersRequest
@@ -942,6 +1132,9 @@ func (a *VPNAPIService) GetVpnUsersExecute(r ApiGetVpnUsersRequest) (*GetVpnUser
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
 
+	if r.externalRef != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "externalRef", r.externalRef, "form", "")
+	}
 	if r.group != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "group", r.group, "form", "")
 	}
@@ -1297,6 +1490,11 @@ A suspended user answers `409`. So does a move to an end user you bill
 while nothing prices a VPN user for them, such as a retail price or a
 markup.
 
+It also sets your own `externalRef` and `metadata` on the user. A
+suspended user can take them too, when the request changes nothing
+else. A reference another of your VPN users holds is a `422`, and
+nothing changes.
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id The user's id.
 	@return ApiPatchVpnUserRequest
@@ -1446,6 +1644,217 @@ func (a *VPNAPIService) PatchVpnUserExecute(r ApiPatchVpnUserRequest) (*GetVpnUs
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 500 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiPostVpnGroupDedicatedIpRequest struct {
+	ctx            context.Context
+	ApiService     *VPNAPIService
+	id             string
+	idempotencyKey *string
+}
+
+// **Required.** Send a unique value for this operation, such as a UUID. A retry then never does the work twice. Without it the request answers &#x60;400&#x60;. Send the same key and the same request again and you get the stored response, with &#x60;Idempotent-Replayed: true&#x60;. See Idempotency, above.
+func (r ApiPostVpnGroupDedicatedIpRequest) IdempotencyKey(idempotencyKey string) ApiPostVpnGroupDedicatedIpRequest {
+	r.idempotencyKey = &idempotencyKey
+	return r
+}
+
+func (r ApiPostVpnGroupDedicatedIpRequest) Execute() (*PostVpnGroupDedicatedIp200Response, *http.Response, error) {
+	return r.ApiService.PostVpnGroupDedicatedIpExecute(r)
+}
+
+/*
+PostVpnGroupDedicatedIp Add a Dedicated IP to a VPN Group
+
+Gives the group its own public egress address, the next free one we
+hold, as the portal's Add Dedicated IP does. Its users' internet traffic
+then leaves from that address. It is billed monthly from today at the
+price the answer shows.
+
+The answer is the group with its `dedicatedEgressIp`, and the monthly
+price. A group that already has one answers `409`. So does an order when
+no address is free just now. An account that may not order answers `403`
+with the reason. That is an account your account manager has not enabled
+for VPN, or one at its credit limit. If we can't add the address just
+now, the call answers `503` and nothing changes.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param id The group's id.
+	@return ApiPostVpnGroupDedicatedIpRequest
+*/
+func (a *VPNAPIService) PostVpnGroupDedicatedIp(ctx context.Context, id string) ApiPostVpnGroupDedicatedIpRequest {
+	return ApiPostVpnGroupDedicatedIpRequest{
+		ApiService: a,
+		ctx:        ctx,
+		id:         id,
+	}
+}
+
+// Execute executes the request
+//
+//	@return PostVpnGroupDedicatedIp200Response
+func (a *VPNAPIService) PostVpnGroupDedicatedIpExecute(r ApiPostVpnGroupDedicatedIpRequest) (*PostVpnGroupDedicatedIp200Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPost
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *PostVpnGroupDedicatedIp200Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "VPNAPIService.PostVpnGroupDedicatedIp")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/vpn/groups/{id}/dedicated-ip"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.idempotencyKey != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "Idempotency-Key", r.idempotencyKey, "simple", "")
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 409 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -1685,9 +2094,24 @@ While you bill your end users, seats for an end user you bill need a
 retail price for VPN users, either a price or a markup. Until you set
 one, the call answers `422` on `endUser`, saying what to set.
 
-We issue the users in the background, so the answer is `202`. They
-appear on `GET /vpn/users` as `provisioning` shortly after, and each
-profile is ready to download a minute or so later (`profileReady`).
+We issue the users in the background, so the answer is `202`. It gives
+each user's `id` at once. The user appears under that id on `GET
+/vpn/users/{id}` as `provisioning` shortly after, and its profile is
+ready to download a minute or so later (`profileReady`). The
+`vpn.userReady` event tells you when. Until the user is made, its id
+reads as `404`.
+
+If our staff suspend your account or the end user before the users are
+made, the order is dropped. The users are never made and their ids stay
+`404`. The `vpn.userOrderDropped` event names them, with your
+`externalRef` and `metadata` and the reason. Their `externalRef`s are
+free, so you can order again with them once the hold is lifted.
+
+Send the users as `names`, or as `users` when each needs your own
+`externalRef` and `metadata`. Send one or the other, not both. A
+reference another of your VPN users holds is a `422`, and so is one
+given to two users in the order. Nothing is ordered then. A retry after
+a lost answer can find the users with `GET /vpn/users?externalRef=`.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiPostVpnUsersRequest

@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -34,8 +34,12 @@ type SmsMessage struct {
 	// `delivered` and `failed` are final. `pending` means the message may still move: queued, awaiting a delivery receipt, or held for review; `statusReason` says which.
 	Status string `json:"status"`
 	// Present only where the status alone is ambiguous.
-	StatusReason         *string   `json:"statusReason,omitempty"`
-	SentAt               time.Time `json:"sentAt"`
+	StatusReason *string   `json:"statusReason,omitempty"`
+	SentAt       time.Time `json:"sentAt"`
+	// Our charge to you for this message, in dollars without GST: its rated price for all its segments. `0.00` for a message you received, and for one that failed and was never sent, as neither is billed. Null while a message you sent is still on its way or has no price yet, and always null to a key limited to one end user, which is never shown what we charge you. SMS is billed as one line per account on your invoice; `GET /usage/summary` adds these charges up by the number they were sent from.
+	ChargeExGst NullableString `json:"chargeExGst"`
+	// Whether `chargeExGst` can still change. SMS to Australian mobiles is priced by the month's volume: each message carries the band the month had reached when it was sent, and a message that takes the month into the next band reprices that month's messages not yet invoiced. So a sent message's charge is `true` until the invoice that bills it is issued, then `false`. `false` for a message that is never billed. Null to a key limited to one end user.
+	ChargeProvisional    NullableBool `json:"chargeProvisional"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -45,7 +49,7 @@ type _SmsMessage SmsMessage
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewSmsMessage(id string, direction string, from string, to string, message string, status string, sentAt time.Time) *SmsMessage {
+func NewSmsMessage(id string, direction string, from string, to string, message string, status string, sentAt time.Time, chargeExGst NullableString, chargeProvisional NullableBool) *SmsMessage {
 	this := SmsMessage{}
 	this.Id = id
 	this.Direction = direction
@@ -54,6 +58,8 @@ func NewSmsMessage(id string, direction string, from string, to string, message 
 	this.Message = message
 	this.Status = status
 	this.SentAt = sentAt
+	this.ChargeExGst = chargeExGst
+	this.ChargeProvisional = chargeProvisional
 	return &this
 }
 
@@ -265,6 +271,58 @@ func (o *SmsMessage) SetSentAt(v time.Time) {
 	o.SentAt = v
 }
 
+// GetChargeExGst returns the ChargeExGst field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *SmsMessage) GetChargeExGst() string {
+	if o == nil || o.ChargeExGst.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.ChargeExGst.Get()
+}
+
+// GetChargeExGstOk returns a tuple with the ChargeExGst field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *SmsMessage) GetChargeExGstOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ChargeExGst.Get(), o.ChargeExGst.IsSet()
+}
+
+// SetChargeExGst sets field value
+func (o *SmsMessage) SetChargeExGst(v string) {
+	o.ChargeExGst.Set(&v)
+}
+
+// GetChargeProvisional returns the ChargeProvisional field value
+// If the value is explicit nil, the zero value for bool will be returned
+func (o *SmsMessage) GetChargeProvisional() bool {
+	if o == nil || o.ChargeProvisional.Get() == nil {
+		var ret bool
+		return ret
+	}
+
+	return *o.ChargeProvisional.Get()
+}
+
+// GetChargeProvisionalOk returns a tuple with the ChargeProvisional field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *SmsMessage) GetChargeProvisionalOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ChargeProvisional.Get(), o.ChargeProvisional.IsSet()
+}
+
+// SetChargeProvisional sets field value
+func (o *SmsMessage) SetChargeProvisional(v bool) {
+	o.ChargeProvisional.Set(&v)
+}
+
 func (o SmsMessage) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -285,6 +343,8 @@ func (o SmsMessage) ToMap() (map[string]interface{}, error) {
 		toSerialize["statusReason"] = o.StatusReason
 	}
 	toSerialize["sentAt"] = o.SentAt
+	toSerialize["chargeExGst"] = o.ChargeExGst.Get()
+	toSerialize["chargeProvisional"] = o.ChargeProvisional.Get()
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -305,6 +365,8 @@ func (o *SmsMessage) UnmarshalJSON(data []byte) (err error) {
 		"message",
 		"status",
 		"sentAt",
+		"chargeExGst",
+		"chargeProvisional",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -342,6 +404,8 @@ func (o *SmsMessage) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "status")
 		delete(additionalProperties, "statusReason")
 		delete(additionalProperties, "sentAt")
+		delete(additionalProperties, "chargeExGst")
+		delete(additionalProperties, "chargeProvisional")
 		o.AdditionalProperties = additionalProperties
 	}
 

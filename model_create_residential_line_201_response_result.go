@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -26,12 +26,21 @@ type CreateResidentialLine201ResponseResult struct {
 	Name string `json:"name"`
 	// The line's SIP username, which its phone registers with. It is the line's identifier. Every `/residential-lines/{username}` endpoint addresses the line by this value. Call records and numbers name it in their `trunk` field with `trunkType: residentialLine`.
 	Username string `json:"username"`
+	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks and residential lines count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
+	ExternalRef NullableString `json:"externalRef,omitempty" validate:"regexp=^[A-Za-z0-9_.\\-]+$"`
+	// Your own key-value pairs on this object. You can set at most 20 keys. Each key can be up to 40 letters, digits, `_`, `.` or `-`. Each value is text of up to 255 characters. We store them and send them back on reads and webhooks. We never act on them. A map you send replaces the one we hold. Send `{}` or null to clear it. An empty object when none is set.
+	Metadata *map[string]string `json:"metadata,omitempty"`
 	// The SIP domain the line's phone registers to.
-	SipDomain NullableString `json:"sipDomain,omitempty"`
+	SipDomain  NullableString    `json:"sipDomain,omitempty"`
+	Connection ConnectionDetails `json:"connection"`
 	// The line's plan. `payg` meters calls. `ultimate` includes Australian calls to landlines and mobiles, for a higher monthly price.
 	Plan string `json:"plan"`
-	// The line's status. A suspended line makes and receives no calls, except 000 and an emergency callback within the hour.
+	// The product the line's plan bills against. Your price for it is the row with this `productSku` on `GET /account/pricing`. Null only while we have no product set up for the plan.
+	ProductSku NullableString `json:"productSku,omitempty"`
+	// The line's status. A suspended line makes and receives no calls, except 000 and an emergency callback within the hour. It keeps billing. See `suspendedBy`.
 	Status string `json:"status"`
+	// Who suspended the line, while `status` is `suspended`. `account` means you did, in the portal or with `POST /residential-lines/{username}/suspend`. You can resume it. `checkNetworks` means we placed a hold, for example for non-payment, or we suspended its end user. Only we lift it, and `POST /residential-lines/{username}/resume` answers 409. Null when the line is not suspended.
+	SuspendedBy NullableString `json:"suspendedBy,omitempty"`
 	// The end user this line is for, by its public number. Null for a line that is your own.
 	EndUser NullableString `json:"endUser,omitempty"`
 	// The line's live numbers, E.164 digits without the `+`.
@@ -56,10 +65,11 @@ type _CreateResidentialLine201ResponseResult CreateResidentialLine201ResponseRes
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCreateResidentialLine201ResponseResult(name string, username string, plan string, status string, numbers []string, awaitingNumber bool) *CreateResidentialLine201ResponseResult {
+func NewCreateResidentialLine201ResponseResult(name string, username string, connection ConnectionDetails, plan string, status string, numbers []string, awaitingNumber bool) *CreateResidentialLine201ResponseResult {
 	this := CreateResidentialLine201ResponseResult{}
 	this.Name = name
 	this.Username = username
+	this.Connection = connection
 	this.Plan = plan
 	this.Status = status
 	this.Numbers = numbers
@@ -123,6 +133,81 @@ func (o *CreateResidentialLine201ResponseResult) SetUsername(v string) {
 	o.Username = v
 }
 
+// GetExternalRef returns the ExternalRef field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *CreateResidentialLine201ResponseResult) GetExternalRef() string {
+	if o == nil || IsNil(o.ExternalRef.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ExternalRef.Get()
+}
+
+// GetExternalRefOk returns a tuple with the ExternalRef field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *CreateResidentialLine201ResponseResult) GetExternalRefOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ExternalRef.Get(), o.ExternalRef.IsSet()
+}
+
+// HasExternalRef returns a boolean if a field has been set.
+func (o *CreateResidentialLine201ResponseResult) HasExternalRef() bool {
+	if o != nil && o.ExternalRef.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetExternalRef gets a reference to the given NullableString and assigns it to the ExternalRef field.
+func (o *CreateResidentialLine201ResponseResult) SetExternalRef(v string) {
+	o.ExternalRef.Set(&v)
+}
+
+// SetExternalRefNil sets the value for ExternalRef to be an explicit nil
+func (o *CreateResidentialLine201ResponseResult) SetExternalRefNil() {
+	o.ExternalRef.Set(nil)
+}
+
+// UnsetExternalRef ensures that no value is present for ExternalRef, not even an explicit nil
+func (o *CreateResidentialLine201ResponseResult) UnsetExternalRef() {
+	o.ExternalRef.Unset()
+}
+
+// GetMetadata returns the Metadata field value if set, zero value otherwise.
+func (o *CreateResidentialLine201ResponseResult) GetMetadata() map[string]string {
+	if o == nil || IsNil(o.Metadata) {
+		var ret map[string]string
+		return ret
+	}
+	return *o.Metadata
+}
+
+// GetMetadataOk returns a tuple with the Metadata field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateResidentialLine201ResponseResult) GetMetadataOk() (*map[string]string, bool) {
+	if o == nil || IsNil(o.Metadata) {
+		return nil, false
+	}
+	return o.Metadata, true
+}
+
+// HasMetadata returns a boolean if a field has been set.
+func (o *CreateResidentialLine201ResponseResult) HasMetadata() bool {
+	if o != nil && !IsNil(o.Metadata) {
+		return true
+	}
+
+	return false
+}
+
+// SetMetadata gets a reference to the given map[string]string and assigns it to the Metadata field.
+func (o *CreateResidentialLine201ResponseResult) SetMetadata(v map[string]string) {
+	o.Metadata = &v
+}
+
 // GetSipDomain returns the SipDomain field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *CreateResidentialLine201ResponseResult) GetSipDomain() string {
 	if o == nil || IsNil(o.SipDomain.Get()) {
@@ -166,6 +251,30 @@ func (o *CreateResidentialLine201ResponseResult) UnsetSipDomain() {
 	o.SipDomain.Unset()
 }
 
+// GetConnection returns the Connection field value
+func (o *CreateResidentialLine201ResponseResult) GetConnection() ConnectionDetails {
+	if o == nil {
+		var ret ConnectionDetails
+		return ret
+	}
+
+	return o.Connection
+}
+
+// GetConnectionOk returns a tuple with the Connection field value
+// and a boolean to check if the value has been set.
+func (o *CreateResidentialLine201ResponseResult) GetConnectionOk() (*ConnectionDetails, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Connection, true
+}
+
+// SetConnection sets field value
+func (o *CreateResidentialLine201ResponseResult) SetConnection(v ConnectionDetails) {
+	o.Connection = v
+}
+
 // GetPlan returns the Plan field value
 func (o *CreateResidentialLine201ResponseResult) GetPlan() string {
 	if o == nil {
@@ -190,6 +299,49 @@ func (o *CreateResidentialLine201ResponseResult) SetPlan(v string) {
 	o.Plan = v
 }
 
+// GetProductSku returns the ProductSku field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *CreateResidentialLine201ResponseResult) GetProductSku() string {
+	if o == nil || IsNil(o.ProductSku.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ProductSku.Get()
+}
+
+// GetProductSkuOk returns a tuple with the ProductSku field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *CreateResidentialLine201ResponseResult) GetProductSkuOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ProductSku.Get(), o.ProductSku.IsSet()
+}
+
+// HasProductSku returns a boolean if a field has been set.
+func (o *CreateResidentialLine201ResponseResult) HasProductSku() bool {
+	if o != nil && o.ProductSku.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetProductSku gets a reference to the given NullableString and assigns it to the ProductSku field.
+func (o *CreateResidentialLine201ResponseResult) SetProductSku(v string) {
+	o.ProductSku.Set(&v)
+}
+
+// SetProductSkuNil sets the value for ProductSku to be an explicit nil
+func (o *CreateResidentialLine201ResponseResult) SetProductSkuNil() {
+	o.ProductSku.Set(nil)
+}
+
+// UnsetProductSku ensures that no value is present for ProductSku, not even an explicit nil
+func (o *CreateResidentialLine201ResponseResult) UnsetProductSku() {
+	o.ProductSku.Unset()
+}
+
 // GetStatus returns the Status field value
 func (o *CreateResidentialLine201ResponseResult) GetStatus() string {
 	if o == nil {
@@ -212,6 +364,49 @@ func (o *CreateResidentialLine201ResponseResult) GetStatusOk() (*string, bool) {
 // SetStatus sets field value
 func (o *CreateResidentialLine201ResponseResult) SetStatus(v string) {
 	o.Status = v
+}
+
+// GetSuspendedBy returns the SuspendedBy field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *CreateResidentialLine201ResponseResult) GetSuspendedBy() string {
+	if o == nil || IsNil(o.SuspendedBy.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.SuspendedBy.Get()
+}
+
+// GetSuspendedByOk returns a tuple with the SuspendedBy field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *CreateResidentialLine201ResponseResult) GetSuspendedByOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.SuspendedBy.Get(), o.SuspendedBy.IsSet()
+}
+
+// HasSuspendedBy returns a boolean if a field has been set.
+func (o *CreateResidentialLine201ResponseResult) HasSuspendedBy() bool {
+	if o != nil && o.SuspendedBy.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetSuspendedBy gets a reference to the given NullableString and assigns it to the SuspendedBy field.
+func (o *CreateResidentialLine201ResponseResult) SetSuspendedBy(v string) {
+	o.SuspendedBy.Set(&v)
+}
+
+// SetSuspendedByNil sets the value for SuspendedBy to be an explicit nil
+func (o *CreateResidentialLine201ResponseResult) SetSuspendedByNil() {
+	o.SuspendedBy.Set(nil)
+}
+
+// UnsetSuspendedBy ensures that no value is present for SuspendedBy, not even an explicit nil
+func (o *CreateResidentialLine201ResponseResult) UnsetSuspendedBy() {
+	o.SuspendedBy.Unset()
 }
 
 // GetEndUser returns the EndUser field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -499,11 +694,24 @@ func (o CreateResidentialLine201ResponseResult) ToMap() (map[string]interface{},
 	toSerialize := map[string]interface{}{}
 	toSerialize["name"] = o.Name
 	toSerialize["username"] = o.Username
+	if o.ExternalRef.IsSet() {
+		toSerialize["externalRef"] = o.ExternalRef.Get()
+	}
+	if !IsNil(o.Metadata) {
+		toSerialize["metadata"] = o.Metadata
+	}
 	if o.SipDomain.IsSet() {
 		toSerialize["sipDomain"] = o.SipDomain.Get()
 	}
+	toSerialize["connection"] = o.Connection
 	toSerialize["plan"] = o.Plan
+	if o.ProductSku.IsSet() {
+		toSerialize["productSku"] = o.ProductSku.Get()
+	}
 	toSerialize["status"] = o.Status
+	if o.SuspendedBy.IsSet() {
+		toSerialize["suspendedBy"] = o.SuspendedBy.Get()
+	}
 	if o.EndUser.IsSet() {
 		toSerialize["endUser"] = o.EndUser.Get()
 	}
@@ -539,6 +747,7 @@ func (o *CreateResidentialLine201ResponseResult) UnmarshalJSON(data []byte) (err
 	requiredProperties := []string{
 		"name",
 		"username",
+		"connection",
 		"plan",
 		"status",
 		"numbers",
@@ -574,9 +783,14 @@ func (o *CreateResidentialLine201ResponseResult) UnmarshalJSON(data []byte) (err
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "name")
 		delete(additionalProperties, "username")
+		delete(additionalProperties, "externalRef")
+		delete(additionalProperties, "metadata")
 		delete(additionalProperties, "sipDomain")
+		delete(additionalProperties, "connection")
 		delete(additionalProperties, "plan")
+		delete(additionalProperties, "productSku")
 		delete(additionalProperties, "status")
+		delete(additionalProperties, "suspendedBy")
 		delete(additionalProperties, "endUser")
 		delete(additionalProperties, "numbers")
 		delete(additionalProperties, "numbersRoutedHere")

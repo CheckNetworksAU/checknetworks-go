@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -13,15 +13,19 @@ package checknetworks
 
 import (
 	"encoding/json"
-	"fmt"
 )
 
 // checks if the UpdateResidentialLineRequest type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &UpdateResidentialLineRequest{}
 
-// UpdateResidentialLineRequest struct for UpdateResidentialLineRequest
+// UpdateResidentialLineRequest `plan` is required unless the request sends `externalRef`, `metadata` or `endUser`.
 type UpdateResidentialLineRequest struct {
-	Plan                 string `json:"plan"`
+	Plan *string `json:"plan,omitempty"`
+	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks and residential lines count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
+	ExternalRef NullableString        `json:"externalRef,omitempty" validate:"regexp=^[A-Za-z0-9_.\\-]+$"`
+	Metadata    NullableMetadataInput `json:"metadata,omitempty"`
+	// The end user to give the line to, by its public number. Null takes the line back from its end user.
+	EndUser              NullableString `json:"endUser,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -31,9 +35,8 @@ type _UpdateResidentialLineRequest UpdateResidentialLineRequest
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewUpdateResidentialLineRequest(plan string) *UpdateResidentialLineRequest {
+func NewUpdateResidentialLineRequest() *UpdateResidentialLineRequest {
 	this := UpdateResidentialLineRequest{}
-	this.Plan = plan
 	return &this
 }
 
@@ -45,28 +48,165 @@ func NewUpdateResidentialLineRequestWithDefaults() *UpdateResidentialLineRequest
 	return &this
 }
 
-// GetPlan returns the Plan field value
+// GetPlan returns the Plan field value if set, zero value otherwise.
 func (o *UpdateResidentialLineRequest) GetPlan() string {
-	if o == nil {
+	if o == nil || IsNil(o.Plan) {
 		var ret string
 		return ret
 	}
-
-	return o.Plan
+	return *o.Plan
 }
 
-// GetPlanOk returns a tuple with the Plan field value
+// GetPlanOk returns a tuple with the Plan field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *UpdateResidentialLineRequest) GetPlanOk() (*string, bool) {
+	if o == nil || IsNil(o.Plan) {
+		return nil, false
+	}
+	return o.Plan, true
+}
+
+// HasPlan returns a boolean if a field has been set.
+func (o *UpdateResidentialLineRequest) HasPlan() bool {
+	if o != nil && !IsNil(o.Plan) {
+		return true
+	}
+
+	return false
+}
+
+// SetPlan gets a reference to the given string and assigns it to the Plan field.
+func (o *UpdateResidentialLineRequest) SetPlan(v string) {
+	o.Plan = &v
+}
+
+// GetExternalRef returns the ExternalRef field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *UpdateResidentialLineRequest) GetExternalRef() string {
+	if o == nil || IsNil(o.ExternalRef.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ExternalRef.Get()
+}
+
+// GetExternalRefOk returns a tuple with the ExternalRef field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *UpdateResidentialLineRequest) GetExternalRefOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.Plan, true
+	return o.ExternalRef.Get(), o.ExternalRef.IsSet()
 }
 
-// SetPlan sets field value
-func (o *UpdateResidentialLineRequest) SetPlan(v string) {
-	o.Plan = v
+// HasExternalRef returns a boolean if a field has been set.
+func (o *UpdateResidentialLineRequest) HasExternalRef() bool {
+	if o != nil && o.ExternalRef.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetExternalRef gets a reference to the given NullableString and assigns it to the ExternalRef field.
+func (o *UpdateResidentialLineRequest) SetExternalRef(v string) {
+	o.ExternalRef.Set(&v)
+}
+
+// SetExternalRefNil sets the value for ExternalRef to be an explicit nil
+func (o *UpdateResidentialLineRequest) SetExternalRefNil() {
+	o.ExternalRef.Set(nil)
+}
+
+// UnsetExternalRef ensures that no value is present for ExternalRef, not even an explicit nil
+func (o *UpdateResidentialLineRequest) UnsetExternalRef() {
+	o.ExternalRef.Unset()
+}
+
+// GetMetadata returns the Metadata field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *UpdateResidentialLineRequest) GetMetadata() MetadataInput {
+	if o == nil || IsNil(o.Metadata.Get()) {
+		var ret MetadataInput
+		return ret
+	}
+	return *o.Metadata.Get()
+}
+
+// GetMetadataOk returns a tuple with the Metadata field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *UpdateResidentialLineRequest) GetMetadataOk() (*MetadataInput, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Metadata.Get(), o.Metadata.IsSet()
+}
+
+// HasMetadata returns a boolean if a field has been set.
+func (o *UpdateResidentialLineRequest) HasMetadata() bool {
+	if o != nil && o.Metadata.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetMetadata gets a reference to the given NullableMetadataInput and assigns it to the Metadata field.
+func (o *UpdateResidentialLineRequest) SetMetadata(v MetadataInput) {
+	o.Metadata.Set(&v)
+}
+
+// SetMetadataNil sets the value for Metadata to be an explicit nil
+func (o *UpdateResidentialLineRequest) SetMetadataNil() {
+	o.Metadata.Set(nil)
+}
+
+// UnsetMetadata ensures that no value is present for Metadata, not even an explicit nil
+func (o *UpdateResidentialLineRequest) UnsetMetadata() {
+	o.Metadata.Unset()
+}
+
+// GetEndUser returns the EndUser field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *UpdateResidentialLineRequest) GetEndUser() string {
+	if o == nil || IsNil(o.EndUser.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.EndUser.Get()
+}
+
+// GetEndUserOk returns a tuple with the EndUser field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *UpdateResidentialLineRequest) GetEndUserOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.EndUser.Get(), o.EndUser.IsSet()
+}
+
+// HasEndUser returns a boolean if a field has been set.
+func (o *UpdateResidentialLineRequest) HasEndUser() bool {
+	if o != nil && o.EndUser.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetEndUser gets a reference to the given NullableString and assigns it to the EndUser field.
+func (o *UpdateResidentialLineRequest) SetEndUser(v string) {
+	o.EndUser.Set(&v)
+}
+
+// SetEndUserNil sets the value for EndUser to be an explicit nil
+func (o *UpdateResidentialLineRequest) SetEndUserNil() {
+	o.EndUser.Set(nil)
+}
+
+// UnsetEndUser ensures that no value is present for EndUser, not even an explicit nil
+func (o *UpdateResidentialLineRequest) UnsetEndUser() {
+	o.EndUser.Unset()
 }
 
 func (o UpdateResidentialLineRequest) MarshalJSON() ([]byte, error) {
@@ -79,7 +219,18 @@ func (o UpdateResidentialLineRequest) MarshalJSON() ([]byte, error) {
 
 func (o UpdateResidentialLineRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["plan"] = o.Plan
+	if !IsNil(o.Plan) {
+		toSerialize["plan"] = o.Plan
+	}
+	if o.ExternalRef.IsSet() {
+		toSerialize["externalRef"] = o.ExternalRef.Get()
+	}
+	if o.Metadata.IsSet() {
+		toSerialize["metadata"] = o.Metadata.Get()
+	}
+	if o.EndUser.IsSet() {
+		toSerialize["endUser"] = o.EndUser.Get()
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -89,27 +240,6 @@ func (o UpdateResidentialLineRequest) ToMap() (map[string]interface{}, error) {
 }
 
 func (o *UpdateResidentialLineRequest) UnmarshalJSON(data []byte) (err error) {
-	// This validates that all required properties are included in the JSON object
-	// by unmarshalling the object into a generic map with string keys and checking
-	// that every required field exists as a key in the generic map.
-	requiredProperties := []string{
-		"plan",
-	}
-
-	allProperties := make(map[string]interface{})
-
-	err = json.Unmarshal(data, &allProperties)
-
-	if err != nil {
-		return err
-	}
-
-	for _, requiredProperty := range requiredProperties {
-		if _, exists := allProperties[requiredProperty]; !exists {
-			return fmt.Errorf("no value given for required property %v", requiredProperty)
-		}
-	}
-
 	varUpdateResidentialLineRequest := _UpdateResidentialLineRequest{}
 
 	err = json.Unmarshal(data, &varUpdateResidentialLineRequest)
@@ -124,6 +254,9 @@ func (o *UpdateResidentialLineRequest) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "plan")
+		delete(additionalProperties, "externalRef")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "endUser")
 		o.AdditionalProperties = additionalProperties
 	}
 

@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -1389,15 +1389,29 @@ func (a *NumbersAPIService) HoldNumberExecute(r ApiHoldNumberRequest) (*HoldNumb
 }
 
 type ApiListNumberOrdersRequest struct {
-	ctx        context.Context
-	ApiService *NumbersAPIService
-	status     *string
-	page       *int32
-	perPage    *int32
+	ctx         context.Context
+	ApiService  *NumbersAPIService
+	status      *string
+	externalRef *string
+	endUser     *string
+	page        *int32
+	perPage     *int32
 }
 
 func (r ApiListNumberOrdersRequest) Status(status string) ApiListNumberOrdersRequest {
 	r.status = &status
+	return r
+}
+
+// Only the object holding this &#x60;externalRef&#x60;, matched exactly (case counts). Send up to 64 letters, digits, &#x60;_&#x60;, &#x60;.&#x60; or &#x60;-&#x60;. Any other value is refused with &#x60;422 - validation_failed&#x60;. A reference no object holds gives an empty list.
+func (r ApiListNumberOrdersRequest) ExternalRef(externalRef string) ApiListNumberOrdersRequest {
+	r.externalRef = &externalRef
+	return r
+}
+
+// Only the orders for this end user, by its public number: the orders that named it in &#x60;endUser&#x60;, and those that named none on one of its trunks. A number that is not one of your end users is a 422, not an empty list.
+func (r ApiListNumberOrdersRequest) EndUser(endUser string) ApiListNumberOrdersRequest {
+	r.endUser = &endUser
 	return r
 }
 
@@ -1421,7 +1435,8 @@ ListNumberOrders List Number Orders
 >**Required Scope(s):** voice:read
 
 Returns your number orders, newest first. Each comes with its status, its
-numbers once allocated, and its error if it failed.
+numbers once allocated, and its error if it failed. Filter by the
+`externalRef` an order was placed with, or by `endUser`.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiListNumberOrdersRequest
@@ -1457,6 +1472,12 @@ func (a *NumbersAPIService) ListNumberOrdersExecute(r ApiListNumberOrdersRequest
 
 	if r.status != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "status", r.status, "form", "")
+	}
+	if r.externalRef != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "externalRef", r.externalRef, "form", "")
+	}
+	if r.endUser != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "endUser", r.endUser, "form", "")
 	}
 	if r.page != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
@@ -2197,8 +2218,9 @@ on a trunk.
 
 We set the order up in the background. The call answers `202` with the
 order and a `Location` to read it from. Poll it until it is `completed` or
-`failed`. The `Idempotency-Key` is required, so a retry never orders
-twice.
+`failed`, or subscribe to `number.orderCompleted` and `number.orderFailed`,
+which carry the order's `externalRef` and `endUser`. The `Idempotency-Key`
+is required, so a retry never orders twice.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiOrderNumberRequest

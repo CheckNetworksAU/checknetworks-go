@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -35,8 +35,10 @@ type PortalBranding struct {
 	// Whether end users may raise tickets in the end-user portal.
 	TicketsEnabled bool `json:"ticketsEnabled"`
 	// Where the logo sits in emails to end users.
-	EmailLogoPosition    string              `json:"emailLogoPosition"`
-	Logos                PortalBrandingLogos `json:"logos"`
+	EmailLogoPosition string              `json:"emailLogoPosition"`
+	Logos             PortalBrandingLogos `json:"logos"`
+	// Where to download the icon your end users see in their browser tab and on a phone's home screen (with your token), or null when none is set and the portal shows a plain neutral icon.
+	Icon                 NullableString `json:"icon"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -46,7 +48,7 @@ type _PortalBranding PortalBranding
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewPortalBranding(displayName string, brandColor NullableString, supportEmail NullableString, supportPhone NullableString, supportUrl NullableString, supportHours NullableString, afterHoursPhone NullableString, ticketsEnabled bool, emailLogoPosition string, logos PortalBrandingLogos) *PortalBranding {
+func NewPortalBranding(displayName string, brandColor NullableString, supportEmail NullableString, supportPhone NullableString, supportUrl NullableString, supportHours NullableString, afterHoursPhone NullableString, ticketsEnabled bool, emailLogoPosition string, logos PortalBrandingLogos, icon NullableString) *PortalBranding {
 	this := PortalBranding{}
 	this.DisplayName = displayName
 	this.BrandColor = brandColor
@@ -58,6 +60,7 @@ func NewPortalBranding(displayName string, brandColor NullableString, supportEma
 	this.TicketsEnabled = ticketsEnabled
 	this.EmailLogoPosition = emailLogoPosition
 	this.Logos = logos
+	this.Icon = icon
 	return &this
 }
 
@@ -321,6 +324,32 @@ func (o *PortalBranding) SetLogos(v PortalBrandingLogos) {
 	o.Logos = v
 }
 
+// GetIcon returns the Icon field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *PortalBranding) GetIcon() string {
+	if o == nil || o.Icon.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.Icon.Get()
+}
+
+// GetIconOk returns a tuple with the Icon field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PortalBranding) GetIconOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Icon.Get(), o.Icon.IsSet()
+}
+
+// SetIcon sets field value
+func (o *PortalBranding) SetIcon(v string) {
+	o.Icon.Set(&v)
+}
+
 func (o PortalBranding) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -341,6 +370,7 @@ func (o PortalBranding) ToMap() (map[string]interface{}, error) {
 	toSerialize["ticketsEnabled"] = o.TicketsEnabled
 	toSerialize["emailLogoPosition"] = o.EmailLogoPosition
 	toSerialize["logos"] = o.Logos
+	toSerialize["icon"] = o.Icon.Get()
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -364,6 +394,7 @@ func (o *PortalBranding) UnmarshalJSON(data []byte) (err error) {
 		"ticketsEnabled",
 		"emailLogoPosition",
 		"logos",
+		"icon",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -403,6 +434,7 @@ func (o *PortalBranding) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "ticketsEnabled")
 		delete(additionalProperties, "emailLogoPosition")
 		delete(additionalProperties, "logos")
+		delete(additionalProperties, "icon")
 		o.AdditionalProperties = additionalProperties
 	}
 

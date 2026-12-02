@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -27,6 +27,8 @@ type VpnUser struct {
 	DisplayName NullableString `json:"displayName"`
 	// The certificate's name. It never changes, through a rename or a move.
 	Cn string `json:"cn"`
+	// The product the seat bills against. Your price for it is the row with this `productSku` on `GET /account/pricing`.
+	ProductSku *string `json:"productSku,omitempty"`
 	// `provisioning` until its profile is ready, then `active`. `suspended` while we hold it for an unpaid account. We do not release its profile.
 	State string               `json:"state"`
 	Group NullableVpnUserGroup `json:"group"`
@@ -37,9 +39,13 @@ type VpnUser struct {
 	// The user's address inside the tunnel, once issued.
 	VpnIp NullableString `json:"vpnIp"`
 	// Whether GET /vpn/users/{id}/profile will give a link now.
-	ProfileReady         bool         `json:"profileReady"`
-	CreatedAt            NullableTime `json:"createdAt"`
-	ActivatedAt          NullableTime `json:"activatedAt"`
+	ProfileReady bool `json:"profileReady"`
+	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks and residential lines count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
+	ExternalRef NullableString `json:"externalRef" validate:"regexp=^[A-Za-z0-9_.\\-]+$"`
+	// Your own key-value pairs on this object. You can set at most 20 keys. Each key can be up to 40 letters, digits, `_`, `.` or `-`. Each value is text of up to 255 characters. We store them and send them back on reads and webhooks. We never act on them. A map you send replaces the one we hold. Send `{}` or null to clear it. An empty object when none is set.
+	Metadata             map[string]string `json:"metadata"`
+	CreatedAt            NullableTime      `json:"createdAt"`
+	ActivatedAt          NullableTime      `json:"activatedAt"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -49,7 +55,7 @@ type _VpnUser VpnUser
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewVpnUser(id string, displayName NullableString, cn string, state string, group NullableVpnUserGroup, endUser NullableString, endUserName NullableString, vpnIp NullableString, profileReady bool, createdAt NullableTime, activatedAt NullableTime) *VpnUser {
+func NewVpnUser(id string, displayName NullableString, cn string, state string, group NullableVpnUserGroup, endUser NullableString, endUserName NullableString, vpnIp NullableString, profileReady bool, externalRef NullableString, metadata map[string]string, createdAt NullableTime, activatedAt NullableTime) *VpnUser {
 	this := VpnUser{}
 	this.Id = id
 	this.DisplayName = displayName
@@ -60,6 +66,8 @@ func NewVpnUser(id string, displayName NullableString, cn string, state string, 
 	this.EndUserName = endUserName
 	this.VpnIp = vpnIp
 	this.ProfileReady = profileReady
+	this.ExternalRef = externalRef
+	this.Metadata = metadata
 	this.CreatedAt = createdAt
 	this.ActivatedAt = activatedAt
 	return &this
@@ -145,6 +153,38 @@ func (o *VpnUser) GetCnOk() (*string, bool) {
 // SetCn sets field value
 func (o *VpnUser) SetCn(v string) {
 	o.Cn = v
+}
+
+// GetProductSku returns the ProductSku field value if set, zero value otherwise.
+func (o *VpnUser) GetProductSku() string {
+	if o == nil || IsNil(o.ProductSku) {
+		var ret string
+		return ret
+	}
+	return *o.ProductSku
+}
+
+// GetProductSkuOk returns a tuple with the ProductSku field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *VpnUser) GetProductSkuOk() (*string, bool) {
+	if o == nil || IsNil(o.ProductSku) {
+		return nil, false
+	}
+	return o.ProductSku, true
+}
+
+// HasProductSku returns a boolean if a field has been set.
+func (o *VpnUser) HasProductSku() bool {
+	if o != nil && !IsNil(o.ProductSku) {
+		return true
+	}
+
+	return false
+}
+
+// SetProductSku gets a reference to the given string and assigns it to the ProductSku field.
+func (o *VpnUser) SetProductSku(v string) {
+	o.ProductSku = &v
 }
 
 // GetState returns the State field value
@@ -299,6 +339,56 @@ func (o *VpnUser) SetProfileReady(v bool) {
 	o.ProfileReady = v
 }
 
+// GetExternalRef returns the ExternalRef field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *VpnUser) GetExternalRef() string {
+	if o == nil || o.ExternalRef.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.ExternalRef.Get()
+}
+
+// GetExternalRefOk returns a tuple with the ExternalRef field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *VpnUser) GetExternalRefOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ExternalRef.Get(), o.ExternalRef.IsSet()
+}
+
+// SetExternalRef sets field value
+func (o *VpnUser) SetExternalRef(v string) {
+	o.ExternalRef.Set(&v)
+}
+
+// GetMetadata returns the Metadata field value
+func (o *VpnUser) GetMetadata() map[string]string {
+	if o == nil {
+		var ret map[string]string
+		return ret
+	}
+
+	return o.Metadata
+}
+
+// GetMetadataOk returns a tuple with the Metadata field value
+// and a boolean to check if the value has been set.
+func (o *VpnUser) GetMetadataOk() (*map[string]string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Metadata, true
+}
+
+// SetMetadata sets field value
+func (o *VpnUser) SetMetadata(v map[string]string) {
+	o.Metadata = v
+}
+
 // GetCreatedAt returns the CreatedAt field value
 // If the value is explicit nil, the zero value for time.Time will be returned
 func (o *VpnUser) GetCreatedAt() time.Time {
@@ -364,12 +454,17 @@ func (o VpnUser) ToMap() (map[string]interface{}, error) {
 	toSerialize["id"] = o.Id
 	toSerialize["displayName"] = o.DisplayName.Get()
 	toSerialize["cn"] = o.Cn
+	if !IsNil(o.ProductSku) {
+		toSerialize["productSku"] = o.ProductSku
+	}
 	toSerialize["state"] = o.State
 	toSerialize["group"] = o.Group.Get()
 	toSerialize["endUser"] = o.EndUser.Get()
 	toSerialize["endUserName"] = o.EndUserName.Get()
 	toSerialize["vpnIp"] = o.VpnIp.Get()
 	toSerialize["profileReady"] = o.ProfileReady
+	toSerialize["externalRef"] = o.ExternalRef.Get()
+	toSerialize["metadata"] = o.Metadata
 	toSerialize["createdAt"] = o.CreatedAt.Get()
 	toSerialize["activatedAt"] = o.ActivatedAt.Get()
 
@@ -394,6 +489,8 @@ func (o *VpnUser) UnmarshalJSON(data []byte) (err error) {
 		"endUserName",
 		"vpnIp",
 		"profileReady",
+		"externalRef",
+		"metadata",
 		"createdAt",
 		"activatedAt",
 	}
@@ -428,12 +525,15 @@ func (o *VpnUser) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "id")
 		delete(additionalProperties, "displayName")
 		delete(additionalProperties, "cn")
+		delete(additionalProperties, "productSku")
 		delete(additionalProperties, "state")
 		delete(additionalProperties, "group")
 		delete(additionalProperties, "endUser")
 		delete(additionalProperties, "endUserName")
 		delete(additionalProperties, "vpnIp")
 		delete(additionalProperties, "profileReady")
+		delete(additionalProperties, "externalRef")
+		delete(additionalProperties, "metadata")
 		delete(additionalProperties, "createdAt")
 		delete(additionalProperties, "activatedAt")
 		o.AdditionalProperties = additionalProperties

@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -25,13 +25,19 @@ type SmsSender struct {
 	// The request's public id, for `DELETE /sms/senders/{id}`.
 	Id     string `json:"id"`
 	Sender string `json:"sender"`
-	// `pending` until our team decides it. Only an `approved` sender can be used with `POST /sms`. `revoked` is a sender that left your account. `withdrawn` is a request you took back.
+	// `pending` until our team decides it. Only an `approved` sender can be used with `POST /sms`. `rejected` is a request our team declined, with the reason in `declineReason`. `revoked` is a sender that left your account. `withdrawn` is a request you took back. `blocked` is a sender our team has stopped on your account.
 	Status string `json:"status"`
 	// The end user the sender belongs to, by its public number. Null when it is your own.
-	EndUser              NullableString `json:"endUser"`
-	RequestedAt          NullableTime   `json:"requestedAt"`
-	ApprovedAt           NullableTime   `json:"approvedAt"`
-	RevokedAt            NullableTime   `json:"revokedAt"`
+	EndUser     NullableString `json:"endUser"`
+	RequestedAt NullableTime   `json:"requestedAt"`
+	ApprovedAt  NullableTime   `json:"approvedAt"`
+	RevokedAt   NullableTime   `json:"revokedAt"`
+	// Why our team declined the request, written for you. `sms.senderDeclined` carries the same reason. Null unless `status` is `rejected`.
+	DeclineReason NullableString `json:"declineReason"`
+	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks and residential lines count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
+	ExternalRef NullableString `json:"externalRef" validate:"regexp=^[A-Za-z0-9_.\\-]+$"`
+	// Your own key-value pairs on this object. You can set at most 20 keys. Each key can be up to 40 letters, digits, `_`, `.` or `-`. Each value is text of up to 255 characters. We store them and send them back on reads and webhooks. We never act on them. A map you send replaces the one we hold. Send `{}` or null to clear it. An empty object when none is set.
+	Metadata             map[string]string `json:"metadata"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -41,7 +47,7 @@ type _SmsSender SmsSender
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewSmsSender(id string, sender string, status string, endUser NullableString, requestedAt NullableTime, approvedAt NullableTime, revokedAt NullableTime) *SmsSender {
+func NewSmsSender(id string, sender string, status string, endUser NullableString, requestedAt NullableTime, approvedAt NullableTime, revokedAt NullableTime, declineReason NullableString, externalRef NullableString, metadata map[string]string) *SmsSender {
 	this := SmsSender{}
 	this.Id = id
 	this.Sender = sender
@@ -50,6 +56,9 @@ func NewSmsSender(id string, sender string, status string, endUser NullableStrin
 	this.RequestedAt = requestedAt
 	this.ApprovedAt = approvedAt
 	this.RevokedAt = revokedAt
+	this.DeclineReason = declineReason
+	this.ExternalRef = externalRef
+	this.Metadata = metadata
 	return &this
 }
 
@@ -237,6 +246,82 @@ func (o *SmsSender) SetRevokedAt(v time.Time) {
 	o.RevokedAt.Set(&v)
 }
 
+// GetDeclineReason returns the DeclineReason field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *SmsSender) GetDeclineReason() string {
+	if o == nil || o.DeclineReason.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.DeclineReason.Get()
+}
+
+// GetDeclineReasonOk returns a tuple with the DeclineReason field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *SmsSender) GetDeclineReasonOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.DeclineReason.Get(), o.DeclineReason.IsSet()
+}
+
+// SetDeclineReason sets field value
+func (o *SmsSender) SetDeclineReason(v string) {
+	o.DeclineReason.Set(&v)
+}
+
+// GetExternalRef returns the ExternalRef field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *SmsSender) GetExternalRef() string {
+	if o == nil || o.ExternalRef.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.ExternalRef.Get()
+}
+
+// GetExternalRefOk returns a tuple with the ExternalRef field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *SmsSender) GetExternalRefOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ExternalRef.Get(), o.ExternalRef.IsSet()
+}
+
+// SetExternalRef sets field value
+func (o *SmsSender) SetExternalRef(v string) {
+	o.ExternalRef.Set(&v)
+}
+
+// GetMetadata returns the Metadata field value
+func (o *SmsSender) GetMetadata() map[string]string {
+	if o == nil {
+		var ret map[string]string
+		return ret
+	}
+
+	return o.Metadata
+}
+
+// GetMetadataOk returns a tuple with the Metadata field value
+// and a boolean to check if the value has been set.
+func (o *SmsSender) GetMetadataOk() (*map[string]string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Metadata, true
+}
+
+// SetMetadata sets field value
+func (o *SmsSender) SetMetadata(v map[string]string) {
+	o.Metadata = v
+}
+
 func (o SmsSender) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -254,6 +339,9 @@ func (o SmsSender) ToMap() (map[string]interface{}, error) {
 	toSerialize["requestedAt"] = o.RequestedAt.Get()
 	toSerialize["approvedAt"] = o.ApprovedAt.Get()
 	toSerialize["revokedAt"] = o.RevokedAt.Get()
+	toSerialize["declineReason"] = o.DeclineReason.Get()
+	toSerialize["externalRef"] = o.ExternalRef.Get()
+	toSerialize["metadata"] = o.Metadata
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -274,6 +362,9 @@ func (o *SmsSender) UnmarshalJSON(data []byte) (err error) {
 		"requestedAt",
 		"approvedAt",
 		"revokedAt",
+		"declineReason",
+		"externalRef",
+		"metadata",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -310,6 +401,9 @@ func (o *SmsSender) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "requestedAt")
 		delete(additionalProperties, "approvedAt")
 		delete(additionalProperties, "revokedAt")
+		delete(additionalProperties, "declineReason")
+		delete(additionalProperties, "externalRef")
+		delete(additionalProperties, "metadata")
 		o.AdditionalProperties = additionalProperties
 	}
 

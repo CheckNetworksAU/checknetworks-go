@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -48,9 +48,9 @@ type BillingInvoiceLine struct {
 	// The line total with GST. Lines add up to the invoice's `totalIncGst`.
 	TotalIncGst *string `json:"totalIncGst,omitempty"`
 	Currency    *string `json:"currency,omitempty"`
-	// The kind of service the line bills. Null for an account-level line or a service the API does not read.
+	// The kind of service the line bills. Null for an account-level line or a service the API does not read. New values may be added.
 	ServiceType NullableString `json:"serviceType,omitempty"`
-	// The service, named as its own routes name it. For a data service that is the `{ref}` in `GET /data/services/{ref}`. For a trunk it is the SIP username. For a fax plan or VPN user it is the id. For a transit service it is the number. Null for an account-level line.
+	// The service, named as its own routes name it. For a data service that is the `{ref}` in `GET /data/services/{ref}`. For a trunk or a residential line it is the SIP username. For a fax plan, VPN user, VPN group or colocation service it is the id. For a transit service it is the number. For a number it is the number, and for a port the port's reference. Null for an account-level line.
 	ServiceRef NullableString `json:"serviceRef,omitempty"`
 	// The broad category the line bills under.
 	ServiceCategory NullableString `json:"serviceCategory,omitempty"`
@@ -77,7 +77,13 @@ type BillingInvoiceLine struct {
 	// How many rows are behind the line in all.
 	DetailTotal *int32 `json:"detailTotal,omitempty"`
 	// Where to page every row when there are more than `detail` carries. Null otherwise.
-	DetailHref           NullableString `json:"detailHref,omitempty"`
+	DetailHref NullableString `json:"detailHref,omitempty"`
+	// For a line that bills a one-off charge, the charge's `type`, as `GET /account/charges` gives it. Null for a line that bills a period, usage or a promotion's saving.
+	ChargeType NullableString `json:"chargeType,omitempty"`
+	// For a line that bills a one-off charge, the charge's `id`, the same as `GET /account/charges` and `charge.raised` gave before it was invoiced.
+	ChargeId NullableString `json:"chargeId,omitempty"`
+	// The reference you set on the line's service, if any.
+	ExternalRef          NullableString `json:"externalRef,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -1191,6 +1197,135 @@ func (o *BillingInvoiceLine) UnsetDetailHref() {
 	o.DetailHref.Unset()
 }
 
+// GetChargeType returns the ChargeType field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *BillingInvoiceLine) GetChargeType() string {
+	if o == nil || IsNil(o.ChargeType.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ChargeType.Get()
+}
+
+// GetChargeTypeOk returns a tuple with the ChargeType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *BillingInvoiceLine) GetChargeTypeOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ChargeType.Get(), o.ChargeType.IsSet()
+}
+
+// HasChargeType returns a boolean if a field has been set.
+func (o *BillingInvoiceLine) HasChargeType() bool {
+	if o != nil && o.ChargeType.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetChargeType gets a reference to the given NullableString and assigns it to the ChargeType field.
+func (o *BillingInvoiceLine) SetChargeType(v string) {
+	o.ChargeType.Set(&v)
+}
+
+// SetChargeTypeNil sets the value for ChargeType to be an explicit nil
+func (o *BillingInvoiceLine) SetChargeTypeNil() {
+	o.ChargeType.Set(nil)
+}
+
+// UnsetChargeType ensures that no value is present for ChargeType, not even an explicit nil
+func (o *BillingInvoiceLine) UnsetChargeType() {
+	o.ChargeType.Unset()
+}
+
+// GetChargeId returns the ChargeId field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *BillingInvoiceLine) GetChargeId() string {
+	if o == nil || IsNil(o.ChargeId.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ChargeId.Get()
+}
+
+// GetChargeIdOk returns a tuple with the ChargeId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *BillingInvoiceLine) GetChargeIdOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ChargeId.Get(), o.ChargeId.IsSet()
+}
+
+// HasChargeId returns a boolean if a field has been set.
+func (o *BillingInvoiceLine) HasChargeId() bool {
+	if o != nil && o.ChargeId.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetChargeId gets a reference to the given NullableString and assigns it to the ChargeId field.
+func (o *BillingInvoiceLine) SetChargeId(v string) {
+	o.ChargeId.Set(&v)
+}
+
+// SetChargeIdNil sets the value for ChargeId to be an explicit nil
+func (o *BillingInvoiceLine) SetChargeIdNil() {
+	o.ChargeId.Set(nil)
+}
+
+// UnsetChargeId ensures that no value is present for ChargeId, not even an explicit nil
+func (o *BillingInvoiceLine) UnsetChargeId() {
+	o.ChargeId.Unset()
+}
+
+// GetExternalRef returns the ExternalRef field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *BillingInvoiceLine) GetExternalRef() string {
+	if o == nil || IsNil(o.ExternalRef.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ExternalRef.Get()
+}
+
+// GetExternalRefOk returns a tuple with the ExternalRef field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *BillingInvoiceLine) GetExternalRefOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ExternalRef.Get(), o.ExternalRef.IsSet()
+}
+
+// HasExternalRef returns a boolean if a field has been set.
+func (o *BillingInvoiceLine) HasExternalRef() bool {
+	if o != nil && o.ExternalRef.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetExternalRef gets a reference to the given NullableString and assigns it to the ExternalRef field.
+func (o *BillingInvoiceLine) SetExternalRef(v string) {
+	o.ExternalRef.Set(&v)
+}
+
+// SetExternalRefNil sets the value for ExternalRef to be an explicit nil
+func (o *BillingInvoiceLine) SetExternalRefNil() {
+	o.ExternalRef.Set(nil)
+}
+
+// UnsetExternalRef ensures that no value is present for ExternalRef, not even an explicit nil
+func (o *BillingInvoiceLine) UnsetExternalRef() {
+	o.ExternalRef.Unset()
+}
+
 func (o BillingInvoiceLine) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -1288,6 +1423,15 @@ func (o BillingInvoiceLine) ToMap() (map[string]interface{}, error) {
 	if o.DetailHref.IsSet() {
 		toSerialize["detailHref"] = o.DetailHref.Get()
 	}
+	if o.ChargeType.IsSet() {
+		toSerialize["chargeType"] = o.ChargeType.Get()
+	}
+	if o.ChargeId.IsSet() {
+		toSerialize["chargeId"] = o.ChargeId.Get()
+	}
+	if o.ExternalRef.IsSet() {
+		toSerialize["externalRef"] = o.ExternalRef.Get()
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -1339,6 +1483,9 @@ func (o *BillingInvoiceLine) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "detail")
 		delete(additionalProperties, "detailTotal")
 		delete(additionalProperties, "detailHref")
+		delete(additionalProperties, "chargeType")
+		delete(additionalProperties, "chargeId")
+		delete(additionalProperties, "externalRef")
 		o.AdditionalProperties = additionalProperties
 	}
 

@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -21,8 +21,14 @@ var _ MappedNullable = &PostVpnUsers202ResponseResultUsersInner{}
 
 // PostVpnUsers202ResponseResultUsersInner struct for PostVpnUsers202ResponseResultUsersInner
 type PostVpnUsers202ResponseResultUsersInner struct {
-	DisplayName          string `json:"displayName"`
-	State                string `json:"state"`
+	// The user's id, as `GET /vpn/users/{id}` and the VPN events will name it once it is made.
+	Id          string `json:"id"`
+	DisplayName string `json:"displayName"`
+	State       string `json:"state"`
+	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks and residential lines count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
+	ExternalRef NullableString `json:"externalRef" validate:"regexp=^[A-Za-z0-9_.\\-]+$"`
+	// Your own key-value pairs on this object. You can set at most 20 keys. Each key can be up to 40 letters, digits, `_`, `.` or `-`. Each value is text of up to 255 characters. We store them and send them back on reads and webhooks. We never act on them. A map you send replaces the one we hold. Send `{}` or null to clear it. An empty object when none is set.
+	Metadata             map[string]string `json:"metadata"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -32,10 +38,13 @@ type _PostVpnUsers202ResponseResultUsersInner PostVpnUsers202ResponseResultUsers
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewPostVpnUsers202ResponseResultUsersInner(displayName string, state string) *PostVpnUsers202ResponseResultUsersInner {
+func NewPostVpnUsers202ResponseResultUsersInner(id string, displayName string, state string, externalRef NullableString, metadata map[string]string) *PostVpnUsers202ResponseResultUsersInner {
 	this := PostVpnUsers202ResponseResultUsersInner{}
+	this.Id = id
 	this.DisplayName = displayName
 	this.State = state
+	this.ExternalRef = externalRef
+	this.Metadata = metadata
 	return &this
 }
 
@@ -45,6 +54,30 @@ func NewPostVpnUsers202ResponseResultUsersInner(displayName string, state string
 func NewPostVpnUsers202ResponseResultUsersInnerWithDefaults() *PostVpnUsers202ResponseResultUsersInner {
 	this := PostVpnUsers202ResponseResultUsersInner{}
 	return &this
+}
+
+// GetId returns the Id field value
+func (o *PostVpnUsers202ResponseResultUsersInner) GetId() string {
+	if o == nil {
+		var ret string
+		return ret
+	}
+
+	return o.Id
+}
+
+// GetIdOk returns a tuple with the Id field value
+// and a boolean to check if the value has been set.
+func (o *PostVpnUsers202ResponseResultUsersInner) GetIdOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Id, true
+}
+
+// SetId sets field value
+func (o *PostVpnUsers202ResponseResultUsersInner) SetId(v string) {
+	o.Id = v
 }
 
 // GetDisplayName returns the DisplayName field value
@@ -95,6 +128,56 @@ func (o *PostVpnUsers202ResponseResultUsersInner) SetState(v string) {
 	o.State = v
 }
 
+// GetExternalRef returns the ExternalRef field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *PostVpnUsers202ResponseResultUsersInner) GetExternalRef() string {
+	if o == nil || o.ExternalRef.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.ExternalRef.Get()
+}
+
+// GetExternalRefOk returns a tuple with the ExternalRef field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PostVpnUsers202ResponseResultUsersInner) GetExternalRefOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ExternalRef.Get(), o.ExternalRef.IsSet()
+}
+
+// SetExternalRef sets field value
+func (o *PostVpnUsers202ResponseResultUsersInner) SetExternalRef(v string) {
+	o.ExternalRef.Set(&v)
+}
+
+// GetMetadata returns the Metadata field value
+func (o *PostVpnUsers202ResponseResultUsersInner) GetMetadata() map[string]string {
+	if o == nil {
+		var ret map[string]string
+		return ret
+	}
+
+	return o.Metadata
+}
+
+// GetMetadataOk returns a tuple with the Metadata field value
+// and a boolean to check if the value has been set.
+func (o *PostVpnUsers202ResponseResultUsersInner) GetMetadataOk() (*map[string]string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Metadata, true
+}
+
+// SetMetadata sets field value
+func (o *PostVpnUsers202ResponseResultUsersInner) SetMetadata(v map[string]string) {
+	o.Metadata = v
+}
+
 func (o PostVpnUsers202ResponseResultUsersInner) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -105,8 +188,11 @@ func (o PostVpnUsers202ResponseResultUsersInner) MarshalJSON() ([]byte, error) {
 
 func (o PostVpnUsers202ResponseResultUsersInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	toSerialize["id"] = o.Id
 	toSerialize["displayName"] = o.DisplayName
 	toSerialize["state"] = o.State
+	toSerialize["externalRef"] = o.ExternalRef.Get()
+	toSerialize["metadata"] = o.Metadata
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -120,8 +206,11 @@ func (o *PostVpnUsers202ResponseResultUsersInner) UnmarshalJSON(data []byte) (er
 	// by unmarshalling the object into a generic map with string keys and checking
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
+		"id",
 		"displayName",
 		"state",
+		"externalRef",
+		"metadata",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -151,8 +240,11 @@ func (o *PostVpnUsers202ResponseResultUsersInner) UnmarshalJSON(data []byte) (er
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "id")
 		delete(additionalProperties, "displayName")
 		delete(additionalProperties, "state")
+		delete(additionalProperties, "externalRef")
+		delete(additionalProperties, "metadata")
 		o.AdditionalProperties = additionalProperties
 	}
 

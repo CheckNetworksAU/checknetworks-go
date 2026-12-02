@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -33,8 +33,18 @@ type WebhookPortActionRequiredEventData struct {
 	// The same, in plain words.
 	ActionDescription NullableString `json:"actionDescription,omitempty"`
 	// When the verification code lapses. That is 30 minutes after it was sent. Send a fresh one with `POST /ports/{reference}/verification-code`.
-	ExpiresAt            NullableTime `json:"expiresAt,omitempty"`
-	Numbers              []string     `json:"numbers,omitempty"`
+	ExpiresAt NullableTime `json:"expiresAt,omitempty"`
+	Numbers   []string     `json:"numbers,omitempty"`
+	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks and residential lines count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
+	ExternalRef NullableString `json:"externalRef,omitempty" validate:"regexp=^[A-Za-z0-9_.\\-]+$"`
+	// Your own key-value pairs on this object. You can set at most 20 keys. Each key can be up to 40 letters, digits, `_`, `.` or `-`. Each value is text of up to 255 characters. We store them and send them back on reads and webhooks. We never act on them. A map you send replaces the one we hold. Send `{}` or null to clear it. An empty object when none is set.
+	Metadata *map[string]string `json:"metadata,omitempty"`
+	// The end user's number: the one the port named in `endUser`, else the end user of its trunk or Residential Line. Null when there is none.
+	EndUser NullableString `json:"endUser,omitempty"`
+	// The `sipUsername` of the trunk or Residential Line the numbers land on.
+	Trunk NullableString `json:"trunk,omitempty"`
+	// Whether `trunk` is a trunk or a Residential Line.
+	TrunkType            NullableString `json:"trunkType,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -367,6 +377,210 @@ func (o *WebhookPortActionRequiredEventData) SetNumbers(v []string) {
 	o.Numbers = v
 }
 
+// GetExternalRef returns the ExternalRef field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookPortActionRequiredEventData) GetExternalRef() string {
+	if o == nil || IsNil(o.ExternalRef.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ExternalRef.Get()
+}
+
+// GetExternalRefOk returns a tuple with the ExternalRef field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookPortActionRequiredEventData) GetExternalRefOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ExternalRef.Get(), o.ExternalRef.IsSet()
+}
+
+// HasExternalRef returns a boolean if a field has been set.
+func (o *WebhookPortActionRequiredEventData) HasExternalRef() bool {
+	if o != nil && o.ExternalRef.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetExternalRef gets a reference to the given NullableString and assigns it to the ExternalRef field.
+func (o *WebhookPortActionRequiredEventData) SetExternalRef(v string) {
+	o.ExternalRef.Set(&v)
+}
+
+// SetExternalRefNil sets the value for ExternalRef to be an explicit nil
+func (o *WebhookPortActionRequiredEventData) SetExternalRefNil() {
+	o.ExternalRef.Set(nil)
+}
+
+// UnsetExternalRef ensures that no value is present for ExternalRef, not even an explicit nil
+func (o *WebhookPortActionRequiredEventData) UnsetExternalRef() {
+	o.ExternalRef.Unset()
+}
+
+// GetMetadata returns the Metadata field value if set, zero value otherwise.
+func (o *WebhookPortActionRequiredEventData) GetMetadata() map[string]string {
+	if o == nil || IsNil(o.Metadata) {
+		var ret map[string]string
+		return ret
+	}
+	return *o.Metadata
+}
+
+// GetMetadataOk returns a tuple with the Metadata field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookPortActionRequiredEventData) GetMetadataOk() (*map[string]string, bool) {
+	if o == nil || IsNil(o.Metadata) {
+		return nil, false
+	}
+	return o.Metadata, true
+}
+
+// HasMetadata returns a boolean if a field has been set.
+func (o *WebhookPortActionRequiredEventData) HasMetadata() bool {
+	if o != nil && !IsNil(o.Metadata) {
+		return true
+	}
+
+	return false
+}
+
+// SetMetadata gets a reference to the given map[string]string and assigns it to the Metadata field.
+func (o *WebhookPortActionRequiredEventData) SetMetadata(v map[string]string) {
+	o.Metadata = &v
+}
+
+// GetEndUser returns the EndUser field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookPortActionRequiredEventData) GetEndUser() string {
+	if o == nil || IsNil(o.EndUser.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.EndUser.Get()
+}
+
+// GetEndUserOk returns a tuple with the EndUser field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookPortActionRequiredEventData) GetEndUserOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.EndUser.Get(), o.EndUser.IsSet()
+}
+
+// HasEndUser returns a boolean if a field has been set.
+func (o *WebhookPortActionRequiredEventData) HasEndUser() bool {
+	if o != nil && o.EndUser.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetEndUser gets a reference to the given NullableString and assigns it to the EndUser field.
+func (o *WebhookPortActionRequiredEventData) SetEndUser(v string) {
+	o.EndUser.Set(&v)
+}
+
+// SetEndUserNil sets the value for EndUser to be an explicit nil
+func (o *WebhookPortActionRequiredEventData) SetEndUserNil() {
+	o.EndUser.Set(nil)
+}
+
+// UnsetEndUser ensures that no value is present for EndUser, not even an explicit nil
+func (o *WebhookPortActionRequiredEventData) UnsetEndUser() {
+	o.EndUser.Unset()
+}
+
+// GetTrunk returns the Trunk field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookPortActionRequiredEventData) GetTrunk() string {
+	if o == nil || IsNil(o.Trunk.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Trunk.Get()
+}
+
+// GetTrunkOk returns a tuple with the Trunk field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookPortActionRequiredEventData) GetTrunkOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Trunk.Get(), o.Trunk.IsSet()
+}
+
+// HasTrunk returns a boolean if a field has been set.
+func (o *WebhookPortActionRequiredEventData) HasTrunk() bool {
+	if o != nil && o.Trunk.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetTrunk gets a reference to the given NullableString and assigns it to the Trunk field.
+func (o *WebhookPortActionRequiredEventData) SetTrunk(v string) {
+	o.Trunk.Set(&v)
+}
+
+// SetTrunkNil sets the value for Trunk to be an explicit nil
+func (o *WebhookPortActionRequiredEventData) SetTrunkNil() {
+	o.Trunk.Set(nil)
+}
+
+// UnsetTrunk ensures that no value is present for Trunk, not even an explicit nil
+func (o *WebhookPortActionRequiredEventData) UnsetTrunk() {
+	o.Trunk.Unset()
+}
+
+// GetTrunkType returns the TrunkType field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookPortActionRequiredEventData) GetTrunkType() string {
+	if o == nil || IsNil(o.TrunkType.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.TrunkType.Get()
+}
+
+// GetTrunkTypeOk returns a tuple with the TrunkType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookPortActionRequiredEventData) GetTrunkTypeOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.TrunkType.Get(), o.TrunkType.IsSet()
+}
+
+// HasTrunkType returns a boolean if a field has been set.
+func (o *WebhookPortActionRequiredEventData) HasTrunkType() bool {
+	if o != nil && o.TrunkType.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetTrunkType gets a reference to the given NullableString and assigns it to the TrunkType field.
+func (o *WebhookPortActionRequiredEventData) SetTrunkType(v string) {
+	o.TrunkType.Set(&v)
+}
+
+// SetTrunkTypeNil sets the value for TrunkType to be an explicit nil
+func (o *WebhookPortActionRequiredEventData) SetTrunkTypeNil() {
+	o.TrunkType.Set(nil)
+}
+
+// UnsetTrunkType ensures that no value is present for TrunkType, not even an explicit nil
+func (o *WebhookPortActionRequiredEventData) UnsetTrunkType() {
+	o.TrunkType.Unset()
+}
+
 func (o WebhookPortActionRequiredEventData) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -404,6 +618,21 @@ func (o WebhookPortActionRequiredEventData) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Numbers) {
 		toSerialize["numbers"] = o.Numbers
 	}
+	if o.ExternalRef.IsSet() {
+		toSerialize["externalRef"] = o.ExternalRef.Get()
+	}
+	if !IsNil(o.Metadata) {
+		toSerialize["metadata"] = o.Metadata
+	}
+	if o.EndUser.IsSet() {
+		toSerialize["endUser"] = o.EndUser.Get()
+	}
+	if o.Trunk.IsSet() {
+		toSerialize["trunk"] = o.Trunk.Get()
+	}
+	if o.TrunkType.IsSet() {
+		toSerialize["trunkType"] = o.TrunkType.Get()
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -435,6 +664,11 @@ func (o *WebhookPortActionRequiredEventData) UnmarshalJSON(data []byte) (err err
 		delete(additionalProperties, "actionDescription")
 		delete(additionalProperties, "expiresAt")
 		delete(additionalProperties, "numbers")
+		delete(additionalProperties, "externalRef")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "endUser")
+		delete(additionalProperties, "trunk")
+		delete(additionalProperties, "trunkType")
 		o.AdditionalProperties = additionalProperties
 	}
 

@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -21,19 +21,31 @@ var _ MappedNullable = &WebhookOrderDelayedEventData{}
 
 // WebhookOrderDelayedEventData struct for WebhookOrderDelayedEventData
 type WebhookOrderDelayedEventData struct {
-	// The held order's PND, as /data/orders/delayed and /nbn/orders/delayed name it.
-	DelayedOrderId *string `json:"delayedOrderId,omitempty"`
-	OrderType      *string `json:"orderType,omitempty"`
-	Network        *string `json:"network,omitempty"`
+	// Whose delay it is. `wholesaler` is an order held for a later submit time, by you or your API key. `carrier` is the carrier pushing back an order we sent.
+	DelayedBy *string `json:"delayedBy,omitempty"`
+	// The held order's PND, as /data/orders/delayed and /nbn/orders/delayed name it. Null when `delayedBy` is `carrier`.
+	DelayedOrderId NullableString `json:"delayedOrderId,omitempty"`
+	// The order's id on `/data/orders`, when `delayedBy` is `carrier`. Null for a held order, which the carrier does not have yet.
+	OrderId   NullableString `json:"orderId,omitempty"`
+	OrderType *string        `json:"orderType,omitempty"`
+	// What the order is for, the same as `type` on `/data/orders`.
+	Type    *string `json:"type,omitempty"`
+	Network *string `json:"network,omitempty"`
 	// Your own reference, as supplied when the order was placed.
 	OrderReference NullableString `json:"orderReference,omitempty"`
-	// When the order will be sent. Null while it is held for you.
+	// Your own reference for the service, as you gave it in `externalRef` when you placed the order, or as the service holds it now. Null when there is none.
+	ExternalRef NullableString `json:"externalRef,omitempty"`
+	// The end user's number, as `/data/orders` gives it. Null when the order has none.
+	EndUser NullableString `json:"endUser,omitempty"`
+	// When a held order will be sent. Null while it is held for you, and when `delayedBy` is `carrier`.
 	SubmitDateTime NullableTime `json:"submitDateTime,omitempty"`
-	// True when the order was not sent at its time and needs you. Fix the cause and submit it now, give it a new time, or cancel it.
+	// True when the order was not sent at its time and needs you. Fix the cause and submit it now, give it a new time, or cancel it. Always false when `delayedBy` is `carrier`.
 	HeldForAction *bool `json:"heldForAction,omitempty"`
 	// Why the order was not sent, while heldForAction is true.
-	HeldReason           NullableString `json:"heldReason,omitempty"`
-	AdditionalProperties map[string]interface{}
+	HeldReason NullableString `json:"heldReason,omitempty"`
+	// When `delayedBy` is `carrier`, the completion date the carrier now gives, as the carrier gave it: a date, or a date and time. The carrier order read shows the same date. Null for a held order, and when the carrier gave no date.
+	PlannedCompletionDate NullableString `json:"plannedCompletionDate,omitempty"`
+	AdditionalProperties  map[string]interface{}
 }
 
 type _WebhookOrderDelayedEventData WebhookOrderDelayedEventData
@@ -55,36 +67,122 @@ func NewWebhookOrderDelayedEventDataWithDefaults() *WebhookOrderDelayedEventData
 	return &this
 }
 
-// GetDelayedOrderId returns the DelayedOrderId field value if set, zero value otherwise.
-func (o *WebhookOrderDelayedEventData) GetDelayedOrderId() string {
-	if o == nil || IsNil(o.DelayedOrderId) {
+// GetDelayedBy returns the DelayedBy field value if set, zero value otherwise.
+func (o *WebhookOrderDelayedEventData) GetDelayedBy() string {
+	if o == nil || IsNil(o.DelayedBy) {
 		var ret string
 		return ret
 	}
-	return *o.DelayedOrderId
+	return *o.DelayedBy
 }
 
-// GetDelayedOrderIdOk returns a tuple with the DelayedOrderId field value if set, nil otherwise
+// GetDelayedByOk returns a tuple with the DelayedBy field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *WebhookOrderDelayedEventData) GetDelayedOrderIdOk() (*string, bool) {
-	if o == nil || IsNil(o.DelayedOrderId) {
+func (o *WebhookOrderDelayedEventData) GetDelayedByOk() (*string, bool) {
+	if o == nil || IsNil(o.DelayedBy) {
 		return nil, false
 	}
-	return o.DelayedOrderId, true
+	return o.DelayedBy, true
 }
 
-// HasDelayedOrderId returns a boolean if a field has been set.
-func (o *WebhookOrderDelayedEventData) HasDelayedOrderId() bool {
-	if o != nil && !IsNil(o.DelayedOrderId) {
+// HasDelayedBy returns a boolean if a field has been set.
+func (o *WebhookOrderDelayedEventData) HasDelayedBy() bool {
+	if o != nil && !IsNil(o.DelayedBy) {
 		return true
 	}
 
 	return false
 }
 
-// SetDelayedOrderId gets a reference to the given string and assigns it to the DelayedOrderId field.
+// SetDelayedBy gets a reference to the given string and assigns it to the DelayedBy field.
+func (o *WebhookOrderDelayedEventData) SetDelayedBy(v string) {
+	o.DelayedBy = &v
+}
+
+// GetDelayedOrderId returns the DelayedOrderId field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookOrderDelayedEventData) GetDelayedOrderId() string {
+	if o == nil || IsNil(o.DelayedOrderId.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.DelayedOrderId.Get()
+}
+
+// GetDelayedOrderIdOk returns a tuple with the DelayedOrderId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookOrderDelayedEventData) GetDelayedOrderIdOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.DelayedOrderId.Get(), o.DelayedOrderId.IsSet()
+}
+
+// HasDelayedOrderId returns a boolean if a field has been set.
+func (o *WebhookOrderDelayedEventData) HasDelayedOrderId() bool {
+	if o != nil && o.DelayedOrderId.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetDelayedOrderId gets a reference to the given NullableString and assigns it to the DelayedOrderId field.
 func (o *WebhookOrderDelayedEventData) SetDelayedOrderId(v string) {
-	o.DelayedOrderId = &v
+	o.DelayedOrderId.Set(&v)
+}
+
+// SetDelayedOrderIdNil sets the value for DelayedOrderId to be an explicit nil
+func (o *WebhookOrderDelayedEventData) SetDelayedOrderIdNil() {
+	o.DelayedOrderId.Set(nil)
+}
+
+// UnsetDelayedOrderId ensures that no value is present for DelayedOrderId, not even an explicit nil
+func (o *WebhookOrderDelayedEventData) UnsetDelayedOrderId() {
+	o.DelayedOrderId.Unset()
+}
+
+// GetOrderId returns the OrderId field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookOrderDelayedEventData) GetOrderId() string {
+	if o == nil || IsNil(o.OrderId.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.OrderId.Get()
+}
+
+// GetOrderIdOk returns a tuple with the OrderId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookOrderDelayedEventData) GetOrderIdOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.OrderId.Get(), o.OrderId.IsSet()
+}
+
+// HasOrderId returns a boolean if a field has been set.
+func (o *WebhookOrderDelayedEventData) HasOrderId() bool {
+	if o != nil && o.OrderId.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetOrderId gets a reference to the given NullableString and assigns it to the OrderId field.
+func (o *WebhookOrderDelayedEventData) SetOrderId(v string) {
+	o.OrderId.Set(&v)
+}
+
+// SetOrderIdNil sets the value for OrderId to be an explicit nil
+func (o *WebhookOrderDelayedEventData) SetOrderIdNil() {
+	o.OrderId.Set(nil)
+}
+
+// UnsetOrderId ensures that no value is present for OrderId, not even an explicit nil
+func (o *WebhookOrderDelayedEventData) UnsetOrderId() {
+	o.OrderId.Unset()
 }
 
 // GetOrderType returns the OrderType field value if set, zero value otherwise.
@@ -117,6 +215,38 @@ func (o *WebhookOrderDelayedEventData) HasOrderType() bool {
 // SetOrderType gets a reference to the given string and assigns it to the OrderType field.
 func (o *WebhookOrderDelayedEventData) SetOrderType(v string) {
 	o.OrderType = &v
+}
+
+// GetType returns the Type field value if set, zero value otherwise.
+func (o *WebhookOrderDelayedEventData) GetType() string {
+	if o == nil || IsNil(o.Type) {
+		var ret string
+		return ret
+	}
+	return *o.Type
+}
+
+// GetTypeOk returns a tuple with the Type field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookOrderDelayedEventData) GetTypeOk() (*string, bool) {
+	if o == nil || IsNil(o.Type) {
+		return nil, false
+	}
+	return o.Type, true
+}
+
+// HasType returns a boolean if a field has been set.
+func (o *WebhookOrderDelayedEventData) HasType() bool {
+	if o != nil && !IsNil(o.Type) {
+		return true
+	}
+
+	return false
+}
+
+// SetType gets a reference to the given string and assigns it to the Type field.
+func (o *WebhookOrderDelayedEventData) SetType(v string) {
+	o.Type = &v
 }
 
 // GetNetwork returns the Network field value if set, zero value otherwise.
@@ -192,6 +322,92 @@ func (o *WebhookOrderDelayedEventData) SetOrderReferenceNil() {
 // UnsetOrderReference ensures that no value is present for OrderReference, not even an explicit nil
 func (o *WebhookOrderDelayedEventData) UnsetOrderReference() {
 	o.OrderReference.Unset()
+}
+
+// GetExternalRef returns the ExternalRef field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookOrderDelayedEventData) GetExternalRef() string {
+	if o == nil || IsNil(o.ExternalRef.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ExternalRef.Get()
+}
+
+// GetExternalRefOk returns a tuple with the ExternalRef field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookOrderDelayedEventData) GetExternalRefOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ExternalRef.Get(), o.ExternalRef.IsSet()
+}
+
+// HasExternalRef returns a boolean if a field has been set.
+func (o *WebhookOrderDelayedEventData) HasExternalRef() bool {
+	if o != nil && o.ExternalRef.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetExternalRef gets a reference to the given NullableString and assigns it to the ExternalRef field.
+func (o *WebhookOrderDelayedEventData) SetExternalRef(v string) {
+	o.ExternalRef.Set(&v)
+}
+
+// SetExternalRefNil sets the value for ExternalRef to be an explicit nil
+func (o *WebhookOrderDelayedEventData) SetExternalRefNil() {
+	o.ExternalRef.Set(nil)
+}
+
+// UnsetExternalRef ensures that no value is present for ExternalRef, not even an explicit nil
+func (o *WebhookOrderDelayedEventData) UnsetExternalRef() {
+	o.ExternalRef.Unset()
+}
+
+// GetEndUser returns the EndUser field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookOrderDelayedEventData) GetEndUser() string {
+	if o == nil || IsNil(o.EndUser.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.EndUser.Get()
+}
+
+// GetEndUserOk returns a tuple with the EndUser field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookOrderDelayedEventData) GetEndUserOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.EndUser.Get(), o.EndUser.IsSet()
+}
+
+// HasEndUser returns a boolean if a field has been set.
+func (o *WebhookOrderDelayedEventData) HasEndUser() bool {
+	if o != nil && o.EndUser.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetEndUser gets a reference to the given NullableString and assigns it to the EndUser field.
+func (o *WebhookOrderDelayedEventData) SetEndUser(v string) {
+	o.EndUser.Set(&v)
+}
+
+// SetEndUserNil sets the value for EndUser to be an explicit nil
+func (o *WebhookOrderDelayedEventData) SetEndUserNil() {
+	o.EndUser.Set(nil)
+}
+
+// UnsetEndUser ensures that no value is present for EndUser, not even an explicit nil
+func (o *WebhookOrderDelayedEventData) UnsetEndUser() {
+	o.EndUser.Unset()
 }
 
 // GetSubmitDateTime returns the SubmitDateTime field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -312,6 +528,49 @@ func (o *WebhookOrderDelayedEventData) UnsetHeldReason() {
 	o.HeldReason.Unset()
 }
 
+// GetPlannedCompletionDate returns the PlannedCompletionDate field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookOrderDelayedEventData) GetPlannedCompletionDate() string {
+	if o == nil || IsNil(o.PlannedCompletionDate.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.PlannedCompletionDate.Get()
+}
+
+// GetPlannedCompletionDateOk returns a tuple with the PlannedCompletionDate field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookOrderDelayedEventData) GetPlannedCompletionDateOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.PlannedCompletionDate.Get(), o.PlannedCompletionDate.IsSet()
+}
+
+// HasPlannedCompletionDate returns a boolean if a field has been set.
+func (o *WebhookOrderDelayedEventData) HasPlannedCompletionDate() bool {
+	if o != nil && o.PlannedCompletionDate.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetPlannedCompletionDate gets a reference to the given NullableString and assigns it to the PlannedCompletionDate field.
+func (o *WebhookOrderDelayedEventData) SetPlannedCompletionDate(v string) {
+	o.PlannedCompletionDate.Set(&v)
+}
+
+// SetPlannedCompletionDateNil sets the value for PlannedCompletionDate to be an explicit nil
+func (o *WebhookOrderDelayedEventData) SetPlannedCompletionDateNil() {
+	o.PlannedCompletionDate.Set(nil)
+}
+
+// UnsetPlannedCompletionDate ensures that no value is present for PlannedCompletionDate, not even an explicit nil
+func (o *WebhookOrderDelayedEventData) UnsetPlannedCompletionDate() {
+	o.PlannedCompletionDate.Unset()
+}
+
 func (o WebhookOrderDelayedEventData) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -322,17 +581,32 @@ func (o WebhookOrderDelayedEventData) MarshalJSON() ([]byte, error) {
 
 func (o WebhookOrderDelayedEventData) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	if !IsNil(o.DelayedOrderId) {
-		toSerialize["delayedOrderId"] = o.DelayedOrderId
+	if !IsNil(o.DelayedBy) {
+		toSerialize["delayedBy"] = o.DelayedBy
+	}
+	if o.DelayedOrderId.IsSet() {
+		toSerialize["delayedOrderId"] = o.DelayedOrderId.Get()
+	}
+	if o.OrderId.IsSet() {
+		toSerialize["orderId"] = o.OrderId.Get()
 	}
 	if !IsNil(o.OrderType) {
 		toSerialize["orderType"] = o.OrderType
+	}
+	if !IsNil(o.Type) {
+		toSerialize["type"] = o.Type
 	}
 	if !IsNil(o.Network) {
 		toSerialize["network"] = o.Network
 	}
 	if o.OrderReference.IsSet() {
 		toSerialize["orderReference"] = o.OrderReference.Get()
+	}
+	if o.ExternalRef.IsSet() {
+		toSerialize["externalRef"] = o.ExternalRef.Get()
+	}
+	if o.EndUser.IsSet() {
+		toSerialize["endUser"] = o.EndUser.Get()
 	}
 	if o.SubmitDateTime.IsSet() {
 		toSerialize["submitDateTime"] = o.SubmitDateTime.Get()
@@ -342,6 +616,9 @@ func (o WebhookOrderDelayedEventData) ToMap() (map[string]interface{}, error) {
 	}
 	if o.HeldReason.IsSet() {
 		toSerialize["heldReason"] = o.HeldReason.Get()
+	}
+	if o.PlannedCompletionDate.IsSet() {
+		toSerialize["plannedCompletionDate"] = o.PlannedCompletionDate.Get()
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -365,13 +642,19 @@ func (o *WebhookOrderDelayedEventData) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "delayedBy")
 		delete(additionalProperties, "delayedOrderId")
+		delete(additionalProperties, "orderId")
 		delete(additionalProperties, "orderType")
+		delete(additionalProperties, "type")
 		delete(additionalProperties, "network")
 		delete(additionalProperties, "orderReference")
+		delete(additionalProperties, "externalRef")
+		delete(additionalProperties, "endUser")
 		delete(additionalProperties, "submitDateTime")
 		delete(additionalProperties, "heldForAction")
 		delete(additionalProperties, "heldReason")
+		delete(additionalProperties, "plannedCompletionDate")
 		o.AdditionalProperties = additionalProperties
 	}
 

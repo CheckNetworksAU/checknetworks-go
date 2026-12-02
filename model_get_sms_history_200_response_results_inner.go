@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -38,7 +38,11 @@ type GetSmsHistory200ResponseResultsInner struct {
 	// When the message was recorded, in UTC.
 	CreatedAt NullableTime `json:"createdAt,omitempty"`
 	// When the message last changed (its status), in UTC.
-	UpdatedAt            NullableTime `json:"updatedAt,omitempty"`
+	UpdatedAt NullableTime `json:"updatedAt,omitempty"`
+	// Our charge to you for this message, in dollars without GST: its rated price for all its segments. `0.00` for a message you received, and for one that failed and was never sent, as neither is billed. Null while a message you sent is still on its way or has no price yet, and always null to a key limited to one end user, which is never shown what we charge you. SMS is billed as one line per account on your invoice; `GET /usage/summary` adds these charges up by the number they were sent from.
+	ChargeExGst NullableString `json:"chargeExGst,omitempty"`
+	// Whether `chargeExGst` can still change. SMS to Australian mobiles is priced by the month's volume: each message carries the band the month had reached when it was sent, and a message that takes the month into the next band reprices that month's messages not yet invoiced. So a sent message's charge is `true` until the invoice that bills it is issued, then `false`. `false` for a message that is never billed. Null to a key limited to one end user.
+	ChargeProvisional    NullableBool `json:"chargeProvisional,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -403,6 +407,92 @@ func (o *GetSmsHistory200ResponseResultsInner) UnsetUpdatedAt() {
 	o.UpdatedAt.Unset()
 }
 
+// GetChargeExGst returns the ChargeExGst field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *GetSmsHistory200ResponseResultsInner) GetChargeExGst() string {
+	if o == nil || IsNil(o.ChargeExGst.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ChargeExGst.Get()
+}
+
+// GetChargeExGstOk returns a tuple with the ChargeExGst field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *GetSmsHistory200ResponseResultsInner) GetChargeExGstOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ChargeExGst.Get(), o.ChargeExGst.IsSet()
+}
+
+// HasChargeExGst returns a boolean if a field has been set.
+func (o *GetSmsHistory200ResponseResultsInner) HasChargeExGst() bool {
+	if o != nil && o.ChargeExGst.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetChargeExGst gets a reference to the given NullableString and assigns it to the ChargeExGst field.
+func (o *GetSmsHistory200ResponseResultsInner) SetChargeExGst(v string) {
+	o.ChargeExGst.Set(&v)
+}
+
+// SetChargeExGstNil sets the value for ChargeExGst to be an explicit nil
+func (o *GetSmsHistory200ResponseResultsInner) SetChargeExGstNil() {
+	o.ChargeExGst.Set(nil)
+}
+
+// UnsetChargeExGst ensures that no value is present for ChargeExGst, not even an explicit nil
+func (o *GetSmsHistory200ResponseResultsInner) UnsetChargeExGst() {
+	o.ChargeExGst.Unset()
+}
+
+// GetChargeProvisional returns the ChargeProvisional field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *GetSmsHistory200ResponseResultsInner) GetChargeProvisional() bool {
+	if o == nil || IsNil(o.ChargeProvisional.Get()) {
+		var ret bool
+		return ret
+	}
+	return *o.ChargeProvisional.Get()
+}
+
+// GetChargeProvisionalOk returns a tuple with the ChargeProvisional field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *GetSmsHistory200ResponseResultsInner) GetChargeProvisionalOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ChargeProvisional.Get(), o.ChargeProvisional.IsSet()
+}
+
+// HasChargeProvisional returns a boolean if a field has been set.
+func (o *GetSmsHistory200ResponseResultsInner) HasChargeProvisional() bool {
+	if o != nil && o.ChargeProvisional.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetChargeProvisional gets a reference to the given NullableBool and assigns it to the ChargeProvisional field.
+func (o *GetSmsHistory200ResponseResultsInner) SetChargeProvisional(v bool) {
+	o.ChargeProvisional.Set(&v)
+}
+
+// SetChargeProvisionalNil sets the value for ChargeProvisional to be an explicit nil
+func (o *GetSmsHistory200ResponseResultsInner) SetChargeProvisionalNil() {
+	o.ChargeProvisional.Set(nil)
+}
+
+// UnsetChargeProvisional ensures that no value is present for ChargeProvisional, not even an explicit nil
+func (o *GetSmsHistory200ResponseResultsInner) UnsetChargeProvisional() {
+	o.ChargeProvisional.Unset()
+}
+
 func (o GetSmsHistory200ResponseResultsInner) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -443,6 +533,12 @@ func (o GetSmsHistory200ResponseResultsInner) ToMap() (map[string]interface{}, e
 	if o.UpdatedAt.IsSet() {
 		toSerialize["updatedAt"] = o.UpdatedAt.Get()
 	}
+	if o.ChargeExGst.IsSet() {
+		toSerialize["chargeExGst"] = o.ChargeExGst.Get()
+	}
+	if o.ChargeProvisional.IsSet() {
+		toSerialize["chargeProvisional"] = o.ChargeProvisional.Get()
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -475,6 +571,8 @@ func (o *GetSmsHistory200ResponseResultsInner) UnmarshalJSON(data []byte) (err e
 		delete(additionalProperties, "sentAt")
 		delete(additionalProperties, "createdAt")
 		delete(additionalProperties, "updatedAt")
+		delete(additionalProperties, "chargeExGst")
+		delete(additionalProperties, "chargeProvisional")
 		o.AdditionalProperties = additionalProperties
 	}
 

@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -24,11 +24,17 @@ type WebhookOrderAwaitingEventData struct {
 	// The order's id until the carrier has it. It is our PND. It keeps finding the order on /data/orders/{orderId} afterwards.
 	OrderId   *string `json:"orderId,omitempty"`
 	OrderType *string `json:"orderType,omitempty"`
-	Network   *string `json:"network,omitempty"`
+	// What the order is for, the same as `type` on `/data/orders`.
+	Type    *string `json:"type,omitempty"`
+	Network *string `json:"network,omitempty"`
 	// The premises the order is for (LOC # or OPC #).
 	LocationId *string `json:"locationId,omitempty"`
 	// Your own reference, as supplied when the order was placed.
 	OrderReference NullableString `json:"orderReference,omitempty"`
+	// Your own reference for the service, as you gave it in `externalRef` when you placed the order. Null when you gave none.
+	ExternalRef NullableString `json:"externalRef,omitempty"`
+	// The end user's number, as `/data/orders` gives it. Null when the order has none.
+	EndUser NullableString `json:"endUser,omitempty"`
 	// What the order needs from you.
 	StatusReason *string `json:"statusReason,omitempty"`
 	// The appointment type a technician visit for this order needs, as the order's timeslots read uses it.
@@ -119,6 +125,38 @@ func (o *WebhookOrderAwaitingEventData) HasOrderType() bool {
 // SetOrderType gets a reference to the given string and assigns it to the OrderType field.
 func (o *WebhookOrderAwaitingEventData) SetOrderType(v string) {
 	o.OrderType = &v
+}
+
+// GetType returns the Type field value if set, zero value otherwise.
+func (o *WebhookOrderAwaitingEventData) GetType() string {
+	if o == nil || IsNil(o.Type) {
+		var ret string
+		return ret
+	}
+	return *o.Type
+}
+
+// GetTypeOk returns a tuple with the Type field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookOrderAwaitingEventData) GetTypeOk() (*string, bool) {
+	if o == nil || IsNil(o.Type) {
+		return nil, false
+	}
+	return o.Type, true
+}
+
+// HasType returns a boolean if a field has been set.
+func (o *WebhookOrderAwaitingEventData) HasType() bool {
+	if o != nil && !IsNil(o.Type) {
+		return true
+	}
+
+	return false
+}
+
+// SetType gets a reference to the given string and assigns it to the Type field.
+func (o *WebhookOrderAwaitingEventData) SetType(v string) {
+	o.Type = &v
 }
 
 // GetNetwork returns the Network field value if set, zero value otherwise.
@@ -226,6 +264,92 @@ func (o *WebhookOrderAwaitingEventData) SetOrderReferenceNil() {
 // UnsetOrderReference ensures that no value is present for OrderReference, not even an explicit nil
 func (o *WebhookOrderAwaitingEventData) UnsetOrderReference() {
 	o.OrderReference.Unset()
+}
+
+// GetExternalRef returns the ExternalRef field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookOrderAwaitingEventData) GetExternalRef() string {
+	if o == nil || IsNil(o.ExternalRef.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ExternalRef.Get()
+}
+
+// GetExternalRefOk returns a tuple with the ExternalRef field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookOrderAwaitingEventData) GetExternalRefOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ExternalRef.Get(), o.ExternalRef.IsSet()
+}
+
+// HasExternalRef returns a boolean if a field has been set.
+func (o *WebhookOrderAwaitingEventData) HasExternalRef() bool {
+	if o != nil && o.ExternalRef.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetExternalRef gets a reference to the given NullableString and assigns it to the ExternalRef field.
+func (o *WebhookOrderAwaitingEventData) SetExternalRef(v string) {
+	o.ExternalRef.Set(&v)
+}
+
+// SetExternalRefNil sets the value for ExternalRef to be an explicit nil
+func (o *WebhookOrderAwaitingEventData) SetExternalRefNil() {
+	o.ExternalRef.Set(nil)
+}
+
+// UnsetExternalRef ensures that no value is present for ExternalRef, not even an explicit nil
+func (o *WebhookOrderAwaitingEventData) UnsetExternalRef() {
+	o.ExternalRef.Unset()
+}
+
+// GetEndUser returns the EndUser field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookOrderAwaitingEventData) GetEndUser() string {
+	if o == nil || IsNil(o.EndUser.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.EndUser.Get()
+}
+
+// GetEndUserOk returns a tuple with the EndUser field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookOrderAwaitingEventData) GetEndUserOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.EndUser.Get(), o.EndUser.IsSet()
+}
+
+// HasEndUser returns a boolean if a field has been set.
+func (o *WebhookOrderAwaitingEventData) HasEndUser() bool {
+	if o != nil && o.EndUser.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetEndUser gets a reference to the given NullableString and assigns it to the EndUser field.
+func (o *WebhookOrderAwaitingEventData) SetEndUser(v string) {
+	o.EndUser.Set(&v)
+}
+
+// SetEndUserNil sets the value for EndUser to be an explicit nil
+func (o *WebhookOrderAwaitingEventData) SetEndUserNil() {
+	o.EndUser.Set(nil)
+}
+
+// UnsetEndUser ensures that no value is present for EndUser, not even an explicit nil
+func (o *WebhookOrderAwaitingEventData) UnsetEndUser() {
+	o.EndUser.Unset()
 }
 
 // GetStatusReason returns the StatusReason field value if set, zero value otherwise.
@@ -351,6 +475,9 @@ func (o WebhookOrderAwaitingEventData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.OrderType) {
 		toSerialize["orderType"] = o.OrderType
 	}
+	if !IsNil(o.Type) {
+		toSerialize["type"] = o.Type
+	}
 	if !IsNil(o.Network) {
 		toSerialize["network"] = o.Network
 	}
@@ -359,6 +486,12 @@ func (o WebhookOrderAwaitingEventData) ToMap() (map[string]interface{}, error) {
 	}
 	if o.OrderReference.IsSet() {
 		toSerialize["orderReference"] = o.OrderReference.Get()
+	}
+	if o.ExternalRef.IsSet() {
+		toSerialize["externalRef"] = o.ExternalRef.Get()
+	}
+	if o.EndUser.IsSet() {
+		toSerialize["endUser"] = o.EndUser.Get()
 	}
 	if !IsNil(o.StatusReason) {
 		toSerialize["statusReason"] = o.StatusReason
@@ -393,9 +526,12 @@ func (o *WebhookOrderAwaitingEventData) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "orderId")
 		delete(additionalProperties, "orderType")
+		delete(additionalProperties, "type")
 		delete(additionalProperties, "network")
 		delete(additionalProperties, "locationId")
 		delete(additionalProperties, "orderReference")
+		delete(additionalProperties, "externalRef")
+		delete(additionalProperties, "endUser")
 		delete(additionalProperties, "statusReason")
 		delete(additionalProperties, "demandType")
 		delete(additionalProperties, "expiresAt")

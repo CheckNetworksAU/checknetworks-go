@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -18,32 +18,47 @@ import (
 // checks if the PricingItem type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &PricingItem{}
 
-// PricingItem One product at the price you pay us, as the portal's Pricing page shows it, with any volume tiers and the tier your current quantity sits in.
+// PricingItem One product at the price you pay us, as the portal's Pricing page shows it, with any volume tiers and the tier your current quantity sits in. Each row also says what the product is (`family`), how it is charged (`billingInterval`, `chargedPer`, `termMonths`) and how to order it (`order`), so you can build your own product list from it.  Two kinds of row have no price, and every money field on them is null. A price-on-application product we have not priced for you yet has `priceOnApplication` true: ask us for a quote. The PAYG SIP trunk is priced per call, by destination: `GET /account/pricing/call-rates` lists those rates.
 type PricingItem struct {
 	// The Friendly/Display Name of the Product/Service
 	DisplayName *string `json:"displayName,omitempty"`
+	// The product's code. Each plan `GET /data/sq/{locId}` lists in `availablePlans`, and each Residential Line, SIP trunk, fax plan, number, data service, VPN user and colocation service, names the product it sells as by the same `productSku`, so join on it to find your price. It does not change when the product is renamed.
+	ProductSku *string `json:"productSku,omitempty"`
+	// What kind of product this is. Group your product list by it: unlike the range a row is listed under, it is a fixed list. `number_porting` is a fee to port numbers in, or for a failed or reversed port. `fee` is any other one-off fee, such as a number's setup fee or an activation. `calls` is call usage. `software` is a licence, or its hosting. `addon` is an extra added to a service, such as a static IP address or an enhanced SLA. `other` is a product that fits none of these.
+	Family *string `json:"family,omitempty"`
 	// The upfront price without GST. Deprecated: read `setupExGst`.
 	// Deprecated
-	Setup       *string `json:"setup,omitempty"`
-	SetupExGst  *string `json:"setupExGst,omitempty"`
-	SetupGst    *string `json:"setupGst,omitempty"`
-	SetupIncGst *string `json:"setupIncGst,omitempty"`
+	Setup NullableString `json:"setup,omitempty"`
+	// The upfront price without GST. Null on a row with no price.
+	SetupExGst  NullableString `json:"setupExGst,omitempty"`
+	SetupGst    NullableString `json:"setupGst,omitempty"`
+	SetupIncGst NullableString `json:"setupIncGst,omitempty"`
 	// The recurring price without GST. Deprecated: read `rateExGst`.
 	// Deprecated
-	Rate *string `json:"rate,omitempty"`
-	// The recurring price without GST. On a tiered product, the first tier's price; `tiers` has the rest.
-	RateExGst  *string `json:"rateExGst,omitempty"`
-	RateGst    *string `json:"rateGst,omitempty"`
-	RateIncGst *string `json:"rateIncGst,omitempty"`
-	// The Billing Interval/Period for the Product/Service
+	Rate NullableString `json:"rate,omitempty"`
+	// The price without GST, charged as `billingInterval` says. On a tiered product, the first tier's price; `tiers` has the rest. Null on a row with no price.
+	RateExGst  NullableString `json:"rateExGst,omitempty"`
+	RateGst    NullableString `json:"rateGst,omitempty"`
+	RateIncGst NullableString `json:"rateIncGst,omitempty"`
+	// How often the price is charged, as display text: Annual, Monthly, Once, Per Minute, Per SMS, Per Page or Per Unit. Deprecated: read `billingInterval`.
+	// Deprecated
 	Increment *string `json:"increment,omitempty"`
-	Currency  *string `json:"currency,omitempty"`
+	// How often, or per what, the price is charged. `monthly` and `annual` are recurring, `once` is a one-off fee, and the rest are usage.
+	BillingInterval *string `json:"billingInterval,omitempty"`
+	// What a recurring price is multiplied by on your bill. `service` is each one you order: a service, plan, line, rack allocation, licence or add-on. `number` is each number held, as number hosting and the fax service charge. `channel` is each channel on an Ultimate SIP trunk. `seat` is each user, as a VPN user. Null for usage and one-off products, and for a recurring product charged by a reading or in a unit of its own, such as IP transit per Mbps.
+	ChargedPer NullableString `json:"chargedPer,omitempty"`
+	// The minimum contract term in months, or null when the product has none.
+	TermMonths NullableInt32 `json:"termMonths,omitempty"`
+	Currency   *string       `json:"currency,omitempty"`
 	// Volume tiers, lowest first. Empty for a flat price.
 	Tiers []PricingItemTiersInner `json:"tiers,omitempty"`
 	// How many you hold now, on a tiered product; null otherwise.
 	HeldQuantity NullableInt32 `json:"heldQuantity,omitempty"`
 	// The tier `heldQuantity` sits in, counting from 1; null for a flat price.
-	CurrentTier          NullableInt32 `json:"currentTier,omitempty"`
+	CurrentTier NullableInt32 `json:"currentTier,omitempty"`
+	// True when we price the product per account and have not priced it for you yet, such as a full rack: every money field is null, and we quote it when you ask. False on every other row, the PAYG SIP trunk's included.
+	PriceOnApplication   *bool                    `json:"priceOnApplication,omitempty"`
+	Order                NullablePricingItemOrder `json:"order,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -98,269 +113,422 @@ func (o *PricingItem) SetDisplayName(v string) {
 	o.DisplayName = &v
 }
 
-// GetSetup returns the Setup field value if set, zero value otherwise.
-// Deprecated
-func (o *PricingItem) GetSetup() string {
-	if o == nil || IsNil(o.Setup) {
+// GetProductSku returns the ProductSku field value if set, zero value otherwise.
+func (o *PricingItem) GetProductSku() string {
+	if o == nil || IsNil(o.ProductSku) {
 		var ret string
 		return ret
 	}
-	return *o.Setup
+	return *o.ProductSku
+}
+
+// GetProductSkuOk returns a tuple with the ProductSku field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PricingItem) GetProductSkuOk() (*string, bool) {
+	if o == nil || IsNil(o.ProductSku) {
+		return nil, false
+	}
+	return o.ProductSku, true
+}
+
+// HasProductSku returns a boolean if a field has been set.
+func (o *PricingItem) HasProductSku() bool {
+	if o != nil && !IsNil(o.ProductSku) {
+		return true
+	}
+
+	return false
+}
+
+// SetProductSku gets a reference to the given string and assigns it to the ProductSku field.
+func (o *PricingItem) SetProductSku(v string) {
+	o.ProductSku = &v
+}
+
+// GetFamily returns the Family field value if set, zero value otherwise.
+func (o *PricingItem) GetFamily() string {
+	if o == nil || IsNil(o.Family) {
+		var ret string
+		return ret
+	}
+	return *o.Family
+}
+
+// GetFamilyOk returns a tuple with the Family field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PricingItem) GetFamilyOk() (*string, bool) {
+	if o == nil || IsNil(o.Family) {
+		return nil, false
+	}
+	return o.Family, true
+}
+
+// HasFamily returns a boolean if a field has been set.
+func (o *PricingItem) HasFamily() bool {
+	if o != nil && !IsNil(o.Family) {
+		return true
+	}
+
+	return false
+}
+
+// SetFamily gets a reference to the given string and assigns it to the Family field.
+func (o *PricingItem) SetFamily(v string) {
+	o.Family = &v
+}
+
+// GetSetup returns the Setup field value if set, zero value otherwise (both if not set or set to explicit null).
+// Deprecated
+func (o *PricingItem) GetSetup() string {
+	if o == nil || IsNil(o.Setup.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Setup.Get()
 }
 
 // GetSetupOk returns a tuple with the Setup field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 // Deprecated
 func (o *PricingItem) GetSetupOk() (*string, bool) {
-	if o == nil || IsNil(o.Setup) {
+	if o == nil {
 		return nil, false
 	}
-	return o.Setup, true
+	return o.Setup.Get(), o.Setup.IsSet()
 }
 
 // HasSetup returns a boolean if a field has been set.
 func (o *PricingItem) HasSetup() bool {
-	if o != nil && !IsNil(o.Setup) {
+	if o != nil && o.Setup.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetSetup gets a reference to the given string and assigns it to the Setup field.
+// SetSetup gets a reference to the given NullableString and assigns it to the Setup field.
 // Deprecated
 func (o *PricingItem) SetSetup(v string) {
-	o.Setup = &v
+	o.Setup.Set(&v)
 }
 
-// GetSetupExGst returns the SetupExGst field value if set, zero value otherwise.
+// SetSetupNil sets the value for Setup to be an explicit nil
+func (o *PricingItem) SetSetupNil() {
+	o.Setup.Set(nil)
+}
+
+// UnsetSetup ensures that no value is present for Setup, not even an explicit nil
+func (o *PricingItem) UnsetSetup() {
+	o.Setup.Unset()
+}
+
+// GetSetupExGst returns the SetupExGst field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *PricingItem) GetSetupExGst() string {
-	if o == nil || IsNil(o.SetupExGst) {
+	if o == nil || IsNil(o.SetupExGst.Get()) {
 		var ret string
 		return ret
 	}
-	return *o.SetupExGst
+	return *o.SetupExGst.Get()
 }
 
 // GetSetupExGstOk returns a tuple with the SetupExGst field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *PricingItem) GetSetupExGstOk() (*string, bool) {
-	if o == nil || IsNil(o.SetupExGst) {
+	if o == nil {
 		return nil, false
 	}
-	return o.SetupExGst, true
+	return o.SetupExGst.Get(), o.SetupExGst.IsSet()
 }
 
 // HasSetupExGst returns a boolean if a field has been set.
 func (o *PricingItem) HasSetupExGst() bool {
-	if o != nil && !IsNil(o.SetupExGst) {
+	if o != nil && o.SetupExGst.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetSetupExGst gets a reference to the given string and assigns it to the SetupExGst field.
+// SetSetupExGst gets a reference to the given NullableString and assigns it to the SetupExGst field.
 func (o *PricingItem) SetSetupExGst(v string) {
-	o.SetupExGst = &v
+	o.SetupExGst.Set(&v)
 }
 
-// GetSetupGst returns the SetupGst field value if set, zero value otherwise.
+// SetSetupExGstNil sets the value for SetupExGst to be an explicit nil
+func (o *PricingItem) SetSetupExGstNil() {
+	o.SetupExGst.Set(nil)
+}
+
+// UnsetSetupExGst ensures that no value is present for SetupExGst, not even an explicit nil
+func (o *PricingItem) UnsetSetupExGst() {
+	o.SetupExGst.Unset()
+}
+
+// GetSetupGst returns the SetupGst field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *PricingItem) GetSetupGst() string {
-	if o == nil || IsNil(o.SetupGst) {
+	if o == nil || IsNil(o.SetupGst.Get()) {
 		var ret string
 		return ret
 	}
-	return *o.SetupGst
+	return *o.SetupGst.Get()
 }
 
 // GetSetupGstOk returns a tuple with the SetupGst field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *PricingItem) GetSetupGstOk() (*string, bool) {
-	if o == nil || IsNil(o.SetupGst) {
+	if o == nil {
 		return nil, false
 	}
-	return o.SetupGst, true
+	return o.SetupGst.Get(), o.SetupGst.IsSet()
 }
 
 // HasSetupGst returns a boolean if a field has been set.
 func (o *PricingItem) HasSetupGst() bool {
-	if o != nil && !IsNil(o.SetupGst) {
+	if o != nil && o.SetupGst.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetSetupGst gets a reference to the given string and assigns it to the SetupGst field.
+// SetSetupGst gets a reference to the given NullableString and assigns it to the SetupGst field.
 func (o *PricingItem) SetSetupGst(v string) {
-	o.SetupGst = &v
+	o.SetupGst.Set(&v)
 }
 
-// GetSetupIncGst returns the SetupIncGst field value if set, zero value otherwise.
+// SetSetupGstNil sets the value for SetupGst to be an explicit nil
+func (o *PricingItem) SetSetupGstNil() {
+	o.SetupGst.Set(nil)
+}
+
+// UnsetSetupGst ensures that no value is present for SetupGst, not even an explicit nil
+func (o *PricingItem) UnsetSetupGst() {
+	o.SetupGst.Unset()
+}
+
+// GetSetupIncGst returns the SetupIncGst field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *PricingItem) GetSetupIncGst() string {
-	if o == nil || IsNil(o.SetupIncGst) {
+	if o == nil || IsNil(o.SetupIncGst.Get()) {
 		var ret string
 		return ret
 	}
-	return *o.SetupIncGst
+	return *o.SetupIncGst.Get()
 }
 
 // GetSetupIncGstOk returns a tuple with the SetupIncGst field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *PricingItem) GetSetupIncGstOk() (*string, bool) {
-	if o == nil || IsNil(o.SetupIncGst) {
+	if o == nil {
 		return nil, false
 	}
-	return o.SetupIncGst, true
+	return o.SetupIncGst.Get(), o.SetupIncGst.IsSet()
 }
 
 // HasSetupIncGst returns a boolean if a field has been set.
 func (o *PricingItem) HasSetupIncGst() bool {
-	if o != nil && !IsNil(o.SetupIncGst) {
+	if o != nil && o.SetupIncGst.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetSetupIncGst gets a reference to the given string and assigns it to the SetupIncGst field.
+// SetSetupIncGst gets a reference to the given NullableString and assigns it to the SetupIncGst field.
 func (o *PricingItem) SetSetupIncGst(v string) {
-	o.SetupIncGst = &v
+	o.SetupIncGst.Set(&v)
 }
 
-// GetRate returns the Rate field value if set, zero value otherwise.
+// SetSetupIncGstNil sets the value for SetupIncGst to be an explicit nil
+func (o *PricingItem) SetSetupIncGstNil() {
+	o.SetupIncGst.Set(nil)
+}
+
+// UnsetSetupIncGst ensures that no value is present for SetupIncGst, not even an explicit nil
+func (o *PricingItem) UnsetSetupIncGst() {
+	o.SetupIncGst.Unset()
+}
+
+// GetRate returns the Rate field value if set, zero value otherwise (both if not set or set to explicit null).
 // Deprecated
 func (o *PricingItem) GetRate() string {
-	if o == nil || IsNil(o.Rate) {
+	if o == nil || IsNil(o.Rate.Get()) {
 		var ret string
 		return ret
 	}
-	return *o.Rate
+	return *o.Rate.Get()
 }
 
 // GetRateOk returns a tuple with the Rate field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 // Deprecated
 func (o *PricingItem) GetRateOk() (*string, bool) {
-	if o == nil || IsNil(o.Rate) {
+	if o == nil {
 		return nil, false
 	}
-	return o.Rate, true
+	return o.Rate.Get(), o.Rate.IsSet()
 }
 
 // HasRate returns a boolean if a field has been set.
 func (o *PricingItem) HasRate() bool {
-	if o != nil && !IsNil(o.Rate) {
+	if o != nil && o.Rate.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetRate gets a reference to the given string and assigns it to the Rate field.
+// SetRate gets a reference to the given NullableString and assigns it to the Rate field.
 // Deprecated
 func (o *PricingItem) SetRate(v string) {
-	o.Rate = &v
+	o.Rate.Set(&v)
 }
 
-// GetRateExGst returns the RateExGst field value if set, zero value otherwise.
+// SetRateNil sets the value for Rate to be an explicit nil
+func (o *PricingItem) SetRateNil() {
+	o.Rate.Set(nil)
+}
+
+// UnsetRate ensures that no value is present for Rate, not even an explicit nil
+func (o *PricingItem) UnsetRate() {
+	o.Rate.Unset()
+}
+
+// GetRateExGst returns the RateExGst field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *PricingItem) GetRateExGst() string {
-	if o == nil || IsNil(o.RateExGst) {
+	if o == nil || IsNil(o.RateExGst.Get()) {
 		var ret string
 		return ret
 	}
-	return *o.RateExGst
+	return *o.RateExGst.Get()
 }
 
 // GetRateExGstOk returns a tuple with the RateExGst field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *PricingItem) GetRateExGstOk() (*string, bool) {
-	if o == nil || IsNil(o.RateExGst) {
+	if o == nil {
 		return nil, false
 	}
-	return o.RateExGst, true
+	return o.RateExGst.Get(), o.RateExGst.IsSet()
 }
 
 // HasRateExGst returns a boolean if a field has been set.
 func (o *PricingItem) HasRateExGst() bool {
-	if o != nil && !IsNil(o.RateExGst) {
+	if o != nil && o.RateExGst.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetRateExGst gets a reference to the given string and assigns it to the RateExGst field.
+// SetRateExGst gets a reference to the given NullableString and assigns it to the RateExGst field.
 func (o *PricingItem) SetRateExGst(v string) {
-	o.RateExGst = &v
+	o.RateExGst.Set(&v)
 }
 
-// GetRateGst returns the RateGst field value if set, zero value otherwise.
+// SetRateExGstNil sets the value for RateExGst to be an explicit nil
+func (o *PricingItem) SetRateExGstNil() {
+	o.RateExGst.Set(nil)
+}
+
+// UnsetRateExGst ensures that no value is present for RateExGst, not even an explicit nil
+func (o *PricingItem) UnsetRateExGst() {
+	o.RateExGst.Unset()
+}
+
+// GetRateGst returns the RateGst field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *PricingItem) GetRateGst() string {
-	if o == nil || IsNil(o.RateGst) {
+	if o == nil || IsNil(o.RateGst.Get()) {
 		var ret string
 		return ret
 	}
-	return *o.RateGst
+	return *o.RateGst.Get()
 }
 
 // GetRateGstOk returns a tuple with the RateGst field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *PricingItem) GetRateGstOk() (*string, bool) {
-	if o == nil || IsNil(o.RateGst) {
+	if o == nil {
 		return nil, false
 	}
-	return o.RateGst, true
+	return o.RateGst.Get(), o.RateGst.IsSet()
 }
 
 // HasRateGst returns a boolean if a field has been set.
 func (o *PricingItem) HasRateGst() bool {
-	if o != nil && !IsNil(o.RateGst) {
+	if o != nil && o.RateGst.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetRateGst gets a reference to the given string and assigns it to the RateGst field.
+// SetRateGst gets a reference to the given NullableString and assigns it to the RateGst field.
 func (o *PricingItem) SetRateGst(v string) {
-	o.RateGst = &v
+	o.RateGst.Set(&v)
 }
 
-// GetRateIncGst returns the RateIncGst field value if set, zero value otherwise.
+// SetRateGstNil sets the value for RateGst to be an explicit nil
+func (o *PricingItem) SetRateGstNil() {
+	o.RateGst.Set(nil)
+}
+
+// UnsetRateGst ensures that no value is present for RateGst, not even an explicit nil
+func (o *PricingItem) UnsetRateGst() {
+	o.RateGst.Unset()
+}
+
+// GetRateIncGst returns the RateIncGst field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *PricingItem) GetRateIncGst() string {
-	if o == nil || IsNil(o.RateIncGst) {
+	if o == nil || IsNil(o.RateIncGst.Get()) {
 		var ret string
 		return ret
 	}
-	return *o.RateIncGst
+	return *o.RateIncGst.Get()
 }
 
 // GetRateIncGstOk returns a tuple with the RateIncGst field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *PricingItem) GetRateIncGstOk() (*string, bool) {
-	if o == nil || IsNil(o.RateIncGst) {
+	if o == nil {
 		return nil, false
 	}
-	return o.RateIncGst, true
+	return o.RateIncGst.Get(), o.RateIncGst.IsSet()
 }
 
 // HasRateIncGst returns a boolean if a field has been set.
 func (o *PricingItem) HasRateIncGst() bool {
-	if o != nil && !IsNil(o.RateIncGst) {
+	if o != nil && o.RateIncGst.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetRateIncGst gets a reference to the given string and assigns it to the RateIncGst field.
+// SetRateIncGst gets a reference to the given NullableString and assigns it to the RateIncGst field.
 func (o *PricingItem) SetRateIncGst(v string) {
-	o.RateIncGst = &v
+	o.RateIncGst.Set(&v)
+}
+
+// SetRateIncGstNil sets the value for RateIncGst to be an explicit nil
+func (o *PricingItem) SetRateIncGstNil() {
+	o.RateIncGst.Set(nil)
+}
+
+// UnsetRateIncGst ensures that no value is present for RateIncGst, not even an explicit nil
+func (o *PricingItem) UnsetRateIncGst() {
+	o.RateIncGst.Unset()
 }
 
 // GetIncrement returns the Increment field value if set, zero value otherwise.
+// Deprecated
 func (o *PricingItem) GetIncrement() string {
 	if o == nil || IsNil(o.Increment) {
 		var ret string
@@ -371,6 +539,7 @@ func (o *PricingItem) GetIncrement() string {
 
 // GetIncrementOk returns a tuple with the Increment field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *PricingItem) GetIncrementOk() (*string, bool) {
 	if o == nil || IsNil(o.Increment) {
 		return nil, false
@@ -388,8 +557,127 @@ func (o *PricingItem) HasIncrement() bool {
 }
 
 // SetIncrement gets a reference to the given string and assigns it to the Increment field.
+// Deprecated
 func (o *PricingItem) SetIncrement(v string) {
 	o.Increment = &v
+}
+
+// GetBillingInterval returns the BillingInterval field value if set, zero value otherwise.
+func (o *PricingItem) GetBillingInterval() string {
+	if o == nil || IsNil(o.BillingInterval) {
+		var ret string
+		return ret
+	}
+	return *o.BillingInterval
+}
+
+// GetBillingIntervalOk returns a tuple with the BillingInterval field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PricingItem) GetBillingIntervalOk() (*string, bool) {
+	if o == nil || IsNil(o.BillingInterval) {
+		return nil, false
+	}
+	return o.BillingInterval, true
+}
+
+// HasBillingInterval returns a boolean if a field has been set.
+func (o *PricingItem) HasBillingInterval() bool {
+	if o != nil && !IsNil(o.BillingInterval) {
+		return true
+	}
+
+	return false
+}
+
+// SetBillingInterval gets a reference to the given string and assigns it to the BillingInterval field.
+func (o *PricingItem) SetBillingInterval(v string) {
+	o.BillingInterval = &v
+}
+
+// GetChargedPer returns the ChargedPer field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *PricingItem) GetChargedPer() string {
+	if o == nil || IsNil(o.ChargedPer.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ChargedPer.Get()
+}
+
+// GetChargedPerOk returns a tuple with the ChargedPer field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PricingItem) GetChargedPerOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ChargedPer.Get(), o.ChargedPer.IsSet()
+}
+
+// HasChargedPer returns a boolean if a field has been set.
+func (o *PricingItem) HasChargedPer() bool {
+	if o != nil && o.ChargedPer.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetChargedPer gets a reference to the given NullableString and assigns it to the ChargedPer field.
+func (o *PricingItem) SetChargedPer(v string) {
+	o.ChargedPer.Set(&v)
+}
+
+// SetChargedPerNil sets the value for ChargedPer to be an explicit nil
+func (o *PricingItem) SetChargedPerNil() {
+	o.ChargedPer.Set(nil)
+}
+
+// UnsetChargedPer ensures that no value is present for ChargedPer, not even an explicit nil
+func (o *PricingItem) UnsetChargedPer() {
+	o.ChargedPer.Unset()
+}
+
+// GetTermMonths returns the TermMonths field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *PricingItem) GetTermMonths() int32 {
+	if o == nil || IsNil(o.TermMonths.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.TermMonths.Get()
+}
+
+// GetTermMonthsOk returns a tuple with the TermMonths field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PricingItem) GetTermMonthsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.TermMonths.Get(), o.TermMonths.IsSet()
+}
+
+// HasTermMonths returns a boolean if a field has been set.
+func (o *PricingItem) HasTermMonths() bool {
+	if o != nil && o.TermMonths.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetTermMonths gets a reference to the given NullableInt32 and assigns it to the TermMonths field.
+func (o *PricingItem) SetTermMonths(v int32) {
+	o.TermMonths.Set(&v)
+}
+
+// SetTermMonthsNil sets the value for TermMonths to be an explicit nil
+func (o *PricingItem) SetTermMonthsNil() {
+	o.TermMonths.Set(nil)
+}
+
+// UnsetTermMonths ensures that no value is present for TermMonths, not even an explicit nil
+func (o *PricingItem) UnsetTermMonths() {
+	o.TermMonths.Unset()
 }
 
 // GetCurrency returns the Currency field value if set, zero value otherwise.
@@ -542,6 +830,81 @@ func (o *PricingItem) UnsetCurrentTier() {
 	o.CurrentTier.Unset()
 }
 
+// GetPriceOnApplication returns the PriceOnApplication field value if set, zero value otherwise.
+func (o *PricingItem) GetPriceOnApplication() bool {
+	if o == nil || IsNil(o.PriceOnApplication) {
+		var ret bool
+		return ret
+	}
+	return *o.PriceOnApplication
+}
+
+// GetPriceOnApplicationOk returns a tuple with the PriceOnApplication field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PricingItem) GetPriceOnApplicationOk() (*bool, bool) {
+	if o == nil || IsNil(o.PriceOnApplication) {
+		return nil, false
+	}
+	return o.PriceOnApplication, true
+}
+
+// HasPriceOnApplication returns a boolean if a field has been set.
+func (o *PricingItem) HasPriceOnApplication() bool {
+	if o != nil && !IsNil(o.PriceOnApplication) {
+		return true
+	}
+
+	return false
+}
+
+// SetPriceOnApplication gets a reference to the given bool and assigns it to the PriceOnApplication field.
+func (o *PricingItem) SetPriceOnApplication(v bool) {
+	o.PriceOnApplication = &v
+}
+
+// GetOrder returns the Order field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *PricingItem) GetOrder() PricingItemOrder {
+	if o == nil || IsNil(o.Order.Get()) {
+		var ret PricingItemOrder
+		return ret
+	}
+	return *o.Order.Get()
+}
+
+// GetOrderOk returns a tuple with the Order field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PricingItem) GetOrderOk() (*PricingItemOrder, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Order.Get(), o.Order.IsSet()
+}
+
+// HasOrder returns a boolean if a field has been set.
+func (o *PricingItem) HasOrder() bool {
+	if o != nil && o.Order.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetOrder gets a reference to the given NullablePricingItemOrder and assigns it to the Order field.
+func (o *PricingItem) SetOrder(v PricingItemOrder) {
+	o.Order.Set(&v)
+}
+
+// SetOrderNil sets the value for Order to be an explicit nil
+func (o *PricingItem) SetOrderNil() {
+	o.Order.Set(nil)
+}
+
+// UnsetOrder ensures that no value is present for Order, not even an explicit nil
+func (o *PricingItem) UnsetOrder() {
+	o.Order.Unset()
+}
+
 func (o PricingItem) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -555,32 +918,47 @@ func (o PricingItem) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DisplayName) {
 		toSerialize["displayName"] = o.DisplayName
 	}
-	if !IsNil(o.Setup) {
-		toSerialize["setup"] = o.Setup
+	if !IsNil(o.ProductSku) {
+		toSerialize["productSku"] = o.ProductSku
 	}
-	if !IsNil(o.SetupExGst) {
-		toSerialize["setupExGst"] = o.SetupExGst
+	if !IsNil(o.Family) {
+		toSerialize["family"] = o.Family
 	}
-	if !IsNil(o.SetupGst) {
-		toSerialize["setupGst"] = o.SetupGst
+	if o.Setup.IsSet() {
+		toSerialize["setup"] = o.Setup.Get()
 	}
-	if !IsNil(o.SetupIncGst) {
-		toSerialize["setupIncGst"] = o.SetupIncGst
+	if o.SetupExGst.IsSet() {
+		toSerialize["setupExGst"] = o.SetupExGst.Get()
 	}
-	if !IsNil(o.Rate) {
-		toSerialize["rate"] = o.Rate
+	if o.SetupGst.IsSet() {
+		toSerialize["setupGst"] = o.SetupGst.Get()
 	}
-	if !IsNil(o.RateExGst) {
-		toSerialize["rateExGst"] = o.RateExGst
+	if o.SetupIncGst.IsSet() {
+		toSerialize["setupIncGst"] = o.SetupIncGst.Get()
 	}
-	if !IsNil(o.RateGst) {
-		toSerialize["rateGst"] = o.RateGst
+	if o.Rate.IsSet() {
+		toSerialize["rate"] = o.Rate.Get()
 	}
-	if !IsNil(o.RateIncGst) {
-		toSerialize["rateIncGst"] = o.RateIncGst
+	if o.RateExGst.IsSet() {
+		toSerialize["rateExGst"] = o.RateExGst.Get()
+	}
+	if o.RateGst.IsSet() {
+		toSerialize["rateGst"] = o.RateGst.Get()
+	}
+	if o.RateIncGst.IsSet() {
+		toSerialize["rateIncGst"] = o.RateIncGst.Get()
 	}
 	if !IsNil(o.Increment) {
 		toSerialize["increment"] = o.Increment
+	}
+	if !IsNil(o.BillingInterval) {
+		toSerialize["billingInterval"] = o.BillingInterval
+	}
+	if o.ChargedPer.IsSet() {
+		toSerialize["chargedPer"] = o.ChargedPer.Get()
+	}
+	if o.TermMonths.IsSet() {
+		toSerialize["termMonths"] = o.TermMonths.Get()
 	}
 	if !IsNil(o.Currency) {
 		toSerialize["currency"] = o.Currency
@@ -593,6 +971,12 @@ func (o PricingItem) ToMap() (map[string]interface{}, error) {
 	}
 	if o.CurrentTier.IsSet() {
 		toSerialize["currentTier"] = o.CurrentTier.Get()
+	}
+	if !IsNil(o.PriceOnApplication) {
+		toSerialize["priceOnApplication"] = o.PriceOnApplication
+	}
+	if o.Order.IsSet() {
+		toSerialize["order"] = o.Order.Get()
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -617,6 +1001,8 @@ func (o *PricingItem) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "displayName")
+		delete(additionalProperties, "productSku")
+		delete(additionalProperties, "family")
 		delete(additionalProperties, "setup")
 		delete(additionalProperties, "setupExGst")
 		delete(additionalProperties, "setupGst")
@@ -626,10 +1012,15 @@ func (o *PricingItem) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "rateGst")
 		delete(additionalProperties, "rateIncGst")
 		delete(additionalProperties, "increment")
+		delete(additionalProperties, "billingInterval")
+		delete(additionalProperties, "chargedPer")
+		delete(additionalProperties, "termMonths")
 		delete(additionalProperties, "currency")
 		delete(additionalProperties, "tiers")
 		delete(additionalProperties, "heldQuantity")
 		delete(additionalProperties, "currentTier")
+		delete(additionalProperties, "priceOnApplication")
+		delete(additionalProperties, "order")
 		o.AdditionalProperties = additionalProperties
 	}
 

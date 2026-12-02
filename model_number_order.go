@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -44,6 +44,12 @@ type NumberOrder struct {
 	RouteTarget NullableString `json:"routeTarget"`
 	// The bundle the order is in, when it was placed in one.
 	Bundle NullableString `json:"bundle"`
+	// The end user the numbers are for, by its public number: the one the order named in `endUser`, else the trunk's. Null when they are your own.
+	EndUser NullableString `json:"endUser"`
+	// The `externalRef` you placed the order with. The number takes it once it is allocated. Null when the order had none.
+	ExternalRef NullableString `json:"externalRef"`
+	// Your own key-value pairs on this object. You can set at most 20 keys. Each key can be up to 40 letters, digits, `_`, `.` or `-`. Each value is text of up to 255 characters. We store them and send them back on reads and webhooks. We never act on them. A map you send replaces the one we hold. Send `{}` or null to clear it. An empty object when none is set.
+	Metadata map[string]string `json:"metadata"`
 	// Why a `failed` order failed, or why a `cancelled` one was cancelled. Null otherwise.
 	Error NullableString `json:"error"`
 	// The numbers allocated, once `completed`, each with the route it has now. Empty until then.
@@ -59,7 +65,7 @@ type _NumberOrder NumberOrder
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewNumberOrder(id string, status string, type_ string, szu NullableString, blockSize int32, spare bool, trunk NullableString, emergencyAddressId NullableString, routeType string, routeTarget NullableString, bundle NullableString, error_ NullableString, numbers []NumberOrderNumbersInner, createdAt NullableTime, updatedAt NullableTime) *NumberOrder {
+func NewNumberOrder(id string, status string, type_ string, szu NullableString, blockSize int32, spare bool, trunk NullableString, emergencyAddressId NullableString, routeType string, routeTarget NullableString, bundle NullableString, endUser NullableString, externalRef NullableString, metadata map[string]string, error_ NullableString, numbers []NumberOrderNumbersInner, createdAt NullableTime, updatedAt NullableTime) *NumberOrder {
 	this := NumberOrder{}
 	this.Id = id
 	this.Status = status
@@ -72,6 +78,9 @@ func NewNumberOrder(id string, status string, type_ string, szu NullableString, 
 	this.RouteType = routeType
 	this.RouteTarget = routeTarget
 	this.Bundle = bundle
+	this.EndUser = endUser
+	this.ExternalRef = externalRef
+	this.Metadata = metadata
 	this.Error = error_
 	this.Numbers = numbers
 	this.CreatedAt = createdAt
@@ -361,6 +370,82 @@ func (o *NumberOrder) SetBundle(v string) {
 	o.Bundle.Set(&v)
 }
 
+// GetEndUser returns the EndUser field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *NumberOrder) GetEndUser() string {
+	if o == nil || o.EndUser.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.EndUser.Get()
+}
+
+// GetEndUserOk returns a tuple with the EndUser field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *NumberOrder) GetEndUserOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.EndUser.Get(), o.EndUser.IsSet()
+}
+
+// SetEndUser sets field value
+func (o *NumberOrder) SetEndUser(v string) {
+	o.EndUser.Set(&v)
+}
+
+// GetExternalRef returns the ExternalRef field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *NumberOrder) GetExternalRef() string {
+	if o == nil || o.ExternalRef.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.ExternalRef.Get()
+}
+
+// GetExternalRefOk returns a tuple with the ExternalRef field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *NumberOrder) GetExternalRefOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ExternalRef.Get(), o.ExternalRef.IsSet()
+}
+
+// SetExternalRef sets field value
+func (o *NumberOrder) SetExternalRef(v string) {
+	o.ExternalRef.Set(&v)
+}
+
+// GetMetadata returns the Metadata field value
+func (o *NumberOrder) GetMetadata() map[string]string {
+	if o == nil {
+		var ret map[string]string
+		return ret
+	}
+
+	return o.Metadata
+}
+
+// GetMetadataOk returns a tuple with the Metadata field value
+// and a boolean to check if the value has been set.
+func (o *NumberOrder) GetMetadataOk() (*map[string]string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Metadata, true
+}
+
+// SetMetadata sets field value
+func (o *NumberOrder) SetMetadata(v map[string]string) {
+	o.Metadata = v
+}
+
 // GetError returns the Error field value
 // If the value is explicit nil, the zero value for string will be returned
 func (o *NumberOrder) GetError() string {
@@ -484,6 +569,9 @@ func (o NumberOrder) ToMap() (map[string]interface{}, error) {
 	toSerialize["routeType"] = o.RouteType
 	toSerialize["routeTarget"] = o.RouteTarget.Get()
 	toSerialize["bundle"] = o.Bundle.Get()
+	toSerialize["endUser"] = o.EndUser.Get()
+	toSerialize["externalRef"] = o.ExternalRef.Get()
+	toSerialize["metadata"] = o.Metadata
 	toSerialize["error"] = o.Error.Get()
 	toSerialize["numbers"] = o.Numbers
 	toSerialize["createdAt"] = o.CreatedAt.Get()
@@ -512,6 +600,9 @@ func (o *NumberOrder) UnmarshalJSON(data []byte) (err error) {
 		"routeType",
 		"routeTarget",
 		"bundle",
+		"endUser",
+		"externalRef",
+		"metadata",
 		"error",
 		"numbers",
 		"createdAt",
@@ -556,6 +647,9 @@ func (o *NumberOrder) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "routeType")
 		delete(additionalProperties, "routeTarget")
 		delete(additionalProperties, "bundle")
+		delete(additionalProperties, "endUser")
+		delete(additionalProperties, "externalRef")
+		delete(additionalProperties, "metadata")
 		delete(additionalProperties, "error")
 		delete(additionalProperties, "numbers")
 		delete(additionalProperties, "createdAt")

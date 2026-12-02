@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -36,7 +36,13 @@ type WebhookAppointmentEventData struct {
 	// The order the appointment belongs to, in the same reference `/data/orders` publishes. Null for an appointment not yet attached to an order.
 	OrderId NullableString `json:"orderId,omitempty"`
 	// The carrier's location identifier for the premises.
-	LocationId           NullableString `json:"locationId,omitempty"`
+	LocationId NullableString `json:"locationId,omitempty"`
+	// Your own reference for the order the appointment belongs to, as you gave it when you placed the order. Null for an appointment not yet attached to an order.
+	OrderReference NullableString `json:"orderReference,omitempty"`
+	// Your own reference for the order's service, as you gave it in `externalRef` when you placed the order, or as the service holds it now. Null when there is none.
+	ExternalRef NullableString `json:"externalRef,omitempty"`
+	// The service the order produced, as `/data/services` names it. Null until there is one. A connect's appointment usually comes before its service.
+	ServiceId            NullableString `json:"serviceId,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -456,6 +462,135 @@ func (o *WebhookAppointmentEventData) UnsetLocationId() {
 	o.LocationId.Unset()
 }
 
+// GetOrderReference returns the OrderReference field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookAppointmentEventData) GetOrderReference() string {
+	if o == nil || IsNil(o.OrderReference.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.OrderReference.Get()
+}
+
+// GetOrderReferenceOk returns a tuple with the OrderReference field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookAppointmentEventData) GetOrderReferenceOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.OrderReference.Get(), o.OrderReference.IsSet()
+}
+
+// HasOrderReference returns a boolean if a field has been set.
+func (o *WebhookAppointmentEventData) HasOrderReference() bool {
+	if o != nil && o.OrderReference.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetOrderReference gets a reference to the given NullableString and assigns it to the OrderReference field.
+func (o *WebhookAppointmentEventData) SetOrderReference(v string) {
+	o.OrderReference.Set(&v)
+}
+
+// SetOrderReferenceNil sets the value for OrderReference to be an explicit nil
+func (o *WebhookAppointmentEventData) SetOrderReferenceNil() {
+	o.OrderReference.Set(nil)
+}
+
+// UnsetOrderReference ensures that no value is present for OrderReference, not even an explicit nil
+func (o *WebhookAppointmentEventData) UnsetOrderReference() {
+	o.OrderReference.Unset()
+}
+
+// GetExternalRef returns the ExternalRef field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookAppointmentEventData) GetExternalRef() string {
+	if o == nil || IsNil(o.ExternalRef.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ExternalRef.Get()
+}
+
+// GetExternalRefOk returns a tuple with the ExternalRef field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookAppointmentEventData) GetExternalRefOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ExternalRef.Get(), o.ExternalRef.IsSet()
+}
+
+// HasExternalRef returns a boolean if a field has been set.
+func (o *WebhookAppointmentEventData) HasExternalRef() bool {
+	if o != nil && o.ExternalRef.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetExternalRef gets a reference to the given NullableString and assigns it to the ExternalRef field.
+func (o *WebhookAppointmentEventData) SetExternalRef(v string) {
+	o.ExternalRef.Set(&v)
+}
+
+// SetExternalRefNil sets the value for ExternalRef to be an explicit nil
+func (o *WebhookAppointmentEventData) SetExternalRefNil() {
+	o.ExternalRef.Set(nil)
+}
+
+// UnsetExternalRef ensures that no value is present for ExternalRef, not even an explicit nil
+func (o *WebhookAppointmentEventData) UnsetExternalRef() {
+	o.ExternalRef.Unset()
+}
+
+// GetServiceId returns the ServiceId field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookAppointmentEventData) GetServiceId() string {
+	if o == nil || IsNil(o.ServiceId.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ServiceId.Get()
+}
+
+// GetServiceIdOk returns a tuple with the ServiceId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookAppointmentEventData) GetServiceIdOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ServiceId.Get(), o.ServiceId.IsSet()
+}
+
+// HasServiceId returns a boolean if a field has been set.
+func (o *WebhookAppointmentEventData) HasServiceId() bool {
+	if o != nil && o.ServiceId.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetServiceId gets a reference to the given NullableString and assigns it to the ServiceId field.
+func (o *WebhookAppointmentEventData) SetServiceId(v string) {
+	o.ServiceId.Set(&v)
+}
+
+// SetServiceIdNil sets the value for ServiceId to be an explicit nil
+func (o *WebhookAppointmentEventData) SetServiceIdNil() {
+	o.ServiceId.Set(nil)
+}
+
+// UnsetServiceId ensures that no value is present for ServiceId, not even an explicit nil
+func (o *WebhookAppointmentEventData) UnsetServiceId() {
+	o.ServiceId.Unset()
+}
+
 func (o WebhookAppointmentEventData) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -496,6 +631,15 @@ func (o WebhookAppointmentEventData) ToMap() (map[string]interface{}, error) {
 	if o.LocationId.IsSet() {
 		toSerialize["locationId"] = o.LocationId.Get()
 	}
+	if o.OrderReference.IsSet() {
+		toSerialize["orderReference"] = o.OrderReference.Get()
+	}
+	if o.ExternalRef.IsSet() {
+		toSerialize["externalRef"] = o.ExternalRef.Get()
+	}
+	if o.ServiceId.IsSet() {
+		toSerialize["serviceId"] = o.ServiceId.Get()
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -528,6 +672,9 @@ func (o *WebhookAppointmentEventData) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "previousSlotEnd")
 		delete(additionalProperties, "orderId")
 		delete(additionalProperties, "locationId")
+		delete(additionalProperties, "orderReference")
+		delete(additionalProperties, "externalRef")
+		delete(additionalProperties, "serviceId")
 		o.AdditionalProperties = additionalProperties
 	}
 

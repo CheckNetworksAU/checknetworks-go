@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -24,14 +24,23 @@ type GetFaxPlan200ResponseResult struct {
 	// The plan's ID.
 	Id *string `json:"id,omitempty"`
 	// `bundle` is the Fax Bundle. It has one number, with pages included in the monthly fee. `service` is the fax service. It has any number of numbers, a monthly fee for each, and a charge for each page sent.
-	Kind   *string `json:"kind,omitempty"`
-	Status *string `json:"status,omitempty"`
+	Kind *string `json:"kind,omitempty"`
+	// The product the plan's monthly fee bills against. Your price for it is the row with this `productSku` on `GET /account/pricing`.
+	ProductSku *string `json:"productSku,omitempty"`
+	// The product pages sent are charged under, its row on `GET /account/pricing`. On a Fax Bundle the pages are included.
+	PagesProductSku *string `json:"pagesProductSku,omitempty"`
+	Status          *string `json:"status,omitempty"`
 	// The number of the end user the plan is for, or null when it is your own.
 	EndUser NullableString `json:"endUser,omitempty"`
+	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks and residential lines count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
+	ExternalRef NullableString `json:"externalRef,omitempty" validate:"regexp=^[A-Za-z0-9_.\\-]+$"`
+	// Your own key-value pairs on this object. You can set at most 20 keys. Each key can be up to 40 letters, digits, `_`, `.` or `-`. Each value is text of up to 255 characters. We store them and send them back on reads and webhooks. We never act on them. A map you send replaces the one we hold. Send `{}` or null to clear it. An empty object when none is set.
+	Metadata *map[string]string `json:"metadata,omitempty"`
 	// The numbers on the plan now, as E.164 digits.
-	Numbers  []string       `json:"numbers,omitempty"`
-	OpenedOn *string        `json:"openedOn,omitempty"`
-	ClosedOn NullableString `json:"closedOn,omitempty"`
+	Numbers   []string          `json:"numbers,omitempty"`
+	Addresses *FaxPlanAddresses `json:"addresses,omitempty"`
+	OpenedOn  *string           `json:"openedOn,omitempty"`
+	ClosedOn  NullableString    `json:"closedOn,omitempty"`
 	// When the plan was opened, in UTC.
 	CreatedAt NullableTime `json:"createdAt,omitempty"`
 	// When the plan last changed, in UTC.
@@ -123,6 +132,70 @@ func (o *GetFaxPlan200ResponseResult) SetKind(v string) {
 	o.Kind = &v
 }
 
+// GetProductSku returns the ProductSku field value if set, zero value otherwise.
+func (o *GetFaxPlan200ResponseResult) GetProductSku() string {
+	if o == nil || IsNil(o.ProductSku) {
+		var ret string
+		return ret
+	}
+	return *o.ProductSku
+}
+
+// GetProductSkuOk returns a tuple with the ProductSku field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetFaxPlan200ResponseResult) GetProductSkuOk() (*string, bool) {
+	if o == nil || IsNil(o.ProductSku) {
+		return nil, false
+	}
+	return o.ProductSku, true
+}
+
+// HasProductSku returns a boolean if a field has been set.
+func (o *GetFaxPlan200ResponseResult) HasProductSku() bool {
+	if o != nil && !IsNil(o.ProductSku) {
+		return true
+	}
+
+	return false
+}
+
+// SetProductSku gets a reference to the given string and assigns it to the ProductSku field.
+func (o *GetFaxPlan200ResponseResult) SetProductSku(v string) {
+	o.ProductSku = &v
+}
+
+// GetPagesProductSku returns the PagesProductSku field value if set, zero value otherwise.
+func (o *GetFaxPlan200ResponseResult) GetPagesProductSku() string {
+	if o == nil || IsNil(o.PagesProductSku) {
+		var ret string
+		return ret
+	}
+	return *o.PagesProductSku
+}
+
+// GetPagesProductSkuOk returns a tuple with the PagesProductSku field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetFaxPlan200ResponseResult) GetPagesProductSkuOk() (*string, bool) {
+	if o == nil || IsNil(o.PagesProductSku) {
+		return nil, false
+	}
+	return o.PagesProductSku, true
+}
+
+// HasPagesProductSku returns a boolean if a field has been set.
+func (o *GetFaxPlan200ResponseResult) HasPagesProductSku() bool {
+	if o != nil && !IsNil(o.PagesProductSku) {
+		return true
+	}
+
+	return false
+}
+
+// SetPagesProductSku gets a reference to the given string and assigns it to the PagesProductSku field.
+func (o *GetFaxPlan200ResponseResult) SetPagesProductSku(v string) {
+	o.PagesProductSku = &v
+}
+
 // GetStatus returns the Status field value if set, zero value otherwise.
 func (o *GetFaxPlan200ResponseResult) GetStatus() string {
 	if o == nil || IsNil(o.Status) {
@@ -198,6 +271,81 @@ func (o *GetFaxPlan200ResponseResult) UnsetEndUser() {
 	o.EndUser.Unset()
 }
 
+// GetExternalRef returns the ExternalRef field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *GetFaxPlan200ResponseResult) GetExternalRef() string {
+	if o == nil || IsNil(o.ExternalRef.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ExternalRef.Get()
+}
+
+// GetExternalRefOk returns a tuple with the ExternalRef field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *GetFaxPlan200ResponseResult) GetExternalRefOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ExternalRef.Get(), o.ExternalRef.IsSet()
+}
+
+// HasExternalRef returns a boolean if a field has been set.
+func (o *GetFaxPlan200ResponseResult) HasExternalRef() bool {
+	if o != nil && o.ExternalRef.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetExternalRef gets a reference to the given NullableString and assigns it to the ExternalRef field.
+func (o *GetFaxPlan200ResponseResult) SetExternalRef(v string) {
+	o.ExternalRef.Set(&v)
+}
+
+// SetExternalRefNil sets the value for ExternalRef to be an explicit nil
+func (o *GetFaxPlan200ResponseResult) SetExternalRefNil() {
+	o.ExternalRef.Set(nil)
+}
+
+// UnsetExternalRef ensures that no value is present for ExternalRef, not even an explicit nil
+func (o *GetFaxPlan200ResponseResult) UnsetExternalRef() {
+	o.ExternalRef.Unset()
+}
+
+// GetMetadata returns the Metadata field value if set, zero value otherwise.
+func (o *GetFaxPlan200ResponseResult) GetMetadata() map[string]string {
+	if o == nil || IsNil(o.Metadata) {
+		var ret map[string]string
+		return ret
+	}
+	return *o.Metadata
+}
+
+// GetMetadataOk returns a tuple with the Metadata field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetFaxPlan200ResponseResult) GetMetadataOk() (*map[string]string, bool) {
+	if o == nil || IsNil(o.Metadata) {
+		return nil, false
+	}
+	return o.Metadata, true
+}
+
+// HasMetadata returns a boolean if a field has been set.
+func (o *GetFaxPlan200ResponseResult) HasMetadata() bool {
+	if o != nil && !IsNil(o.Metadata) {
+		return true
+	}
+
+	return false
+}
+
+// SetMetadata gets a reference to the given map[string]string and assigns it to the Metadata field.
+func (o *GetFaxPlan200ResponseResult) SetMetadata(v map[string]string) {
+	o.Metadata = &v
+}
+
 // GetNumbers returns the Numbers field value if set, zero value otherwise.
 func (o *GetFaxPlan200ResponseResult) GetNumbers() []string {
 	if o == nil || IsNil(o.Numbers) {
@@ -228,6 +376,38 @@ func (o *GetFaxPlan200ResponseResult) HasNumbers() bool {
 // SetNumbers gets a reference to the given []string and assigns it to the Numbers field.
 func (o *GetFaxPlan200ResponseResult) SetNumbers(v []string) {
 	o.Numbers = v
+}
+
+// GetAddresses returns the Addresses field value if set, zero value otherwise.
+func (o *GetFaxPlan200ResponseResult) GetAddresses() FaxPlanAddresses {
+	if o == nil || IsNil(o.Addresses) {
+		var ret FaxPlanAddresses
+		return ret
+	}
+	return *o.Addresses
+}
+
+// GetAddressesOk returns a tuple with the Addresses field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GetFaxPlan200ResponseResult) GetAddressesOk() (*FaxPlanAddresses, bool) {
+	if o == nil || IsNil(o.Addresses) {
+		return nil, false
+	}
+	return o.Addresses, true
+}
+
+// HasAddresses returns a boolean if a field has been set.
+func (o *GetFaxPlan200ResponseResult) HasAddresses() bool {
+	if o != nil && !IsNil(o.Addresses) {
+		return true
+	}
+
+	return false
+}
+
+// SetAddresses gets a reference to the given FaxPlanAddresses and assigns it to the Addresses field.
+func (o *GetFaxPlan200ResponseResult) SetAddresses(v FaxPlanAddresses) {
+	o.Addresses = &v
 }
 
 // GetOpenedOn returns the OpenedOn field value if set, zero value otherwise.
@@ -439,14 +619,29 @@ func (o GetFaxPlan200ResponseResult) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Kind) {
 		toSerialize["kind"] = o.Kind
 	}
+	if !IsNil(o.ProductSku) {
+		toSerialize["productSku"] = o.ProductSku
+	}
+	if !IsNil(o.PagesProductSku) {
+		toSerialize["pagesProductSku"] = o.PagesProductSku
+	}
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
 	if o.EndUser.IsSet() {
 		toSerialize["endUser"] = o.EndUser.Get()
 	}
+	if o.ExternalRef.IsSet() {
+		toSerialize["externalRef"] = o.ExternalRef.Get()
+	}
+	if !IsNil(o.Metadata) {
+		toSerialize["metadata"] = o.Metadata
+	}
 	if !IsNil(o.Numbers) {
 		toSerialize["numbers"] = o.Numbers
+	}
+	if !IsNil(o.Addresses) {
+		toSerialize["addresses"] = o.Addresses
 	}
 	if !IsNil(o.OpenedOn) {
 		toSerialize["openedOn"] = o.OpenedOn
@@ -487,9 +682,14 @@ func (o *GetFaxPlan200ResponseResult) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "id")
 		delete(additionalProperties, "kind")
+		delete(additionalProperties, "productSku")
+		delete(additionalProperties, "pagesProductSku")
 		delete(additionalProperties, "status")
 		delete(additionalProperties, "endUser")
+		delete(additionalProperties, "externalRef")
+		delete(additionalProperties, "metadata")
 		delete(additionalProperties, "numbers")
+		delete(additionalProperties, "addresses")
 		delete(additionalProperties, "openedOn")
 		delete(additionalProperties, "closedOn")
 		delete(additionalProperties, "createdAt")

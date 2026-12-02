@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -27,6 +27,7 @@ type PutComplianceComplaintsProcessRequest struct {
 	ContactUrl           NullableString `json:"contactUrl,omitempty"`
 	ContactPostalAddress NullableString `json:"contactPostalAddress,omitempty"`
 	Hours                NullableString `json:"hours,omitempty"`
+	OutageProceduresUrl  NullableString `json:"outageProceduresUrl,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -350,6 +351,49 @@ func (o *PutComplianceComplaintsProcessRequest) UnsetHours() {
 	o.Hours.Unset()
 }
 
+// GetOutageProceduresUrl returns the OutageProceduresUrl field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *PutComplianceComplaintsProcessRequest) GetOutageProceduresUrl() string {
+	if o == nil || IsNil(o.OutageProceduresUrl.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.OutageProceduresUrl.Get()
+}
+
+// GetOutageProceduresUrlOk returns a tuple with the OutageProceduresUrl field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PutComplianceComplaintsProcessRequest) GetOutageProceduresUrlOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.OutageProceduresUrl.Get(), o.OutageProceduresUrl.IsSet()
+}
+
+// HasOutageProceduresUrl returns a boolean if a field has been set.
+func (o *PutComplianceComplaintsProcessRequest) HasOutageProceduresUrl() bool {
+	if o != nil && o.OutageProceduresUrl.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetOutageProceduresUrl gets a reference to the given NullableString and assigns it to the OutageProceduresUrl field.
+func (o *PutComplianceComplaintsProcessRequest) SetOutageProceduresUrl(v string) {
+	o.OutageProceduresUrl.Set(&v)
+}
+
+// SetOutageProceduresUrlNil sets the value for OutageProceduresUrl to be an explicit nil
+func (o *PutComplianceComplaintsProcessRequest) SetOutageProceduresUrlNil() {
+	o.OutageProceduresUrl.Set(nil)
+}
+
+// UnsetOutageProceduresUrl ensures that no value is present for OutageProceduresUrl, not even an explicit nil
+func (o *PutComplianceComplaintsProcessRequest) UnsetOutageProceduresUrl() {
+	o.OutageProceduresUrl.Unset()
+}
+
 func (o PutComplianceComplaintsProcessRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -381,6 +425,9 @@ func (o PutComplianceComplaintsProcessRequest) ToMap() (map[string]interface{}, 
 	if o.Hours.IsSet() {
 		toSerialize["hours"] = o.Hours.Get()
 	}
+	if o.OutageProceduresUrl.IsSet() {
+		toSerialize["outageProceduresUrl"] = o.OutageProceduresUrl.Get()
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -410,6 +457,7 @@ func (o *PutComplianceComplaintsProcessRequest) UnmarshalJSON(data []byte) (err 
 		delete(additionalProperties, "contactUrl")
 		delete(additionalProperties, "contactPostalAddress")
 		delete(additionalProperties, "hours")
+		delete(additionalProperties, "outageProceduresUrl")
 		o.AdditionalProperties = additionalProperties
 	}
 

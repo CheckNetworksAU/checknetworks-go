@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -20,17 +20,26 @@ import (
 // checks if the ColocationOrder type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &ColocationOrder{}
 
-// ColocationOrder A colocation order. We assign the rack and rack units, and the service then appears on `GET /colocation/services`.
+// ColocationOrder A colocation order. We assign the rack and rack units, and the service then appears on `GET /colocation/services`. `service` names it once the order is fulfilled.
 type ColocationOrder struct {
 	Id     string                          `json:"id"`
 	Status string                          `json:"status"`
 	Site   NullableColocationSiteReference `json:"site"`
 	// The tier: a full rack, a half rack, or 1, 2, 4 or 10 rack units. Full and half racks are priced by quote.
-	SellUnit             string         `json:"sellUnit"`
-	RequestedPowerAmps   NullableInt32  `json:"requestedPowerAmps"`
-	Notes                NullableString `json:"notes"`
-	CreatedAt            time.Time      `json:"createdAt"`
-	UpdatedAt            time.Time      `json:"updatedAt"`
+	SellUnit           string         `json:"sellUnit"`
+	RequestedPowerAmps NullableInt32  `json:"requestedPowerAmps"`
+	Notes              NullableString `json:"notes"`
+	// Your own reference. Until the order is fulfilled, the one it was placed with. After, the service's, as `PATCH /colocation/services/{id}` sets it. Null when none is set.
+	ExternalRef NullableString `json:"externalRef" validate:"regexp=^[A-Za-z0-9_.\\-]+$"`
+	// Your own metadata, held on the order and then on the service, as `externalRef` is.
+	Metadata map[string]string `json:"metadata"`
+	// The end user the order is for, by number, or null. A label for your own records only: nothing is billed to the end user for it.
+	EndUser              NullableString                 `json:"endUser"`
+	Service              NullableColocationOrderService `json:"service"`
+	FulfilledAt          NullableTime                   `json:"fulfilledAt"`
+	CancelledAt          NullableTime                   `json:"cancelledAt"`
+	CreatedAt            time.Time                      `json:"createdAt"`
+	UpdatedAt            time.Time                      `json:"updatedAt"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -40,7 +49,7 @@ type _ColocationOrder ColocationOrder
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewColocationOrder(id string, status string, site NullableColocationSiteReference, sellUnit string, requestedPowerAmps NullableInt32, notes NullableString, createdAt time.Time, updatedAt time.Time) *ColocationOrder {
+func NewColocationOrder(id string, status string, site NullableColocationSiteReference, sellUnit string, requestedPowerAmps NullableInt32, notes NullableString, externalRef NullableString, metadata map[string]string, endUser NullableString, service NullableColocationOrderService, fulfilledAt NullableTime, cancelledAt NullableTime, createdAt time.Time, updatedAt time.Time) *ColocationOrder {
 	this := ColocationOrder{}
 	this.Id = id
 	this.Status = status
@@ -48,6 +57,12 @@ func NewColocationOrder(id string, status string, site NullableColocationSiteRef
 	this.SellUnit = sellUnit
 	this.RequestedPowerAmps = requestedPowerAmps
 	this.Notes = notes
+	this.ExternalRef = externalRef
+	this.Metadata = metadata
+	this.EndUser = endUser
+	this.Service = service
+	this.FulfilledAt = fulfilledAt
+	this.CancelledAt = cancelledAt
 	this.CreatedAt = createdAt
 	this.UpdatedAt = updatedAt
 	return &this
@@ -211,6 +226,160 @@ func (o *ColocationOrder) SetNotes(v string) {
 	o.Notes.Set(&v)
 }
 
+// GetExternalRef returns the ExternalRef field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *ColocationOrder) GetExternalRef() string {
+	if o == nil || o.ExternalRef.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.ExternalRef.Get()
+}
+
+// GetExternalRefOk returns a tuple with the ExternalRef field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ColocationOrder) GetExternalRefOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ExternalRef.Get(), o.ExternalRef.IsSet()
+}
+
+// SetExternalRef sets field value
+func (o *ColocationOrder) SetExternalRef(v string) {
+	o.ExternalRef.Set(&v)
+}
+
+// GetMetadata returns the Metadata field value
+func (o *ColocationOrder) GetMetadata() map[string]string {
+	if o == nil {
+		var ret map[string]string
+		return ret
+	}
+
+	return o.Metadata
+}
+
+// GetMetadataOk returns a tuple with the Metadata field value
+// and a boolean to check if the value has been set.
+func (o *ColocationOrder) GetMetadataOk() (*map[string]string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Metadata, true
+}
+
+// SetMetadata sets field value
+func (o *ColocationOrder) SetMetadata(v map[string]string) {
+	o.Metadata = v
+}
+
+// GetEndUser returns the EndUser field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *ColocationOrder) GetEndUser() string {
+	if o == nil || o.EndUser.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.EndUser.Get()
+}
+
+// GetEndUserOk returns a tuple with the EndUser field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ColocationOrder) GetEndUserOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.EndUser.Get(), o.EndUser.IsSet()
+}
+
+// SetEndUser sets field value
+func (o *ColocationOrder) SetEndUser(v string) {
+	o.EndUser.Set(&v)
+}
+
+// GetService returns the Service field value
+// If the value is explicit nil, the zero value for ColocationOrderService will be returned
+func (o *ColocationOrder) GetService() ColocationOrderService {
+	if o == nil || o.Service.Get() == nil {
+		var ret ColocationOrderService
+		return ret
+	}
+
+	return *o.Service.Get()
+}
+
+// GetServiceOk returns a tuple with the Service field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ColocationOrder) GetServiceOk() (*ColocationOrderService, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Service.Get(), o.Service.IsSet()
+}
+
+// SetService sets field value
+func (o *ColocationOrder) SetService(v ColocationOrderService) {
+	o.Service.Set(&v)
+}
+
+// GetFulfilledAt returns the FulfilledAt field value
+// If the value is explicit nil, the zero value for time.Time will be returned
+func (o *ColocationOrder) GetFulfilledAt() time.Time {
+	if o == nil || o.FulfilledAt.Get() == nil {
+		var ret time.Time
+		return ret
+	}
+
+	return *o.FulfilledAt.Get()
+}
+
+// GetFulfilledAtOk returns a tuple with the FulfilledAt field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ColocationOrder) GetFulfilledAtOk() (*time.Time, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.FulfilledAt.Get(), o.FulfilledAt.IsSet()
+}
+
+// SetFulfilledAt sets field value
+func (o *ColocationOrder) SetFulfilledAt(v time.Time) {
+	o.FulfilledAt.Set(&v)
+}
+
+// GetCancelledAt returns the CancelledAt field value
+// If the value is explicit nil, the zero value for time.Time will be returned
+func (o *ColocationOrder) GetCancelledAt() time.Time {
+	if o == nil || o.CancelledAt.Get() == nil {
+		var ret time.Time
+		return ret
+	}
+
+	return *o.CancelledAt.Get()
+}
+
+// GetCancelledAtOk returns a tuple with the CancelledAt field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ColocationOrder) GetCancelledAtOk() (*time.Time, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.CancelledAt.Get(), o.CancelledAt.IsSet()
+}
+
+// SetCancelledAt sets field value
+func (o *ColocationOrder) SetCancelledAt(v time.Time) {
+	o.CancelledAt.Set(&v)
+}
+
 // GetCreatedAt returns the CreatedAt field value
 func (o *ColocationOrder) GetCreatedAt() time.Time {
 	if o == nil {
@@ -275,6 +444,12 @@ func (o ColocationOrder) ToMap() (map[string]interface{}, error) {
 	toSerialize["sellUnit"] = o.SellUnit
 	toSerialize["requestedPowerAmps"] = o.RequestedPowerAmps.Get()
 	toSerialize["notes"] = o.Notes.Get()
+	toSerialize["externalRef"] = o.ExternalRef.Get()
+	toSerialize["metadata"] = o.Metadata
+	toSerialize["endUser"] = o.EndUser.Get()
+	toSerialize["service"] = o.Service.Get()
+	toSerialize["fulfilledAt"] = o.FulfilledAt.Get()
+	toSerialize["cancelledAt"] = o.CancelledAt.Get()
 	toSerialize["createdAt"] = o.CreatedAt
 	toSerialize["updatedAt"] = o.UpdatedAt
 
@@ -296,6 +471,12 @@ func (o *ColocationOrder) UnmarshalJSON(data []byte) (err error) {
 		"sellUnit",
 		"requestedPowerAmps",
 		"notes",
+		"externalRef",
+		"metadata",
+		"endUser",
+		"service",
+		"fulfilledAt",
+		"cancelledAt",
 		"createdAt",
 		"updatedAt",
 	}
@@ -333,6 +514,12 @@ func (o *ColocationOrder) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "sellUnit")
 		delete(additionalProperties, "requestedPowerAmps")
 		delete(additionalProperties, "notes")
+		delete(additionalProperties, "externalRef")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "endUser")
+		delete(additionalProperties, "service")
+		delete(additionalProperties, "fulfilledAt")
+		delete(additionalProperties, "cancelledAt")
 		delete(additionalProperties, "createdAt")
 		delete(additionalProperties, "updatedAt")
 		o.AdditionalProperties = additionalProperties

@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -25,7 +25,7 @@ type PostDataProvisioningLayer2Request struct {
 	OrderNumber string `json:"orderNumber"`
 	// The interconnect to hand this service off on, from GET /data/layer2/destinations. Leave it out to use your default destination for the order's POI. We choose the outer VLAN (S-Tag) on it from that POI.
 	Handoff *string `json:"handoff,omitempty"`
-	// The inner VLAN (C-Tag) to use for this service, if you want to pick it. It only has to be unused on the handoff it lands on.  If you leave it out, we allocate the next free one and return it to you.  Either way, we allocate the tags as soon as you ask, not when the carrier finishes. You can configure your own side immediately, and no other order can take the tag meanwhile.
+	// The inner VLAN (C-Tag) to use for this service, if you want to pick it. It is refused when it is reserved or in use on the handoff it lands on, as `GET /data/interconnects/{interconnectId}/tags/{tag}` answers. If another of your pending orders has already chosen it, it is accepted with a warning in `warnings`: the service built first keeps the tag, and the other is refused when it is built.  If you leave it out, we allocate the next free one and return it to you.  Either way, we allocate the tags as soon as you ask, not when the carrier finishes. You can configure your own side immediately, and a tag we allocate is never given to another order meanwhile.
 	CTag                 *int32 `json:"cTag,omitempty"`
 	AdditionalProperties map[string]interface{}
 }

@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -248,14 +248,20 @@ AssignEndUserService Give an End User a Service
 
 >**Required Scope(s):** end-users:update
 
-Gives the end user one of your data services, trunks or numbers. A
-service another end user holds moves to this one. The service then shows
-in the end user's portal, and its charges and usage go on their bills.
+Gives the end user one of your data services, trunks, Residential Lines
+or numbers. A service another end user holds moves to this one. The
+service then shows in the end user's portal, and its charges and usage go
+on their bills.
+
+A Residential Line is given with `kind: residentialLine` and its SIP
+username. `kind: trunk` takes a SIP trunk only, and a line's username
+sent with it is a 422. `PATCH /residential-lines/{username}` with
+`endUser` does the same from the line's side, and takes a line back.
 
 This is a link on our side only. Nothing changes at the carrier, such as
 the nbn end user of record. A cancelled data service, a terminated trunk
-and another account's service answer 422. An archived end user takes no
-service, and the call answers 409. Restore them first.
+or line, and another account's service answer 422. An archived end user
+takes no service, and the call answers 409. Restore them first.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param endUser The end user's number. An end user on another account answers 404, as an unknown number does.
@@ -1511,8 +1517,11 @@ website's host or your end-user portal's domain. Any other answers
 
 The call answers `403` with the code `no_end_user_portal_access` when
 the end user cannot use the portal. That happens when the portal is off
-or has no domain, the end user is archived, or they have no active
-login. A `portalUser`, `invoiceId` or `assignmentId` that is not theirs
+or has no domain, the portal is not open to end users yet (you have not
+published both your complaints process and your DFV statement, see
+`endUserAccess` on `GET /compliance/dfv-statement`), the end user is
+archived, or they have no active login. A link made before you
+unpublished either one stops working too. A `portalUser`, `invoiceId` or `assignmentId` that is not theirs
 answers `422`.
 
 We record each link in the end user's activity, naming the API key and
@@ -5474,7 +5483,7 @@ func (r ApiListEndUsersRequest) Q(q string) ApiListEndUsersRequest {
 	return r
 }
 
-// Only the end user with exactly this reference of yours.
+// Only the end user with exactly this reference of yours. A reference is unique on your account, so this lists one end user at most. Archived end users are left out unless &#x60;status&#x60; asks for them.
 func (r ApiListEndUsersRequest) ExternalRef(externalRef string) ApiListEndUsersRequest {
 	r.externalRef = &externalRef
 	return r

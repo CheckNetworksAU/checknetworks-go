@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -32,6 +32,8 @@ type WebhookFaxEventData struct {
 	Pages        int32          `json:"pages"`
 	// The fax plan a sent fax went out under, or the plan the receiving number is on. Null when there is none.
 	FaxPlanId NullableString `json:"faxPlanId"`
+	// Your own `externalRef` on the plan in `faxPlanId`. Null when there is no plan, or the plan has none.
+	ExternalRef NullableString `json:"externalRef"`
 	// `sent` or `failed` for a sent fax. For a received fax it is `delivered`, `emailed` or `failed`. `delivered` means we kept it for the portal. `failed` means we could not pass it on, and `failureReason` says why.
 	Status string `json:"status"`
 	// Why it failed. Null otherwise.
@@ -47,7 +49,7 @@ type _WebhookFaxEventData WebhookFaxEventData
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewWebhookFaxEventData(faxId string, direction string, number NullableString, remoteNumber NullableString, pages int32, faxPlanId NullableString, status string, failureReason NullableString, at time.Time) *WebhookFaxEventData {
+func NewWebhookFaxEventData(faxId string, direction string, number NullableString, remoteNumber NullableString, pages int32, faxPlanId NullableString, externalRef NullableString, status string, failureReason NullableString, at time.Time) *WebhookFaxEventData {
 	this := WebhookFaxEventData{}
 	this.FaxId = faxId
 	this.Direction = direction
@@ -55,6 +57,7 @@ func NewWebhookFaxEventData(faxId string, direction string, number NullableStrin
 	this.RemoteNumber = remoteNumber
 	this.Pages = pages
 	this.FaxPlanId = faxPlanId
+	this.ExternalRef = externalRef
 	this.Status = status
 	this.FailureReason = failureReason
 	this.At = at
@@ -219,6 +222,32 @@ func (o *WebhookFaxEventData) SetFaxPlanId(v string) {
 	o.FaxPlanId.Set(&v)
 }
 
+// GetExternalRef returns the ExternalRef field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *WebhookFaxEventData) GetExternalRef() string {
+	if o == nil || o.ExternalRef.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.ExternalRef.Get()
+}
+
+// GetExternalRefOk returns a tuple with the ExternalRef field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookFaxEventData) GetExternalRefOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ExternalRef.Get(), o.ExternalRef.IsSet()
+}
+
+// SetExternalRef sets field value
+func (o *WebhookFaxEventData) SetExternalRef(v string) {
+	o.ExternalRef.Set(&v)
+}
+
 // GetStatus returns the Status field value
 func (o *WebhookFaxEventData) GetStatus() string {
 	if o == nil {
@@ -309,6 +338,7 @@ func (o WebhookFaxEventData) ToMap() (map[string]interface{}, error) {
 	toSerialize["remoteNumber"] = o.RemoteNumber.Get()
 	toSerialize["pages"] = o.Pages
 	toSerialize["faxPlanId"] = o.FaxPlanId.Get()
+	toSerialize["externalRef"] = o.ExternalRef.Get()
 	toSerialize["status"] = o.Status
 	toSerialize["failureReason"] = o.FailureReason.Get()
 	toSerialize["at"] = o.At
@@ -331,6 +361,7 @@ func (o *WebhookFaxEventData) UnmarshalJSON(data []byte) (err error) {
 		"remoteNumber",
 		"pages",
 		"faxPlanId",
+		"externalRef",
 		"status",
 		"failureReason",
 		"at",
@@ -369,6 +400,7 @@ func (o *WebhookFaxEventData) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "remoteNumber")
 		delete(additionalProperties, "pages")
 		delete(additionalProperties, "faxPlanId")
+		delete(additionalProperties, "externalRef")
 		delete(additionalProperties, "status")
 		delete(additionalProperties, "failureReason")
 		delete(additionalProperties, "at")

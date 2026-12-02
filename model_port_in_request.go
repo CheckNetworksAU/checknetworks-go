@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -32,6 +32,11 @@ type PortInRequest struct {
 	EndUserName    string         `json:"endUserName"`
 	EndUserAbn     NullableString `json:"endUserAbn,omitempty"`
 	EndUserAddress string         `json:"endUserAddress"`
+	// One of your end users, by its public number, that the port is for. It is not the legal holder, whom `endUserName` names. Each number the port brings in is tagged to them when it completes. A trunk or Residential Line that belongs to another end user is a 422 on `endUser`. So is a number that is not one of your end users, or an archived one.
+	EndUser NullableString `json:"endUser,omitempty"`
+	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks and residential lines count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
+	ExternalRef NullableString        `json:"externalRef,omitempty" validate:"regexp=^[A-Za-z0-9_.\\-]+$"`
+	Metadata    NullableMetadataInput `json:"metadata,omitempty"`
 	// Who we email about the port.
 	ContactName   string         `json:"contactName"`
 	ContactNumber NullableString `json:"contactNumber,omitempty"`
@@ -39,8 +44,10 @@ type PortInRequest struct {
 	// `sp` the service provider, `cr` the customer's representative.
 	ContactType    string `json:"contactType"`
 	LosingProvider string `json:"losingProvider"`
-	// The cutover date you would like. It must be after today, in your account's time zone or the one you sent in `CN-Time-Zone`. The carriers set the real date.
+	// The cutover date you would like, on a CAT A or inbound port. It is a business day (not a weekend or national public holiday) at least 5 business days from today for CAT A, or 2 for inbound, and within 90 days, in your account's time zone or the one you sent in `CN-Time-Zone`. The carriers set the real date. A CAT C port's date is chosen once the losing carrier approves it, so it is refused here. Send this or `cutoverAsap`; a port with neither is asked for one when the losing carrier confirms it.
 	PreferredCutoverOn NullableString `json:"preferredCutoverOn,omitempty"`
+	// `true` to ask for the port to cut over as soon as possible, instead of on a `preferredCutoverOn` date. `false`, on a CAT C port only, to choose a date once the losing carrier approves the port, at least 7 business days out.
+	CutoverAsap *bool `json:"cutoverAsap,omitempty"`
 	// Mobile only, and required there.
 	AccountType *string `json:"accountType,omitempty"`
 	// Mobile postpaid only, and required there.
@@ -269,6 +276,135 @@ func (o *PortInRequest) SetEndUserAddress(v string) {
 	o.EndUserAddress = v
 }
 
+// GetEndUser returns the EndUser field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *PortInRequest) GetEndUser() string {
+	if o == nil || IsNil(o.EndUser.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.EndUser.Get()
+}
+
+// GetEndUserOk returns a tuple with the EndUser field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PortInRequest) GetEndUserOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.EndUser.Get(), o.EndUser.IsSet()
+}
+
+// HasEndUser returns a boolean if a field has been set.
+func (o *PortInRequest) HasEndUser() bool {
+	if o != nil && o.EndUser.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetEndUser gets a reference to the given NullableString and assigns it to the EndUser field.
+func (o *PortInRequest) SetEndUser(v string) {
+	o.EndUser.Set(&v)
+}
+
+// SetEndUserNil sets the value for EndUser to be an explicit nil
+func (o *PortInRequest) SetEndUserNil() {
+	o.EndUser.Set(nil)
+}
+
+// UnsetEndUser ensures that no value is present for EndUser, not even an explicit nil
+func (o *PortInRequest) UnsetEndUser() {
+	o.EndUser.Unset()
+}
+
+// GetExternalRef returns the ExternalRef field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *PortInRequest) GetExternalRef() string {
+	if o == nil || IsNil(o.ExternalRef.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ExternalRef.Get()
+}
+
+// GetExternalRefOk returns a tuple with the ExternalRef field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PortInRequest) GetExternalRefOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ExternalRef.Get(), o.ExternalRef.IsSet()
+}
+
+// HasExternalRef returns a boolean if a field has been set.
+func (o *PortInRequest) HasExternalRef() bool {
+	if o != nil && o.ExternalRef.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetExternalRef gets a reference to the given NullableString and assigns it to the ExternalRef field.
+func (o *PortInRequest) SetExternalRef(v string) {
+	o.ExternalRef.Set(&v)
+}
+
+// SetExternalRefNil sets the value for ExternalRef to be an explicit nil
+func (o *PortInRequest) SetExternalRefNil() {
+	o.ExternalRef.Set(nil)
+}
+
+// UnsetExternalRef ensures that no value is present for ExternalRef, not even an explicit nil
+func (o *PortInRequest) UnsetExternalRef() {
+	o.ExternalRef.Unset()
+}
+
+// GetMetadata returns the Metadata field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *PortInRequest) GetMetadata() MetadataInput {
+	if o == nil || IsNil(o.Metadata.Get()) {
+		var ret MetadataInput
+		return ret
+	}
+	return *o.Metadata.Get()
+}
+
+// GetMetadataOk returns a tuple with the Metadata field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PortInRequest) GetMetadataOk() (*MetadataInput, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Metadata.Get(), o.Metadata.IsSet()
+}
+
+// HasMetadata returns a boolean if a field has been set.
+func (o *PortInRequest) HasMetadata() bool {
+	if o != nil && o.Metadata.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetMetadata gets a reference to the given NullableMetadataInput and assigns it to the Metadata field.
+func (o *PortInRequest) SetMetadata(v MetadataInput) {
+	o.Metadata.Set(&v)
+}
+
+// SetMetadataNil sets the value for Metadata to be an explicit nil
+func (o *PortInRequest) SetMetadataNil() {
+	o.Metadata.Set(nil)
+}
+
+// UnsetMetadata ensures that no value is present for Metadata, not even an explicit nil
+func (o *PortInRequest) UnsetMetadata() {
+	o.Metadata.Unset()
+}
+
 // GetContactName returns the ContactName field value
 func (o *PortInRequest) GetContactName() string {
 	if o == nil {
@@ -451,6 +587,38 @@ func (o *PortInRequest) UnsetPreferredCutoverOn() {
 	o.PreferredCutoverOn.Unset()
 }
 
+// GetCutoverAsap returns the CutoverAsap field value if set, zero value otherwise.
+func (o *PortInRequest) GetCutoverAsap() bool {
+	if o == nil || IsNil(o.CutoverAsap) {
+		var ret bool
+		return ret
+	}
+	return *o.CutoverAsap
+}
+
+// GetCutoverAsapOk returns a tuple with the CutoverAsap field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PortInRequest) GetCutoverAsapOk() (*bool, bool) {
+	if o == nil || IsNil(o.CutoverAsap) {
+		return nil, false
+	}
+	return o.CutoverAsap, true
+}
+
+// HasCutoverAsap returns a boolean if a field has been set.
+func (o *PortInRequest) HasCutoverAsap() bool {
+	if o != nil && !IsNil(o.CutoverAsap) {
+		return true
+	}
+
+	return false
+}
+
+// SetCutoverAsap gets a reference to the given bool and assigns it to the CutoverAsap field.
+func (o *PortInRequest) SetCutoverAsap(v bool) {
+	o.CutoverAsap = &v
+}
+
 // GetAccountType returns the AccountType field value if set, zero value otherwise.
 func (o *PortInRequest) GetAccountType() string {
 	if o == nil || IsNil(o.AccountType) {
@@ -622,6 +790,15 @@ func (o PortInRequest) ToMap() (map[string]interface{}, error) {
 		toSerialize["endUserAbn"] = o.EndUserAbn.Get()
 	}
 	toSerialize["endUserAddress"] = o.EndUserAddress
+	if o.EndUser.IsSet() {
+		toSerialize["endUser"] = o.EndUser.Get()
+	}
+	if o.ExternalRef.IsSet() {
+		toSerialize["externalRef"] = o.ExternalRef.Get()
+	}
+	if o.Metadata.IsSet() {
+		toSerialize["metadata"] = o.Metadata.Get()
+	}
 	toSerialize["contactName"] = o.ContactName
 	if o.ContactNumber.IsSet() {
 		toSerialize["contactNumber"] = o.ContactNumber.Get()
@@ -631,6 +808,9 @@ func (o PortInRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize["losingProvider"] = o.LosingProvider
 	if o.PreferredCutoverOn.IsSet() {
 		toSerialize["preferredCutoverOn"] = o.PreferredCutoverOn.Get()
+	}
+	if !IsNil(o.CutoverAsap) {
+		toSerialize["cutoverAsap"] = o.CutoverAsap
 	}
 	if !IsNil(o.AccountType) {
 		toSerialize["accountType"] = o.AccountType
@@ -705,12 +885,16 @@ func (o *PortInRequest) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "endUserName")
 		delete(additionalProperties, "endUserAbn")
 		delete(additionalProperties, "endUserAddress")
+		delete(additionalProperties, "endUser")
+		delete(additionalProperties, "externalRef")
+		delete(additionalProperties, "metadata")
 		delete(additionalProperties, "contactName")
 		delete(additionalProperties, "contactNumber")
 		delete(additionalProperties, "contactEmail")
 		delete(additionalProperties, "contactType")
 		delete(additionalProperties, "losingProvider")
 		delete(additionalProperties, "preferredCutoverOn")
+		delete(additionalProperties, "cutoverAsap")
 		delete(additionalProperties, "accountType")
 		delete(additionalProperties, "accountNumber")
 		delete(additionalProperties, "dateOfBirth")

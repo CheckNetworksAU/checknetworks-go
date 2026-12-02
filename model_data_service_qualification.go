@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -39,7 +39,7 @@ type DataServiceQualification struct {
 	PrimaryAccessTech NullableString `json:"primaryAccessTech,omitempty"`
 	// NBN only. The alternative technology the carrier plans for the premises, where reported. An example is Fibre at an upgrade-programme FTTN or FTTC premises.
 	AlternativeTech NullableString `json:"alternativeTech,omitempty"`
-	// True when the premises is FTTN or FTTC with Fibre as the alternative technology, and the carrier confirms Fibre Uplift eligibility. The full uplift document is at `/nbn/service_qualification/fibre_uplift`.
+	// True when the premises is FTTN, FTTB or FTTC with Fibre as the alternative technology, and the carrier confirms Fibre Uplift eligibility. The full uplift document is at `/nbn/service_qualification/fibre_uplift`.
 	UpliftAvailable *bool `json:"upliftAvailable,omitempty"`
 	// True when every port or copper pair at the premises is in use and the carrier will install another device or pair for a further service. On NBN, order a connect with `ntdId` (or `copperPairId`) set to `NEW` and a Standard Install appointment. On Opticomm, order a connect that names no OTD, with an Additional Install appointment. The subsequent installation charge applies.
 	AdditionalInstallAvailable *bool `json:"additionalInstallAvailable,omitempty"`

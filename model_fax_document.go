@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -40,7 +40,11 @@ type FaxDocument struct {
 	// When the fax was received, or queued to send.
 	CreatedAt NullableTime `json:"createdAt"`
 	// When it finished arriving or finished sending. Null until then.
-	CompletedAt          NullableTime `json:"completedAt"`
+	CompletedAt NullableTime `json:"completedAt"`
+	// Our charge to you for this fax, in dollars without GST, when it is charged nothing: `0.00` for a fax received, one that failed, and one whose pages a Fax Bundle includes. Null for a fax whose pages are charged. A fax service plan's pages are charged by the period, not by the document: the period's pages are priced together at the price for that many pages, so one fax's share depends on the others. Read the charge for the period on the plan's row in `GET /usage/summary`. Always null to a key limited to one end user, which is never shown what we charge you.
+	ChargeExGst NullableString `json:"chargeExGst"`
+	// `false` when `chargeExGst` is `0.00`, which never changes. Null when `chargeExGst` is null.
+	ChargeProvisional    NullableBool `json:"chargeProvisional"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -50,7 +54,7 @@ type _FaxDocument FaxDocument
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewFaxDocument(id string, direction string, number NullableString, remoteNumber NullableString, pages int32, status string, failureReason NullableString, endUser NullableString, createdAt NullableTime, completedAt NullableTime) *FaxDocument {
+func NewFaxDocument(id string, direction string, number NullableString, remoteNumber NullableString, pages int32, status string, failureReason NullableString, endUser NullableString, createdAt NullableTime, completedAt NullableTime, chargeExGst NullableString, chargeProvisional NullableBool) *FaxDocument {
 	this := FaxDocument{}
 	this.Id = id
 	this.Direction = direction
@@ -62,6 +66,8 @@ func NewFaxDocument(id string, direction string, number NullableString, remoteNu
 	this.EndUser = endUser
 	this.CreatedAt = createdAt
 	this.CompletedAt = completedAt
+	this.ChargeExGst = chargeExGst
+	this.ChargeProvisional = chargeProvisional
 	return &this
 }
 
@@ -325,6 +331,58 @@ func (o *FaxDocument) SetCompletedAt(v time.Time) {
 	o.CompletedAt.Set(&v)
 }
 
+// GetChargeExGst returns the ChargeExGst field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *FaxDocument) GetChargeExGst() string {
+	if o == nil || o.ChargeExGst.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.ChargeExGst.Get()
+}
+
+// GetChargeExGstOk returns a tuple with the ChargeExGst field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *FaxDocument) GetChargeExGstOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ChargeExGst.Get(), o.ChargeExGst.IsSet()
+}
+
+// SetChargeExGst sets field value
+func (o *FaxDocument) SetChargeExGst(v string) {
+	o.ChargeExGst.Set(&v)
+}
+
+// GetChargeProvisional returns the ChargeProvisional field value
+// If the value is explicit nil, the zero value for bool will be returned
+func (o *FaxDocument) GetChargeProvisional() bool {
+	if o == nil || o.ChargeProvisional.Get() == nil {
+		var ret bool
+		return ret
+	}
+
+	return *o.ChargeProvisional.Get()
+}
+
+// GetChargeProvisionalOk returns a tuple with the ChargeProvisional field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *FaxDocument) GetChargeProvisionalOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ChargeProvisional.Get(), o.ChargeProvisional.IsSet()
+}
+
+// SetChargeProvisional sets field value
+func (o *FaxDocument) SetChargeProvisional(v bool) {
+	o.ChargeProvisional.Set(&v)
+}
+
 func (o FaxDocument) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -345,6 +403,8 @@ func (o FaxDocument) ToMap() (map[string]interface{}, error) {
 	toSerialize["endUser"] = o.EndUser.Get()
 	toSerialize["createdAt"] = o.CreatedAt.Get()
 	toSerialize["completedAt"] = o.CompletedAt.Get()
+	toSerialize["chargeExGst"] = o.ChargeExGst.Get()
+	toSerialize["chargeProvisional"] = o.ChargeProvisional.Get()
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -368,6 +428,8 @@ func (o *FaxDocument) UnmarshalJSON(data []byte) (err error) {
 		"endUser",
 		"createdAt",
 		"completedAt",
+		"chargeExGst",
+		"chargeProvisional",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -407,6 +469,8 @@ func (o *FaxDocument) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "endUser")
 		delete(additionalProperties, "createdAt")
 		delete(additionalProperties, "completedAt")
+		delete(additionalProperties, "chargeExGst")
+		delete(additionalProperties, "chargeProvisional")
 		o.AdditionalProperties = additionalProperties
 	}
 

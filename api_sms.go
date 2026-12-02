@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -1060,8 +1060,22 @@ func (a *SMSAPIService) ListSmsExecute(r ApiListSmsRequest) (*ListSms200Response
 }
 
 type ApiListSmsSendersRequest struct {
-	ctx        context.Context
-	ApiService *SMSAPIService
+	ctx         context.Context
+	ApiService  *SMSAPIService
+	externalRef *string
+	endUser     *string
+}
+
+// Only the object holding this &#x60;externalRef&#x60;, matched exactly (case counts). Send up to 64 letters, digits, &#x60;_&#x60;, &#x60;.&#x60; or &#x60;-&#x60;. Any other value is refused with &#x60;422 - validation_failed&#x60;. A reference no object holds gives an empty list.
+func (r ApiListSmsSendersRequest) ExternalRef(externalRef string) ApiListSmsSendersRequest {
+	r.externalRef = &externalRef
+	return r
+}
+
+// Only the senders of this end user, by its public number: the senders they asked for and the mobile numbers they hold. A number that is not one of your end users is a 422, not an empty list. A key limited to one end user always lists its own.
+func (r ApiListSmsSendersRequest) EndUser(endUser string) ApiListSmsSendersRequest {
+	r.endUser = &endUser
+	return r
 }
 
 func (r ApiListSmsSendersRequest) Execute() (*ListSmsSenders200Response, *http.Response, error) {
@@ -1079,6 +1093,10 @@ approved automatically and appear here too.
 
 A key limited to one end user lists only that end user's senders. Those
 are the senders they asked for and the mobile numbers they hold.
+
+Filter by `endUser` for the same list for one of your end users, or by
+`externalRef` for the request holding your own reference. A declined
+request carries our team's reason in `declineReason`.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiListSmsSendersRequest
@@ -1112,6 +1130,12 @@ func (a *SMSAPIService) ListSmsSendersExecute(r ApiListSmsSendersRequest) (*List
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
 
+	if r.externalRef != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "externalRef", r.externalRef, "form", "")
+	}
+	if r.endUser != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "endUser", r.endUser, "form", "")
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 
@@ -1163,6 +1187,17 @@ func (a *SMSAPIService) ListSmsSendersExecute(r ApiListSmsSendersRequest) (*List
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -1256,9 +1291,18 @@ request updates it.
 The call answers `422` when the sender is malformed, already approved, or
 held by one of your end users.
 
+Name one of your end users in `endUser` to ask for the sender for them.
 A key limited to one end user asks for the sender as that end user, as
-their portal does. Our team approves it as any other request. Once
-approved, that end user's keys may send from it.
+their portal does, and may name only itself. Our team approves it as any
+other request. Once approved, that end user's keys may send from it.
+
+`externalRef` and `metadata` are yours to set. A reference another of
+your sender requests holds is a 422, and nothing is requested. Asking
+again for the same sender replaces them with what you send, and a field
+you leave out is kept. Withdrawing a request frees its reference.
+
+When our team decides the request, `sms.senderApproved` or
+`sms.senderDeclined` is sent, the decline with the reason.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiRequestSmsSenderRequest
@@ -1419,6 +1463,223 @@ func (a *SMSAPIService) RequestSmsSenderExecute(r ApiRequestSmsSenderRequest) (*
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiSandboxReceiveSmsRequest struct {
+	ctx                      context.Context
+	ApiService               *SMSAPIService
+	sandboxReceiveSmsRequest *SandboxReceiveSmsRequest
+	idempotencyKey           *string
+}
+
+func (r ApiSandboxReceiveSmsRequest) SandboxReceiveSmsRequest(sandboxReceiveSmsRequest SandboxReceiveSmsRequest) ApiSandboxReceiveSmsRequest {
+	r.sandboxReceiveSmsRequest = &sandboxReceiveSmsRequest
+	return r
+}
+
+// Optional. Send a unique value for this operation, such as a UUID. A retry then never does the work twice. Send the same key and the same request again and you get the stored response, with &#x60;Idempotent-Replayed: true&#x60;. See Idempotency, above.
+func (r ApiSandboxReceiveSmsRequest) IdempotencyKey(idempotencyKey string) ApiSandboxReceiveSmsRequest {
+	r.idempotencyKey = &idempotencyKey
+	return r
+}
+
+func (r ApiSandboxReceiveSmsRequest) Execute() (*SandboxReceiveSms202Response, *http.Response, error) {
+	return r.ApiService.SandboxReceiveSmsExecute(r)
+}
+
+/*
+SandboxReceiveSms Receive A Test SMS In The Sandbox
+
+>**Required Scope(s):** sms:send
+
+**Sandbox only.** Call it on `https://api.checknetworks.dev`. Production
+answers `404`.
+
+Sends a test SMS to one of the mobile numbers your sandbox account holds,
+as if someone had texted it. The message comes from one of the 30 numbers
+ACMA lists for documentation, `61491570006` unless you name another in
+`from`.
+
+A few moments later it arrives on the number as a received message, as
+a live one does. It follows the number's inbound delivery settings
+(`PUT /numbers/{number}/sms-delivery`), shows in `GET /sms` with
+`direction` `inbound`, and `sms.received` fires.
+
+A number your sandbox account does not hold answers `404`, whoever
+holds it.
+
+A key for one end user can use only a mobile that end user holds, such
+as the one their sandbox copy starts with. Any other number answers
+`404`.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiSandboxReceiveSmsRequest
+*/
+func (a *SMSAPIService) SandboxReceiveSms(ctx context.Context) ApiSandboxReceiveSmsRequest {
+	return ApiSandboxReceiveSmsRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return SandboxReceiveSms202Response
+func (a *SMSAPIService) SandboxReceiveSmsExecute(r ApiSandboxReceiveSmsRequest) (*SandboxReceiveSms202Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPost
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *SandboxReceiveSms202Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SMSAPIService.SandboxReceiveSms")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/sandbox/sms/inbound"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.sandboxReceiveSmsRequest == nil {
+		return localVarReturnValue, nil, reportError("sandboxReceiveSmsRequest is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.idempotencyKey != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "Idempotency-Key", r.idempotencyKey, "simple", "")
+	}
+	// body params
+	localVarPostBody = r.sandboxReceiveSmsRequest
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiSendSmsRequest struct {
 	ctx            context.Context
 	ApiService     *SMSAPIService
@@ -1451,6 +1712,8 @@ Sends an SMS message from a sender on your account.
 The `from` sender must be one of two things. It can be a DID on your account that has SMS enabled. Check the `smsEnabled` field on `GET /numbers`. Or it can be another sender approved for your account, which is a number ported for SMS or an alphanumeric Sender ID. Request approval for any other sender with `POST /sms/senders`. An unapproved sender is rejected with a `403` whose `code` is `sender_not_approved`.
 
 A key limited to one end user sends only from that end user's own senders. That is a mobile number they hold, or a sender they asked for and we approved. Any other sender is rejected with the same `403`. The message is recorded against the end user, so it counts on their bill.
+
+A message your own key sends from one of an end user's senders is recorded against that end user too. It shows in their history, their webhook endpoints get its events, and it counts on their bill. One from your own sender is recorded against no end user.
 
 **A send is always idempotent.** A stuck retry loop in your client can bill and deliver the same message hundreds of times if the send is not de-duplicated. Send an `Idempotency-Key`, as the Idempotency guide above describes. A retry with the same key returns the original send's result instead of sending again. If your integration cannot send the header, you can leave it out. We then make a key from the request and the current minute. The same message from the same sender to the same number within that minute is sent once.
 
@@ -1689,6 +1952,8 @@ Nothing is sent.
 A key limited to one end user sends only from that end user's own
 senders, as on `POST /sms`. Any other sender is the same `403`. Each
 message is recorded against the end user, so it counts on their bill.
+Your own key sending from one of an end user's senders records each
+message against that end user too, as on `POST /sms`.
 
 The call counts once against your rate limit, however many numbers it
 names.

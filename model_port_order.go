@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -47,8 +47,14 @@ type PortOrder struct {
 	RequestedAt    NullableTime `json:"requestedAt,omitempty"`
 	// The cutover date you asked for, if any. The carriers set the real one.
 	PreferredCutoverOn NullableString `json:"preferredCutoverOn,omitempty"`
+	// `true` when you asked for the port to cut over as soon as possible. `false` on a CAT C port that will choose its date once the losing carrier approves it. Null with no `preferredCutoverOn` means no cutover was asked for yet: set one with `PATCH /ports/{reference}`.
+	CutoverAsap NullableBool `json:"cutoverAsap,omitempty"`
 	// The booked cutover, once the carriers have set it. On a port-out, it is the agreed date.
 	ScheduledFor NullableTime `json:"scheduledFor,omitempty"`
+	// When the numbers start routing to your trunk on our network, ahead of the cutover, so you can test your PBX. Calls from our network reach you from then, and calls from other networks once the numbers move at the cutover. It is 24 hours before the cutover unless you set another time with `PATCH /ports/{reference}`. Null until the cutover is booked, and on a mobile port or a port-out.
+	TestFrom NullableTime `json:"testFrom,omitempty"`
+	// When the numbers started routing on our network ahead of the cutover. Null until then.
+	TestRoutingStartedAt NullableTime `json:"testRoutingStartedAt,omitempty"`
 	// When the number went live on our network, or left it on a port-out.
 	CompletedAt NullableTime `json:"completedAt,omitempty"`
 	// Why the port was rejected, withdrawn or cancelled. Null otherwise.
@@ -61,10 +67,14 @@ type PortOrder struct {
 	CarrierReference NullableString `json:"carrierReference,omitempty"`
 	// The legal holder of the numbers, as given on the request.
 	EndUserName NullableString `json:"endUserName,omitempty"`
-	// The end user of the trunk the numbers land on, by its number; null for your own trunk.
+	// The end user the port is for, by its number: the one the port named in `endUser`, else the end user of the trunk the numbers land on. Null for your own.
 	EndUser NullableString `json:"endUser,omitempty"`
 	// The `sipUsername` of the trunk the numbers land on.
 	Trunk NullableString `json:"trunk,omitempty"`
+	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks and residential lines count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
+	ExternalRef NullableString `json:"externalRef,omitempty" validate:"regexp=^[A-Za-z0-9_.\\-]+$"`
+	// Your own key-value pairs on this object. You can set at most 20 keys. Each key can be up to 40 letters, digits, `_`, `.` or `-`. Each value is text of up to 255 characters. We store them and send them back on reads and webhooks. We never act on them. A map you send replaces the one we hold. Send `{}` or null to clear it. An empty object when none is set.
+	Metadata *map[string]string `json:"metadata,omitempty"`
 	// The emergency address the numbers are listed at once live.
 	EmergencyAddressId NullableString                    `json:"emergencyAddressId,omitempty"`
 	Contact            NullablePortOrderContact          `json:"contact,omitempty"`
@@ -529,6 +539,49 @@ func (o *PortOrder) UnsetPreferredCutoverOn() {
 	o.PreferredCutoverOn.Unset()
 }
 
+// GetCutoverAsap returns the CutoverAsap field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *PortOrder) GetCutoverAsap() bool {
+	if o == nil || IsNil(o.CutoverAsap.Get()) {
+		var ret bool
+		return ret
+	}
+	return *o.CutoverAsap.Get()
+}
+
+// GetCutoverAsapOk returns a tuple with the CutoverAsap field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PortOrder) GetCutoverAsapOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.CutoverAsap.Get(), o.CutoverAsap.IsSet()
+}
+
+// HasCutoverAsap returns a boolean if a field has been set.
+func (o *PortOrder) HasCutoverAsap() bool {
+	if o != nil && o.CutoverAsap.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetCutoverAsap gets a reference to the given NullableBool and assigns it to the CutoverAsap field.
+func (o *PortOrder) SetCutoverAsap(v bool) {
+	o.CutoverAsap.Set(&v)
+}
+
+// SetCutoverAsapNil sets the value for CutoverAsap to be an explicit nil
+func (o *PortOrder) SetCutoverAsapNil() {
+	o.CutoverAsap.Set(nil)
+}
+
+// UnsetCutoverAsap ensures that no value is present for CutoverAsap, not even an explicit nil
+func (o *PortOrder) UnsetCutoverAsap() {
+	o.CutoverAsap.Unset()
+}
+
 // GetScheduledFor returns the ScheduledFor field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *PortOrder) GetScheduledFor() time.Time {
 	if o == nil || IsNil(o.ScheduledFor.Get()) {
@@ -570,6 +623,92 @@ func (o *PortOrder) SetScheduledForNil() {
 // UnsetScheduledFor ensures that no value is present for ScheduledFor, not even an explicit nil
 func (o *PortOrder) UnsetScheduledFor() {
 	o.ScheduledFor.Unset()
+}
+
+// GetTestFrom returns the TestFrom field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *PortOrder) GetTestFrom() time.Time {
+	if o == nil || IsNil(o.TestFrom.Get()) {
+		var ret time.Time
+		return ret
+	}
+	return *o.TestFrom.Get()
+}
+
+// GetTestFromOk returns a tuple with the TestFrom field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PortOrder) GetTestFromOk() (*time.Time, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.TestFrom.Get(), o.TestFrom.IsSet()
+}
+
+// HasTestFrom returns a boolean if a field has been set.
+func (o *PortOrder) HasTestFrom() bool {
+	if o != nil && o.TestFrom.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetTestFrom gets a reference to the given NullableTime and assigns it to the TestFrom field.
+func (o *PortOrder) SetTestFrom(v time.Time) {
+	o.TestFrom.Set(&v)
+}
+
+// SetTestFromNil sets the value for TestFrom to be an explicit nil
+func (o *PortOrder) SetTestFromNil() {
+	o.TestFrom.Set(nil)
+}
+
+// UnsetTestFrom ensures that no value is present for TestFrom, not even an explicit nil
+func (o *PortOrder) UnsetTestFrom() {
+	o.TestFrom.Unset()
+}
+
+// GetTestRoutingStartedAt returns the TestRoutingStartedAt field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *PortOrder) GetTestRoutingStartedAt() time.Time {
+	if o == nil || IsNil(o.TestRoutingStartedAt.Get()) {
+		var ret time.Time
+		return ret
+	}
+	return *o.TestRoutingStartedAt.Get()
+}
+
+// GetTestRoutingStartedAtOk returns a tuple with the TestRoutingStartedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PortOrder) GetTestRoutingStartedAtOk() (*time.Time, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.TestRoutingStartedAt.Get(), o.TestRoutingStartedAt.IsSet()
+}
+
+// HasTestRoutingStartedAt returns a boolean if a field has been set.
+func (o *PortOrder) HasTestRoutingStartedAt() bool {
+	if o != nil && o.TestRoutingStartedAt.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetTestRoutingStartedAt gets a reference to the given NullableTime and assigns it to the TestRoutingStartedAt field.
+func (o *PortOrder) SetTestRoutingStartedAt(v time.Time) {
+	o.TestRoutingStartedAt.Set(&v)
+}
+
+// SetTestRoutingStartedAtNil sets the value for TestRoutingStartedAt to be an explicit nil
+func (o *PortOrder) SetTestRoutingStartedAtNil() {
+	o.TestRoutingStartedAt.Set(nil)
+}
+
+// UnsetTestRoutingStartedAt ensures that no value is present for TestRoutingStartedAt, not even an explicit nil
+func (o *PortOrder) UnsetTestRoutingStartedAt() {
+	o.TestRoutingStartedAt.Unset()
 }
 
 // GetCompletedAt returns the CompletedAt field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -916,6 +1055,81 @@ func (o *PortOrder) UnsetTrunk() {
 	o.Trunk.Unset()
 }
 
+// GetExternalRef returns the ExternalRef field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *PortOrder) GetExternalRef() string {
+	if o == nil || IsNil(o.ExternalRef.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ExternalRef.Get()
+}
+
+// GetExternalRefOk returns a tuple with the ExternalRef field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PortOrder) GetExternalRefOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ExternalRef.Get(), o.ExternalRef.IsSet()
+}
+
+// HasExternalRef returns a boolean if a field has been set.
+func (o *PortOrder) HasExternalRef() bool {
+	if o != nil && o.ExternalRef.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetExternalRef gets a reference to the given NullableString and assigns it to the ExternalRef field.
+func (o *PortOrder) SetExternalRef(v string) {
+	o.ExternalRef.Set(&v)
+}
+
+// SetExternalRefNil sets the value for ExternalRef to be an explicit nil
+func (o *PortOrder) SetExternalRefNil() {
+	o.ExternalRef.Set(nil)
+}
+
+// UnsetExternalRef ensures that no value is present for ExternalRef, not even an explicit nil
+func (o *PortOrder) UnsetExternalRef() {
+	o.ExternalRef.Unset()
+}
+
+// GetMetadata returns the Metadata field value if set, zero value otherwise.
+func (o *PortOrder) GetMetadata() map[string]string {
+	if o == nil || IsNil(o.Metadata) {
+		var ret map[string]string
+		return ret
+	}
+	return *o.Metadata
+}
+
+// GetMetadataOk returns a tuple with the Metadata field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PortOrder) GetMetadataOk() (*map[string]string, bool) {
+	if o == nil || IsNil(o.Metadata) {
+		return nil, false
+	}
+	return o.Metadata, true
+}
+
+// HasMetadata returns a boolean if a field has been set.
+func (o *PortOrder) HasMetadata() bool {
+	if o != nil && !IsNil(o.Metadata) {
+		return true
+	}
+
+	return false
+}
+
+// SetMetadata gets a reference to the given map[string]string and assigns it to the Metadata field.
+func (o *PortOrder) SetMetadata(v map[string]string) {
+	o.Metadata = &v
+}
+
 // GetEmergencyAddressId returns the EmergencyAddressId field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *PortOrder) GetEmergencyAddressId() string {
 	if o == nil || IsNil(o.EmergencyAddressId.Get()) {
@@ -1104,8 +1318,17 @@ func (o PortOrder) ToMap() (map[string]interface{}, error) {
 	if o.PreferredCutoverOn.IsSet() {
 		toSerialize["preferredCutoverOn"] = o.PreferredCutoverOn.Get()
 	}
+	if o.CutoverAsap.IsSet() {
+		toSerialize["cutoverAsap"] = o.CutoverAsap.Get()
+	}
 	if o.ScheduledFor.IsSet() {
 		toSerialize["scheduledFor"] = o.ScheduledFor.Get()
+	}
+	if o.TestFrom.IsSet() {
+		toSerialize["testFrom"] = o.TestFrom.Get()
+	}
+	if o.TestRoutingStartedAt.IsSet() {
+		toSerialize["testRoutingStartedAt"] = o.TestRoutingStartedAt.Get()
 	}
 	if o.CompletedAt.IsSet() {
 		toSerialize["completedAt"] = o.CompletedAt.Get()
@@ -1130,6 +1353,12 @@ func (o PortOrder) ToMap() (map[string]interface{}, error) {
 	}
 	if o.Trunk.IsSet() {
 		toSerialize["trunk"] = o.Trunk.Get()
+	}
+	if o.ExternalRef.IsSet() {
+		toSerialize["externalRef"] = o.ExternalRef.Get()
+	}
+	if !IsNil(o.Metadata) {
+		toSerialize["metadata"] = o.Metadata
 	}
 	if o.EmergencyAddressId.IsSet() {
 		toSerialize["emergencyAddressId"] = o.EmergencyAddressId.Get()
@@ -1204,7 +1433,10 @@ func (o *PortOrder) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "stateEnteredAt")
 		delete(additionalProperties, "requestedAt")
 		delete(additionalProperties, "preferredCutoverOn")
+		delete(additionalProperties, "cutoverAsap")
 		delete(additionalProperties, "scheduledFor")
+		delete(additionalProperties, "testFrom")
+		delete(additionalProperties, "testRoutingStartedAt")
 		delete(additionalProperties, "completedAt")
 		delete(additionalProperties, "statusReason")
 		delete(additionalProperties, "portOutResponseCode")
@@ -1213,6 +1445,8 @@ func (o *PortOrder) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "endUserName")
 		delete(additionalProperties, "endUser")
 		delete(additionalProperties, "trunk")
+		delete(additionalProperties, "externalRef")
+		delete(additionalProperties, "metadata")
 		delete(additionalProperties, "emergencyAddressId")
 		delete(additionalProperties, "contact")
 		delete(additionalProperties, "verificationCode")

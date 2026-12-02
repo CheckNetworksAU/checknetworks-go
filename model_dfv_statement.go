@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -20,7 +20,7 @@ import (
 // checks if the DfvStatement type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &DfvStatement{}
 
-// DfvStatement Your own domestic and family violence statement, under F2025L00664 (ss16-18). Your end-user portal shows yours once it is published, and ours until then. Approval by your most senior executive and publishing both happen in the portal, at `portalUrl`.
+// DfvStatement Your own domestic and family violence statement, under F2025L00664 (ss16-18). Your end-user portal shows yours once it is published, and is not open to your end users until it and your complaints process are both published (`endUserAccess`). Approval by your most senior executive and publishing both happen in the portal, at `portalUrl`.
 type DfvStatement struct {
 	// s17(2)(a), your safety policies and procedures.
 	SafetyCommitment NullableString `json:"safetyCommitment"`
@@ -33,7 +33,7 @@ type DfvStatement struct {
 	// Your own wording, shown beside the six statutory support services.
 	SupportOrganisations NullableString `json:"supportOrganisations"`
 	AccessibilityNote    NullableString `json:"accessibilityNote"`
-	// Shown until `supportAvailableFrom`. Changing it keeps approval.
+	// A holding notice, kept with the statement. Your end users do not see it: your portal opens only once the statement is published. Changing it keeps approval.
 	InterimNotice        NullableString               `json:"interimNotice"`
 	SupportAvailableFrom NullableString               `json:"supportAvailableFrom"`
 	Channels             []DfvSupportChannel          `json:"channels"`
@@ -44,7 +44,8 @@ type DfvStatement struct {
 	// What stands between the statement and publishing.
 	Outstanding []string `json:"outstanding"`
 	// The portal page where the statement is approved and published.
-	PortalUrl            string `json:"portalUrl"`
+	PortalUrl            string              `json:"portalUrl"`
+	EndUserAccess        EndUserPortalAccess `json:"endUserAccess"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -54,7 +55,7 @@ type _DfvStatement DfvStatement
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewDfvStatement(safetyCommitment NullableString, continuityCommitment NullableString, nonPaymentCommitment NullableString, contactInstructions NullableString, supportOrganisations NullableString, accessibilityNote NullableString, interimNotice NullableString, supportAvailableFrom NullableString, channels []DfvSupportChannel, approval NullableDfvStatementApproval, publishedAt NullableTime, readyToPublish bool, outstanding []string, portalUrl string) *DfvStatement {
+func NewDfvStatement(safetyCommitment NullableString, continuityCommitment NullableString, nonPaymentCommitment NullableString, contactInstructions NullableString, supportOrganisations NullableString, accessibilityNote NullableString, interimNotice NullableString, supportAvailableFrom NullableString, channels []DfvSupportChannel, approval NullableDfvStatementApproval, publishedAt NullableTime, readyToPublish bool, outstanding []string, portalUrl string, endUserAccess EndUserPortalAccess) *DfvStatement {
 	this := DfvStatement{}
 	this.SafetyCommitment = safetyCommitment
 	this.ContinuityCommitment = continuityCommitment
@@ -70,6 +71,7 @@ func NewDfvStatement(safetyCommitment NullableString, continuityCommitment Nulla
 	this.ReadyToPublish = readyToPublish
 	this.Outstanding = outstanding
 	this.PortalUrl = portalUrl
+	this.EndUserAccess = endUserAccess
 	return &this
 }
 
@@ -437,6 +439,30 @@ func (o *DfvStatement) SetPortalUrl(v string) {
 	o.PortalUrl = v
 }
 
+// GetEndUserAccess returns the EndUserAccess field value
+func (o *DfvStatement) GetEndUserAccess() EndUserPortalAccess {
+	if o == nil {
+		var ret EndUserPortalAccess
+		return ret
+	}
+
+	return o.EndUserAccess
+}
+
+// GetEndUserAccessOk returns a tuple with the EndUserAccess field value
+// and a boolean to check if the value has been set.
+func (o *DfvStatement) GetEndUserAccessOk() (*EndUserPortalAccess, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.EndUserAccess, true
+}
+
+// SetEndUserAccess sets field value
+func (o *DfvStatement) SetEndUserAccess(v EndUserPortalAccess) {
+	o.EndUserAccess = v
+}
+
 func (o DfvStatement) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -461,6 +487,7 @@ func (o DfvStatement) ToMap() (map[string]interface{}, error) {
 	toSerialize["readyToPublish"] = o.ReadyToPublish
 	toSerialize["outstanding"] = o.Outstanding
 	toSerialize["portalUrl"] = o.PortalUrl
+	toSerialize["endUserAccess"] = o.EndUserAccess
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -488,6 +515,7 @@ func (o *DfvStatement) UnmarshalJSON(data []byte) (err error) {
 		"readyToPublish",
 		"outstanding",
 		"portalUrl",
+		"endUserAccess",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -531,6 +559,7 @@ func (o *DfvStatement) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "readyToPublish")
 		delete(additionalProperties, "outstanding")
 		delete(additionalProperties, "portalUrl")
+		delete(additionalProperties, "endUserAccess")
 		o.AdditionalProperties = additionalProperties
 	}
 

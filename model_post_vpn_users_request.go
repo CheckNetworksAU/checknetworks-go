@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -19,12 +19,14 @@ import (
 // checks if the PostVpnUsersRequest type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &PostVpnUsersRequest{}
 
-// PostVpnUsersRequest struct for PostVpnUsersRequest
+// PostVpnUsersRequest Send exactly one of `names` and `users`.
 type PostVpnUsersRequest struct {
 	// The group the users join.
 	GroupId string `json:"groupId"`
 	// Each user's name, one user per name.
-	Names []string `json:"names"`
+	Names []string `json:"names,omitempty"`
+	// One entry per user, with its name and, if you want, your own `externalRef` and `metadata`. The alternative to `names`.
+	Users []PostVpnUsersRequestUsersInner `json:"users,omitempty"`
 	// The end user the seats are for, by its number. They then appear on that end user's own portal, where it downloads and resets its profiles.
 	EndUser              NullableString `json:"endUser,omitempty"`
 	AdditionalProperties map[string]interface{}
@@ -36,10 +38,9 @@ type _PostVpnUsersRequest PostVpnUsersRequest
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewPostVpnUsersRequest(groupId string, names []string) *PostVpnUsersRequest {
+func NewPostVpnUsersRequest(groupId string) *PostVpnUsersRequest {
 	this := PostVpnUsersRequest{}
 	this.GroupId = groupId
-	this.Names = names
 	return &this
 }
 
@@ -75,28 +76,68 @@ func (o *PostVpnUsersRequest) SetGroupId(v string) {
 	o.GroupId = v
 }
 
-// GetNames returns the Names field value
+// GetNames returns the Names field value if set, zero value otherwise.
 func (o *PostVpnUsersRequest) GetNames() []string {
-	if o == nil {
+	if o == nil || IsNil(o.Names) {
 		var ret []string
 		return ret
 	}
-
 	return o.Names
 }
 
-// GetNamesOk returns a tuple with the Names field value
+// GetNamesOk returns a tuple with the Names field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 func (o *PostVpnUsersRequest) GetNamesOk() ([]string, bool) {
-	if o == nil {
+	if o == nil || IsNil(o.Names) {
 		return nil, false
 	}
 	return o.Names, true
 }
 
-// SetNames sets field value
+// HasNames returns a boolean if a field has been set.
+func (o *PostVpnUsersRequest) HasNames() bool {
+	if o != nil && !IsNil(o.Names) {
+		return true
+	}
+
+	return false
+}
+
+// SetNames gets a reference to the given []string and assigns it to the Names field.
 func (o *PostVpnUsersRequest) SetNames(v []string) {
 	o.Names = v
+}
+
+// GetUsers returns the Users field value if set, zero value otherwise.
+func (o *PostVpnUsersRequest) GetUsers() []PostVpnUsersRequestUsersInner {
+	if o == nil || IsNil(o.Users) {
+		var ret []PostVpnUsersRequestUsersInner
+		return ret
+	}
+	return o.Users
+}
+
+// GetUsersOk returns a tuple with the Users field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PostVpnUsersRequest) GetUsersOk() ([]PostVpnUsersRequestUsersInner, bool) {
+	if o == nil || IsNil(o.Users) {
+		return nil, false
+	}
+	return o.Users, true
+}
+
+// HasUsers returns a boolean if a field has been set.
+func (o *PostVpnUsersRequest) HasUsers() bool {
+	if o != nil && !IsNil(o.Users) {
+		return true
+	}
+
+	return false
+}
+
+// SetUsers gets a reference to the given []PostVpnUsersRequestUsersInner and assigns it to the Users field.
+func (o *PostVpnUsersRequest) SetUsers(v []PostVpnUsersRequestUsersInner) {
+	o.Users = v
 }
 
 // GetEndUser returns the EndUser field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -153,7 +194,12 @@ func (o PostVpnUsersRequest) MarshalJSON() ([]byte, error) {
 func (o PostVpnUsersRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["groupId"] = o.GroupId
-	toSerialize["names"] = o.Names
+	if !IsNil(o.Names) {
+		toSerialize["names"] = o.Names
+	}
+	if !IsNil(o.Users) {
+		toSerialize["users"] = o.Users
+	}
 	if o.EndUser.IsSet() {
 		toSerialize["endUser"] = o.EndUser.Get()
 	}
@@ -171,7 +217,6 @@ func (o *PostVpnUsersRequest) UnmarshalJSON(data []byte) (err error) {
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
 		"groupId",
-		"names",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -203,6 +248,7 @@ func (o *PostVpnUsersRequest) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "groupId")
 		delete(additionalProperties, "names")
+		delete(additionalProperties, "users")
 		delete(additionalProperties, "endUser")
 		o.AdditionalProperties = additionalProperties
 	}

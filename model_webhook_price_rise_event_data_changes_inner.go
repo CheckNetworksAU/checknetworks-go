@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -22,22 +22,23 @@ var _ MappedNullable = &WebhookPriceRiseEventDataChangesInner{}
 // WebhookPriceRiseEventDataChangesInner One rise. A recurring price carries `oldPrice*` and `newPrice*`. A metered price carries `oldUnitPrice*` and `newUnitPrice*`. The side a product is not priced on is null. Unit prices go to 5 decimal places.
 type WebhookPriceRiseEventDataChangesInner struct {
 	// The product's public id, as the retail price book returns it.
-	ProductId          string         `json:"productId"`
-	ProductSku         NullableString `json:"productSku,omitempty"`
-	ProductName        string         `json:"productName"`
-	EffectiveFrom      string         `json:"effectiveFrom"`
-	OldPriceExGst      NullableString `json:"oldPriceExGst,omitempty"`
-	OldPriceGst        NullableString `json:"oldPriceGst,omitempty"`
-	OldPriceIncGst     NullableString `json:"oldPriceIncGst,omitempty"`
-	NewPriceExGst      NullableString `json:"newPriceExGst,omitempty"`
-	NewPriceGst        NullableString `json:"newPriceGst,omitempty"`
-	NewPriceIncGst     NullableString `json:"newPriceIncGst,omitempty"`
-	OldUnitPriceExGst  NullableString `json:"oldUnitPriceExGst,omitempty"`
-	OldUnitPriceGst    NullableString `json:"oldUnitPriceGst,omitempty"`
-	OldUnitPriceIncGst NullableString `json:"oldUnitPriceIncGst,omitempty"`
-	NewUnitPriceExGst  NullableString `json:"newUnitPriceExGst,omitempty"`
-	NewUnitPriceGst    NullableString `json:"newUnitPriceGst,omitempty"`
-	NewUnitPriceIncGst NullableString `json:"newUnitPriceIncGst,omitempty"`
+	ProductId          string                                            `json:"productId"`
+	ProductSku         NullableString                                    `json:"productSku,omitempty"`
+	ProductName        string                                            `json:"productName"`
+	EffectiveFrom      string                                            `json:"effectiveFrom"`
+	OldPriceExGst      NullableString                                    `json:"oldPriceExGst,omitempty"`
+	OldPriceGst        NullableString                                    `json:"oldPriceGst,omitempty"`
+	OldPriceIncGst     NullableString                                    `json:"oldPriceIncGst,omitempty"`
+	NewPriceExGst      NullableString                                    `json:"newPriceExGst,omitempty"`
+	NewPriceGst        NullableString                                    `json:"newPriceGst,omitempty"`
+	NewPriceIncGst     NullableString                                    `json:"newPriceIncGst,omitempty"`
+	OldUnitPriceExGst  NullableString                                    `json:"oldUnitPriceExGst,omitempty"`
+	OldUnitPriceGst    NullableString                                    `json:"oldUnitPriceGst,omitempty"`
+	OldUnitPriceIncGst NullableString                                    `json:"oldUnitPriceIncGst,omitempty"`
+	NewUnitPriceExGst  NullableString                                    `json:"newUnitPriceExGst,omitempty"`
+	NewUnitPriceGst    NullableString                                    `json:"newUnitPriceGst,omitempty"`
+	NewUnitPriceIncGst NullableString                                    `json:"newUnitPriceIncGst,omitempty"`
+	Band               NullableWebhookPriceRiseEventDataChangesInnerBand `json:"band,omitempty"`
 	// The services the rise reaches.
 	Services             []WebhookPriceRiseEventDataChangesInnerServicesInner `json:"services"`
 	AdditionalProperties map[string]interface{}
@@ -697,6 +698,49 @@ func (o *WebhookPriceRiseEventDataChangesInner) UnsetNewUnitPriceIncGst() {
 	o.NewUnitPriceIncGst.Unset()
 }
 
+// GetBand returns the Band field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookPriceRiseEventDataChangesInner) GetBand() WebhookPriceRiseEventDataChangesInnerBand {
+	if o == nil || IsNil(o.Band.Get()) {
+		var ret WebhookPriceRiseEventDataChangesInnerBand
+		return ret
+	}
+	return *o.Band.Get()
+}
+
+// GetBandOk returns a tuple with the Band field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookPriceRiseEventDataChangesInner) GetBandOk() (*WebhookPriceRiseEventDataChangesInnerBand, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Band.Get(), o.Band.IsSet()
+}
+
+// HasBand returns a boolean if a field has been set.
+func (o *WebhookPriceRiseEventDataChangesInner) HasBand() bool {
+	if o != nil && o.Band.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetBand gets a reference to the given NullableWebhookPriceRiseEventDataChangesInnerBand and assigns it to the Band field.
+func (o *WebhookPriceRiseEventDataChangesInner) SetBand(v WebhookPriceRiseEventDataChangesInnerBand) {
+	o.Band.Set(&v)
+}
+
+// SetBandNil sets the value for Band to be an explicit nil
+func (o *WebhookPriceRiseEventDataChangesInner) SetBandNil() {
+	o.Band.Set(nil)
+}
+
+// UnsetBand ensures that no value is present for Band, not even an explicit nil
+func (o *WebhookPriceRiseEventDataChangesInner) UnsetBand() {
+	o.Band.Unset()
+}
+
 // GetServices returns the Services field value
 func (o *WebhookPriceRiseEventDataChangesInner) GetServices() []WebhookPriceRiseEventDataChangesInnerServicesInner {
 	if o == nil {
@@ -773,6 +817,9 @@ func (o WebhookPriceRiseEventDataChangesInner) ToMap() (map[string]interface{}, 
 	if o.NewUnitPriceIncGst.IsSet() {
 		toSerialize["newUnitPriceIncGst"] = o.NewUnitPriceIncGst.Get()
 	}
+	if o.Band.IsSet() {
+		toSerialize["band"] = o.Band.Get()
+	}
 	toSerialize["services"] = o.Services
 
 	for key, value := range o.AdditionalProperties {
@@ -836,6 +883,7 @@ func (o *WebhookPriceRiseEventDataChangesInner) UnmarshalJSON(data []byte) (err 
 		delete(additionalProperties, "newUnitPriceExGst")
 		delete(additionalProperties, "newUnitPriceGst")
 		delete(additionalProperties, "newUnitPriceIncGst")
+		delete(additionalProperties, "band")
 		delete(additionalProperties, "services")
 		o.AdditionalProperties = additionalProperties
 	}

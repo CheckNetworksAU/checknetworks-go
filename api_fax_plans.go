@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -470,6 +470,7 @@ CloseFaxPlan Close a Fax Plan
 Closes the plan. Every number comes off it and stops sending and receiving
 faxes: its sender addresses are removed and its Fax to Email route is
 cleared. The plan stops billing today. A fax already queued still sends.
+The plan keeps your `externalRef` and `metadata`.
 
 Closing a plan that is already closed changes nothing and returns `204`.
 
@@ -651,6 +652,11 @@ starts billing today. Put numbers on it with
 
 The call answers `422` when the account cannot take new orders. That is
 when it is over its credit limit or overdue.
+
+`externalRef` and `metadata` are yours to set. A reference another of
+your fax plans holds, open or closed, is a 422, and no plan is opened. A
+retry after a lost answer can find the plan with
+`GET /fax/plans?externalRef=`.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiCreateFaxPlanRequest
@@ -1011,7 +1017,8 @@ GetFaxPlan Get a Fax Plan
 
 >**Required Scope(s):** fax:read
 
-Returns one fax plan, with the pages it has sent this month.
+Returns one fax plan, with the pages it has sent this month and the email
+addresses it sends and receives faxes through.
 
 A key for one end user gets only that end user's plans. Any other plan is
 `404`.
@@ -1435,6 +1442,8 @@ func (a *FaxPlansAPIService) ListFaxPlanSendersExecute(r ApiListFaxPlanSendersRe
 type ApiListFaxPlansRequest struct {
 	ctx          context.Context
 	ApiService   *FaxPlansAPIService
+	externalRef  *string
+	endUser      *string
 	status       *[]string
 	page         *int32
 	perPage      *int32
@@ -1443,6 +1452,18 @@ type ApiListFaxPlansRequest struct {
 	updatedSince *string
 	createdFrom  *string
 	createdTo    *string
+}
+
+// Only the object holding this &#x60;externalRef&#x60;, matched exactly (case counts). Send up to 64 letters, digits, &#x60;_&#x60;, &#x60;.&#x60; or &#x60;-&#x60;. Any other value is refused with &#x60;422 - validation_failed&#x60;. A reference no object holds gives an empty list.
+func (r ApiListFaxPlansRequest) ExternalRef(externalRef string) ApiListFaxPlansRequest {
+	r.externalRef = &externalRef
+	return r
+}
+
+// Only the plans of this end user, by its public number. A number that is not one of your end users is a 422, not an empty list.
+func (r ApiListFaxPlansRequest) EndUser(endUser string) ApiListFaxPlansRequest {
+	r.endUser = &endUser
+	return r
 }
 
 // Which plans to return: &#x60;open&#x60;, &#x60;closed&#x60; or &#x60;all&#x60;. &#x60;open&#x60; is the default. Send &#x60;open,closed&#x60; for both. Case does not matter. Any other value is &#x60;422&#x60;.
@@ -1505,7 +1526,9 @@ ListFaxPlans List Fax Plans
 Returns the account's fax plans, oldest first, paged like every list.
 You get open plans by default. Pass `status=closed` for closed ones, or
 `status=all` for both. `q` searches the plan's numbers and its end user's
-reference.
+reference. Filter by `endUser` for one end user's plans, or by
+`externalRef` for the plan holding your own reference. Each plan carries
+its `addresses`.
 
 A key for one end user gets only that end user's plans.
 
@@ -1541,6 +1564,12 @@ func (a *FaxPlansAPIService) ListFaxPlansExecute(r ApiListFaxPlansRequest) (*Lis
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
 
+	if r.externalRef != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "externalRef", r.externalRef, "form", "")
+	}
+	if r.endUser != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "endUser", r.endUser, "form", "")
+	}
 	if r.status != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "status", r.status, "form", "csv")
 	} else {
@@ -2086,4 +2115,212 @@ func (a *FaxPlansAPIService) RemoveFaxPlanNumberExecute(r ApiRemoveFaxPlanNumber
 	}
 
 	return localVarHTTPResponse, nil
+}
+
+type ApiUpdateFaxPlanRequest struct {
+	ctx                  context.Context
+	ApiService           *FaxPlansAPIService
+	planId               string
+	updateFaxPlanRequest *UpdateFaxPlanRequest
+	idempotencyKey       *string
+}
+
+func (r ApiUpdateFaxPlanRequest) UpdateFaxPlanRequest(updateFaxPlanRequest UpdateFaxPlanRequest) ApiUpdateFaxPlanRequest {
+	r.updateFaxPlanRequest = &updateFaxPlanRequest
+	return r
+}
+
+// Optional. Send a unique value for this operation, such as a UUID. A retry then never does the work twice. Send the same key and the same request again and you get the stored response, with &#x60;Idempotent-Replayed: true&#x60;. See Idempotency, above.
+func (r ApiUpdateFaxPlanRequest) IdempotencyKey(idempotencyKey string) ApiUpdateFaxPlanRequest {
+	r.idempotencyKey = &idempotencyKey
+	return r
+}
+
+func (r ApiUpdateFaxPlanRequest) Execute() (*CreateFaxPlan201Response, *http.Response, error) {
+	return r.ApiService.UpdateFaxPlanExecute(r)
+}
+
+/*
+UpdateFaxPlan Change a Fax Plan's Reference
+
+>**Required Scope(s):** fax:update
+
+Sets your own `externalRef` and `metadata` on the plan, open or closed.
+Nothing else about the plan changes. A reference another of your fax
+plans holds is a 422. So is a request that sends neither field. A field
+you leave out is left as it is. Send null to clear one.
+
+A key for one end user cannot call this.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param planId The fax plan's ID.
+	@return ApiUpdateFaxPlanRequest
+*/
+func (a *FaxPlansAPIService) UpdateFaxPlan(ctx context.Context, planId string) ApiUpdateFaxPlanRequest {
+	return ApiUpdateFaxPlanRequest{
+		ApiService: a,
+		ctx:        ctx,
+		planId:     planId,
+	}
+}
+
+// Execute executes the request
+//
+//	@return CreateFaxPlan201Response
+func (a *FaxPlansAPIService) UpdateFaxPlanExecute(r ApiUpdateFaxPlanRequest) (*CreateFaxPlan201Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPatch
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *CreateFaxPlan201Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "FaxPlansAPIService.UpdateFaxPlan")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/fax/plans/{planId}"
+	localVarPath = strings.Replace(localVarPath, "{"+"planId"+"}", url.PathEscape(parameterValueToString(r.planId, "planId")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.updateFaxPlanRequest == nil {
+		return localVarReturnValue, nil, reportError("updateFaxPlanRequest is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.idempotencyKey != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "Idempotency-Key", r.idempotencyKey, "simple", "")
+	}
+	// body params
+	localVarPostBody = r.updateFaxPlanRequest
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
 }

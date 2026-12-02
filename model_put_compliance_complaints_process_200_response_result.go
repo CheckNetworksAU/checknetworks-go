@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -25,20 +25,23 @@ type PutComplianceComplaintsProcess200ResponseResult struct {
 	// s8(1)(f), how you handle complaints.
 	ProcessSummary NullableString `json:"processSummary"`
 	// s10B, how you handle complaints about a network outage.
-	OutageProcessSummary NullableString                    `json:"outageProcessSummary"`
-	ContactPhone         NullableString                    `json:"contactPhone"`
-	ContactEmail         NullableString                    `json:"contactEmail"`
-	ContactUrl           NullableString                    `json:"contactUrl"`
-	ContactPostalAddress NullableString                    `json:"contactPostalAddress"`
-	Hours                NullableString                    `json:"hours"`
-	Approval             NullableComplaintsProcessApproval `json:"approval"`
-	PublishedAt          NullableTime                      `json:"publishedAt"`
+	OutageProcessSummary NullableString `json:"outageProcessSummary"`
+	ContactPhone         NullableString `json:"contactPhone"`
+	ContactEmail         NullableString `json:"contactEmail"`
+	ContactUrl           NullableString `json:"contactUrl"`
+	ContactPostalAddress NullableString `json:"contactPostalAddress"`
+	Hours                NullableString `json:"hours"`
+	// Where you publish your network outage communications procedures (s10B(1)(n)). Your end users' network outage complaints page links it when set.
+	OutageProceduresUrl NullableString                    `json:"outageProceduresUrl"`
+	Approval            NullableComplaintsProcessApproval `json:"approval"`
+	PublishedAt         NullableTime                      `json:"publishedAt"`
 	// Approved, with nothing outstanding.
 	ReadyToPublish bool `json:"readyToPublish"`
 	// What stands between the process and publishing.
 	Outstanding []string `json:"outstanding"`
 	// The portal page where the process is approved and published.
-	PortalUrl string `json:"portalUrl"`
+	PortalUrl     string              `json:"portalUrl"`
+	EndUserAccess EndUserPortalAccess `json:"endUserAccess"`
 	// This change revoked an approval and unpublished the process.
 	ApprovalRevoked      bool `json:"approvalRevoked"`
 	AdditionalProperties map[string]interface{}
@@ -50,7 +53,7 @@ type _PutComplianceComplaintsProcess200ResponseResult PutComplianceComplaintsPro
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewPutComplianceComplaintsProcess200ResponseResult(processSummary NullableString, outageProcessSummary NullableString, contactPhone NullableString, contactEmail NullableString, contactUrl NullableString, contactPostalAddress NullableString, hours NullableString, approval NullableComplaintsProcessApproval, publishedAt NullableTime, readyToPublish bool, outstanding []string, portalUrl string, approvalRevoked bool) *PutComplianceComplaintsProcess200ResponseResult {
+func NewPutComplianceComplaintsProcess200ResponseResult(processSummary NullableString, outageProcessSummary NullableString, contactPhone NullableString, contactEmail NullableString, contactUrl NullableString, contactPostalAddress NullableString, hours NullableString, outageProceduresUrl NullableString, approval NullableComplaintsProcessApproval, publishedAt NullableTime, readyToPublish bool, outstanding []string, portalUrl string, endUserAccess EndUserPortalAccess, approvalRevoked bool) *PutComplianceComplaintsProcess200ResponseResult {
 	this := PutComplianceComplaintsProcess200ResponseResult{}
 	this.ProcessSummary = processSummary
 	this.OutageProcessSummary = outageProcessSummary
@@ -59,11 +62,13 @@ func NewPutComplianceComplaintsProcess200ResponseResult(processSummary NullableS
 	this.ContactUrl = contactUrl
 	this.ContactPostalAddress = contactPostalAddress
 	this.Hours = hours
+	this.OutageProceduresUrl = outageProceduresUrl
 	this.Approval = approval
 	this.PublishedAt = publishedAt
 	this.ReadyToPublish = readyToPublish
 	this.Outstanding = outstanding
 	this.PortalUrl = portalUrl
+	this.EndUserAccess = endUserAccess
 	this.ApprovalRevoked = approvalRevoked
 	return &this
 }
@@ -258,6 +263,32 @@ func (o *PutComplianceComplaintsProcess200ResponseResult) SetHours(v string) {
 	o.Hours.Set(&v)
 }
 
+// GetOutageProceduresUrl returns the OutageProceduresUrl field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *PutComplianceComplaintsProcess200ResponseResult) GetOutageProceduresUrl() string {
+	if o == nil || o.OutageProceduresUrl.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.OutageProceduresUrl.Get()
+}
+
+// GetOutageProceduresUrlOk returns a tuple with the OutageProceduresUrl field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PutComplianceComplaintsProcess200ResponseResult) GetOutageProceduresUrlOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.OutageProceduresUrl.Get(), o.OutageProceduresUrl.IsSet()
+}
+
+// SetOutageProceduresUrl sets field value
+func (o *PutComplianceComplaintsProcess200ResponseResult) SetOutageProceduresUrl(v string) {
+	o.OutageProceduresUrl.Set(&v)
+}
+
 // GetApproval returns the Approval field value
 // If the value is explicit nil, the zero value for ComplaintsProcessApproval will be returned
 func (o *PutComplianceComplaintsProcess200ResponseResult) GetApproval() ComplaintsProcessApproval {
@@ -382,6 +413,30 @@ func (o *PutComplianceComplaintsProcess200ResponseResult) SetPortalUrl(v string)
 	o.PortalUrl = v
 }
 
+// GetEndUserAccess returns the EndUserAccess field value
+func (o *PutComplianceComplaintsProcess200ResponseResult) GetEndUserAccess() EndUserPortalAccess {
+	if o == nil {
+		var ret EndUserPortalAccess
+		return ret
+	}
+
+	return o.EndUserAccess
+}
+
+// GetEndUserAccessOk returns a tuple with the EndUserAccess field value
+// and a boolean to check if the value has been set.
+func (o *PutComplianceComplaintsProcess200ResponseResult) GetEndUserAccessOk() (*EndUserPortalAccess, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.EndUserAccess, true
+}
+
+// SetEndUserAccess sets field value
+func (o *PutComplianceComplaintsProcess200ResponseResult) SetEndUserAccess(v EndUserPortalAccess) {
+	o.EndUserAccess = v
+}
+
 // GetApprovalRevoked returns the ApprovalRevoked field value
 func (o *PutComplianceComplaintsProcess200ResponseResult) GetApprovalRevoked() bool {
 	if o == nil {
@@ -423,11 +478,13 @@ func (o PutComplianceComplaintsProcess200ResponseResult) ToMap() (map[string]int
 	toSerialize["contactUrl"] = o.ContactUrl.Get()
 	toSerialize["contactPostalAddress"] = o.ContactPostalAddress.Get()
 	toSerialize["hours"] = o.Hours.Get()
+	toSerialize["outageProceduresUrl"] = o.OutageProceduresUrl.Get()
 	toSerialize["approval"] = o.Approval.Get()
 	toSerialize["publishedAt"] = o.PublishedAt.Get()
 	toSerialize["readyToPublish"] = o.ReadyToPublish
 	toSerialize["outstanding"] = o.Outstanding
 	toSerialize["portalUrl"] = o.PortalUrl
+	toSerialize["endUserAccess"] = o.EndUserAccess
 	toSerialize["approvalRevoked"] = o.ApprovalRevoked
 
 	for key, value := range o.AdditionalProperties {
@@ -449,11 +506,13 @@ func (o *PutComplianceComplaintsProcess200ResponseResult) UnmarshalJSON(data []b
 		"contactUrl",
 		"contactPostalAddress",
 		"hours",
+		"outageProceduresUrl",
 		"approval",
 		"publishedAt",
 		"readyToPublish",
 		"outstanding",
 		"portalUrl",
+		"endUserAccess",
 		"approvalRevoked",
 	}
 
@@ -491,11 +550,13 @@ func (o *PutComplianceComplaintsProcess200ResponseResult) UnmarshalJSON(data []b
 		delete(additionalProperties, "contactUrl")
 		delete(additionalProperties, "contactPostalAddress")
 		delete(additionalProperties, "hours")
+		delete(additionalProperties, "outageProceduresUrl")
 		delete(additionalProperties, "approval")
 		delete(additionalProperties, "publishedAt")
 		delete(additionalProperties, "readyToPublish")
 		delete(additionalProperties, "outstanding")
 		delete(additionalProperties, "portalUrl")
+		delete(additionalProperties, "endUserAccess")
 		delete(additionalProperties, "approvalRevoked")
 		o.AdditionalProperties = additionalProperties
 	}

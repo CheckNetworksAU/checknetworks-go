@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -43,7 +43,9 @@ type DataProvisioningResultResult struct {
 	// Whether the service is built. Pending while the carrier is still working the order. Complete once it is done and the tags are final.
 	Status *string `json:"status,omitempty"`
 	// Layer 2 only. The interconnect in use, or the string `accountDefault` when we used your default destination for the POI.
-	Handoff              NullableString `json:"handoff,omitempty"`
+	Handoff NullableString `json:"handoff,omitempty"`
+	// Layer 2 only. One sentence for each of your other pending orders that has chosen the same `cTag` on this interconnect, naming the order. The tag is still accepted: the service built first keeps it, and the other is refused when it is built. Empty otherwise. The same warning comes from `GET /data/interconnects/{interconnectId}/tags/{tag}` before you provision.
+	Warnings             []string `json:"warnings,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -549,6 +551,38 @@ func (o *DataProvisioningResultResult) UnsetHandoff() {
 	o.Handoff.Unset()
 }
 
+// GetWarnings returns the Warnings field value if set, zero value otherwise.
+func (o *DataProvisioningResultResult) GetWarnings() []string {
+	if o == nil || IsNil(o.Warnings) {
+		var ret []string
+		return ret
+	}
+	return o.Warnings
+}
+
+// GetWarningsOk returns a tuple with the Warnings field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *DataProvisioningResultResult) GetWarningsOk() ([]string, bool) {
+	if o == nil || IsNil(o.Warnings) {
+		return nil, false
+	}
+	return o.Warnings, true
+}
+
+// HasWarnings returns a boolean if a field has been set.
+func (o *DataProvisioningResultResult) HasWarnings() bool {
+	if o != nil && !IsNil(o.Warnings) {
+		return true
+	}
+
+	return false
+}
+
+// SetWarnings gets a reference to the given []string and assigns it to the Warnings field.
+func (o *DataProvisioningResultResult) SetWarnings(v []string) {
+	o.Warnings = v
+}
+
 func (o DataProvisioningResultResult) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -595,6 +629,9 @@ func (o DataProvisioningResultResult) ToMap() (map[string]interface{}, error) {
 	if o.Handoff.IsSet() {
 		toSerialize["handoff"] = o.Handoff.Get()
 	}
+	if !IsNil(o.Warnings) {
+		toSerialize["warnings"] = o.Warnings
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -629,6 +666,7 @@ func (o *DataProvisioningResultResult) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "cTag")
 		delete(additionalProperties, "status")
 		delete(additionalProperties, "handoff")
+		delete(additionalProperties, "warnings")
 		o.AdditionalProperties = additionalProperties
 	}
 

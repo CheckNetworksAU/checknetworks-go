@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -30,13 +30,23 @@ type ColocationService struct {
 	Position string `json:"position"`
 	// The tier: a full rack, a half rack, or 1, 2, 4 or 10 rack units. Full and half racks are priced by quote.
 	SellUnit string `json:"sellUnit"`
+	// The product the service's sell unit bills against. Your price for it is the row with this `productSku` on `GET /account/pricing`.
+	ProductSku *string `json:"productSku,omitempty"`
 	// The power included with the service, in amps.
-	PowerAmps            NullableInt32 `json:"powerAmps"`
-	State                string        `json:"state"`
-	ActivatedAt          NullableTime  `json:"activatedAt"`
-	CreatedAt            time.Time     `json:"createdAt"`
-	UpdatedAt            time.Time     `json:"updatedAt"`
-	AdditionalProperties map[string]interface{}
+	PowerAmps NullableInt32 `json:"powerAmps"`
+	State     string        `json:"state"`
+	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks and residential lines count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
+	ExternalRef NullableString `json:"externalRef" validate:"regexp=^[A-Za-z0-9_.\\-]+$"`
+	// Your own key-value pairs on this object. You can set at most 20 keys. Each key can be up to 40 letters, digits, `_`, `.` or `-`. Each value is text of up to 255 characters. We store them and send them back on reads and webhooks. We never act on them. A map you send replaces the one we hold. Send `{}` or null to clear it. An empty object when none is set.
+	Metadata map[string]string `json:"metadata"`
+	// The end user the service is for, by number, or null. A label for your own records only. We do not bill the end user for it, it is not shown in the end user's portal, and suspending or cutting off the end user does not touch it.
+	EndUser     NullableString `json:"endUser"`
+	ActivatedAt NullableTime   `json:"activatedAt"`
+	// When you asked us to cancel the service, or null. The service stays live and billed until our staff remove the equipment and decommission it. `state` is then `decommissioned`.
+	CancellationRequestedAt NullableTime `json:"cancellationRequestedAt"`
+	CreatedAt               time.Time    `json:"createdAt"`
+	UpdatedAt               time.Time    `json:"updatedAt"`
+	AdditionalProperties    map[string]interface{}
 }
 
 type _ColocationService ColocationService
@@ -45,7 +55,7 @@ type _ColocationService ColocationService
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewColocationService(id string, serviceNumber string, site NullableColocationSiteReference, position string, sellUnit string, powerAmps NullableInt32, state string, activatedAt NullableTime, createdAt time.Time, updatedAt time.Time) *ColocationService {
+func NewColocationService(id string, serviceNumber string, site NullableColocationSiteReference, position string, sellUnit string, powerAmps NullableInt32, state string, externalRef NullableString, metadata map[string]string, endUser NullableString, activatedAt NullableTime, cancellationRequestedAt NullableTime, createdAt time.Time, updatedAt time.Time) *ColocationService {
 	this := ColocationService{}
 	this.Id = id
 	this.ServiceNumber = serviceNumber
@@ -54,7 +64,11 @@ func NewColocationService(id string, serviceNumber string, site NullableColocati
 	this.SellUnit = sellUnit
 	this.PowerAmps = powerAmps
 	this.State = state
+	this.ExternalRef = externalRef
+	this.Metadata = metadata
+	this.EndUser = endUser
 	this.ActivatedAt = activatedAt
+	this.CancellationRequestedAt = cancellationRequestedAt
 	this.CreatedAt = createdAt
 	this.UpdatedAt = updatedAt
 	return &this
@@ -190,6 +204,38 @@ func (o *ColocationService) SetSellUnit(v string) {
 	o.SellUnit = v
 }
 
+// GetProductSku returns the ProductSku field value if set, zero value otherwise.
+func (o *ColocationService) GetProductSku() string {
+	if o == nil || IsNil(o.ProductSku) {
+		var ret string
+		return ret
+	}
+	return *o.ProductSku
+}
+
+// GetProductSkuOk returns a tuple with the ProductSku field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ColocationService) GetProductSkuOk() (*string, bool) {
+	if o == nil || IsNil(o.ProductSku) {
+		return nil, false
+	}
+	return o.ProductSku, true
+}
+
+// HasProductSku returns a boolean if a field has been set.
+func (o *ColocationService) HasProductSku() bool {
+	if o != nil && !IsNil(o.ProductSku) {
+		return true
+	}
+
+	return false
+}
+
+// SetProductSku gets a reference to the given string and assigns it to the ProductSku field.
+func (o *ColocationService) SetProductSku(v string) {
+	o.ProductSku = &v
+}
+
 // GetPowerAmps returns the PowerAmps field value
 // If the value is explicit nil, the zero value for int32 will be returned
 func (o *ColocationService) GetPowerAmps() int32 {
@@ -240,6 +286,82 @@ func (o *ColocationService) SetState(v string) {
 	o.State = v
 }
 
+// GetExternalRef returns the ExternalRef field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *ColocationService) GetExternalRef() string {
+	if o == nil || o.ExternalRef.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.ExternalRef.Get()
+}
+
+// GetExternalRefOk returns a tuple with the ExternalRef field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ColocationService) GetExternalRefOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ExternalRef.Get(), o.ExternalRef.IsSet()
+}
+
+// SetExternalRef sets field value
+func (o *ColocationService) SetExternalRef(v string) {
+	o.ExternalRef.Set(&v)
+}
+
+// GetMetadata returns the Metadata field value
+func (o *ColocationService) GetMetadata() map[string]string {
+	if o == nil {
+		var ret map[string]string
+		return ret
+	}
+
+	return o.Metadata
+}
+
+// GetMetadataOk returns a tuple with the Metadata field value
+// and a boolean to check if the value has been set.
+func (o *ColocationService) GetMetadataOk() (*map[string]string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Metadata, true
+}
+
+// SetMetadata sets field value
+func (o *ColocationService) SetMetadata(v map[string]string) {
+	o.Metadata = v
+}
+
+// GetEndUser returns the EndUser field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *ColocationService) GetEndUser() string {
+	if o == nil || o.EndUser.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.EndUser.Get()
+}
+
+// GetEndUserOk returns a tuple with the EndUser field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ColocationService) GetEndUserOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.EndUser.Get(), o.EndUser.IsSet()
+}
+
+// SetEndUser sets field value
+func (o *ColocationService) SetEndUser(v string) {
+	o.EndUser.Set(&v)
+}
+
 // GetActivatedAt returns the ActivatedAt field value
 // If the value is explicit nil, the zero value for time.Time will be returned
 func (o *ColocationService) GetActivatedAt() time.Time {
@@ -264,6 +386,32 @@ func (o *ColocationService) GetActivatedAtOk() (*time.Time, bool) {
 // SetActivatedAt sets field value
 func (o *ColocationService) SetActivatedAt(v time.Time) {
 	o.ActivatedAt.Set(&v)
+}
+
+// GetCancellationRequestedAt returns the CancellationRequestedAt field value
+// If the value is explicit nil, the zero value for time.Time will be returned
+func (o *ColocationService) GetCancellationRequestedAt() time.Time {
+	if o == nil || o.CancellationRequestedAt.Get() == nil {
+		var ret time.Time
+		return ret
+	}
+
+	return *o.CancellationRequestedAt.Get()
+}
+
+// GetCancellationRequestedAtOk returns a tuple with the CancellationRequestedAt field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ColocationService) GetCancellationRequestedAtOk() (*time.Time, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.CancellationRequestedAt.Get(), o.CancellationRequestedAt.IsSet()
+}
+
+// SetCancellationRequestedAt sets field value
+func (o *ColocationService) SetCancellationRequestedAt(v time.Time) {
+	o.CancellationRequestedAt.Set(&v)
 }
 
 // GetCreatedAt returns the CreatedAt field value
@@ -329,9 +477,16 @@ func (o ColocationService) ToMap() (map[string]interface{}, error) {
 	toSerialize["site"] = o.Site.Get()
 	toSerialize["position"] = o.Position
 	toSerialize["sellUnit"] = o.SellUnit
+	if !IsNil(o.ProductSku) {
+		toSerialize["productSku"] = o.ProductSku
+	}
 	toSerialize["powerAmps"] = o.PowerAmps.Get()
 	toSerialize["state"] = o.State
+	toSerialize["externalRef"] = o.ExternalRef.Get()
+	toSerialize["metadata"] = o.Metadata
+	toSerialize["endUser"] = o.EndUser.Get()
 	toSerialize["activatedAt"] = o.ActivatedAt.Get()
+	toSerialize["cancellationRequestedAt"] = o.CancellationRequestedAt.Get()
 	toSerialize["createdAt"] = o.CreatedAt
 	toSerialize["updatedAt"] = o.UpdatedAt
 
@@ -354,7 +509,11 @@ func (o *ColocationService) UnmarshalJSON(data []byte) (err error) {
 		"sellUnit",
 		"powerAmps",
 		"state",
+		"externalRef",
+		"metadata",
+		"endUser",
 		"activatedAt",
+		"cancellationRequestedAt",
 		"createdAt",
 		"updatedAt",
 	}
@@ -391,9 +550,14 @@ func (o *ColocationService) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "site")
 		delete(additionalProperties, "position")
 		delete(additionalProperties, "sellUnit")
+		delete(additionalProperties, "productSku")
 		delete(additionalProperties, "powerAmps")
 		delete(additionalProperties, "state")
+		delete(additionalProperties, "externalRef")
+		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "endUser")
 		delete(additionalProperties, "activatedAt")
+		delete(additionalProperties, "cancellationRequestedAt")
 		delete(additionalProperties, "createdAt")
 		delete(additionalProperties, "updatedAt")
 		o.AdditionalProperties = additionalProperties

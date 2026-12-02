@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -43,9 +43,11 @@ type DataService struct {
 	LocationId NullableString          `json:"locationId,omitempty"`
 	Poi        NullableDataServicePoi  `json:"poi,omitempty"`
 	Plan       NullableDataServicePlan `json:"plan,omitempty"`
+	// The product you are billed for, the `sku` of `plan` once the service has one. Your price for it is the row with this `productSku` on `GET /account/pricing`. Null before the service has a plan.
+	ProductSku NullableString `json:"productSku,omitempty"`
 	// Your own reference for the service.
 	CustomerReference NullableString `json:"customerReference,omitempty"`
-	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH. Send null to clear it. Null when none is set.
+	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks and residential lines count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
 	ExternalRef NullableString `json:"externalRef,omitempty" validate:"regexp=^[A-Za-z0-9_.\\-]+$"`
 	// Your own key-value pairs on this object. You can set at most 20 keys. Each key can be up to 40 letters, digits, `_`, `.` or `-`. Each value is text of up to 255 characters. We store them and send them back on reads and webhooks. We never act on them. A map you send replaces the one we hold. Send `{}` or null to clear it. An empty object when none is set.
 	Metadata *map[string]string `json:"metadata,omitempty"`
@@ -513,6 +515,49 @@ func (o *DataService) SetPlanNil() {
 // UnsetPlan ensures that no value is present for Plan, not even an explicit nil
 func (o *DataService) UnsetPlan() {
 	o.Plan.Unset()
+}
+
+// GetProductSku returns the ProductSku field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *DataService) GetProductSku() string {
+	if o == nil || IsNil(o.ProductSku.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ProductSku.Get()
+}
+
+// GetProductSkuOk returns a tuple with the ProductSku field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *DataService) GetProductSkuOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ProductSku.Get(), o.ProductSku.IsSet()
+}
+
+// HasProductSku returns a boolean if a field has been set.
+func (o *DataService) HasProductSku() bool {
+	if o != nil && o.ProductSku.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetProductSku gets a reference to the given NullableString and assigns it to the ProductSku field.
+func (o *DataService) SetProductSku(v string) {
+	o.ProductSku.Set(&v)
+}
+
+// SetProductSkuNil sets the value for ProductSku to be an explicit nil
+func (o *DataService) SetProductSkuNil() {
+	o.ProductSku.Set(nil)
+}
+
+// UnsetProductSku ensures that no value is present for ProductSku, not even an explicit nil
+func (o *DataService) UnsetProductSku() {
+	o.ProductSku.Unset()
 }
 
 // GetCustomerReference returns the CustomerReference field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -1088,6 +1133,9 @@ func (o DataService) ToMap() (map[string]interface{}, error) {
 	if o.Plan.IsSet() {
 		toSerialize["plan"] = o.Plan.Get()
 	}
+	if o.ProductSku.IsSet() {
+		toSerialize["productSku"] = o.ProductSku.Get()
+	}
 	if o.CustomerReference.IsSet() {
 		toSerialize["customerReference"] = o.CustomerReference.Get()
 	}
@@ -1186,6 +1234,7 @@ func (o *DataService) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "locationId")
 		delete(additionalProperties, "poi")
 		delete(additionalProperties, "plan")
+		delete(additionalProperties, "productSku")
 		delete(additionalProperties, "customerReference")
 		delete(additionalProperties, "externalRef")
 		delete(additionalProperties, "metadata")

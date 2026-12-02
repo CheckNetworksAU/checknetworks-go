@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -33,7 +33,7 @@ type PutComplianceDfvStatement200ResponseResult struct {
 	// Your own wording, shown beside the six statutory support services.
 	SupportOrganisations NullableString `json:"supportOrganisations"`
 	AccessibilityNote    NullableString `json:"accessibilityNote"`
-	// Shown until `supportAvailableFrom`. Changing it keeps approval.
+	// A holding notice, kept with the statement. Your end users do not see it: your portal opens only once the statement is published. Changing it keeps approval.
 	InterimNotice        NullableString               `json:"interimNotice"`
 	SupportAvailableFrom NullableString               `json:"supportAvailableFrom"`
 	Channels             []DfvSupportChannel          `json:"channels"`
@@ -44,7 +44,8 @@ type PutComplianceDfvStatement200ResponseResult struct {
 	// What stands between the statement and publishing.
 	Outstanding []string `json:"outstanding"`
 	// The portal page where the statement is approved and published.
-	PortalUrl string `json:"portalUrl"`
+	PortalUrl     string              `json:"portalUrl"`
+	EndUserAccess EndUserPortalAccess `json:"endUserAccess"`
 	// This change revoked an approval and unpublished the statement.
 	ApprovalRevoked      bool `json:"approvalRevoked"`
 	AdditionalProperties map[string]interface{}
@@ -56,7 +57,7 @@ type _PutComplianceDfvStatement200ResponseResult PutComplianceDfvStatement200Res
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewPutComplianceDfvStatement200ResponseResult(safetyCommitment NullableString, continuityCommitment NullableString, nonPaymentCommitment NullableString, contactInstructions NullableString, supportOrganisations NullableString, accessibilityNote NullableString, interimNotice NullableString, supportAvailableFrom NullableString, channels []DfvSupportChannel, approval NullableDfvStatementApproval, publishedAt NullableTime, readyToPublish bool, outstanding []string, portalUrl string, approvalRevoked bool) *PutComplianceDfvStatement200ResponseResult {
+func NewPutComplianceDfvStatement200ResponseResult(safetyCommitment NullableString, continuityCommitment NullableString, nonPaymentCommitment NullableString, contactInstructions NullableString, supportOrganisations NullableString, accessibilityNote NullableString, interimNotice NullableString, supportAvailableFrom NullableString, channels []DfvSupportChannel, approval NullableDfvStatementApproval, publishedAt NullableTime, readyToPublish bool, outstanding []string, portalUrl string, endUserAccess EndUserPortalAccess, approvalRevoked bool) *PutComplianceDfvStatement200ResponseResult {
 	this := PutComplianceDfvStatement200ResponseResult{}
 	this.SafetyCommitment = safetyCommitment
 	this.ContinuityCommitment = continuityCommitment
@@ -72,6 +73,7 @@ func NewPutComplianceDfvStatement200ResponseResult(safetyCommitment NullableStri
 	this.ReadyToPublish = readyToPublish
 	this.Outstanding = outstanding
 	this.PortalUrl = portalUrl
+	this.EndUserAccess = endUserAccess
 	this.ApprovalRevoked = approvalRevoked
 	return &this
 }
@@ -440,6 +442,30 @@ func (o *PutComplianceDfvStatement200ResponseResult) SetPortalUrl(v string) {
 	o.PortalUrl = v
 }
 
+// GetEndUserAccess returns the EndUserAccess field value
+func (o *PutComplianceDfvStatement200ResponseResult) GetEndUserAccess() EndUserPortalAccess {
+	if o == nil {
+		var ret EndUserPortalAccess
+		return ret
+	}
+
+	return o.EndUserAccess
+}
+
+// GetEndUserAccessOk returns a tuple with the EndUserAccess field value
+// and a boolean to check if the value has been set.
+func (o *PutComplianceDfvStatement200ResponseResult) GetEndUserAccessOk() (*EndUserPortalAccess, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.EndUserAccess, true
+}
+
+// SetEndUserAccess sets field value
+func (o *PutComplianceDfvStatement200ResponseResult) SetEndUserAccess(v EndUserPortalAccess) {
+	o.EndUserAccess = v
+}
+
 // GetApprovalRevoked returns the ApprovalRevoked field value
 func (o *PutComplianceDfvStatement200ResponseResult) GetApprovalRevoked() bool {
 	if o == nil {
@@ -488,6 +514,7 @@ func (o PutComplianceDfvStatement200ResponseResult) ToMap() (map[string]interfac
 	toSerialize["readyToPublish"] = o.ReadyToPublish
 	toSerialize["outstanding"] = o.Outstanding
 	toSerialize["portalUrl"] = o.PortalUrl
+	toSerialize["endUserAccess"] = o.EndUserAccess
 	toSerialize["approvalRevoked"] = o.ApprovalRevoked
 
 	for key, value := range o.AdditionalProperties {
@@ -516,6 +543,7 @@ func (o *PutComplianceDfvStatement200ResponseResult) UnmarshalJSON(data []byte) 
 		"readyToPublish",
 		"outstanding",
 		"portalUrl",
+		"endUserAccess",
 		"approvalRevoked",
 	}
 
@@ -560,6 +588,7 @@ func (o *PutComplianceDfvStatement200ResponseResult) UnmarshalJSON(data []byte) 
 		delete(additionalProperties, "readyToPublish")
 		delete(additionalProperties, "outstanding")
 		delete(additionalProperties, "portalUrl")
+		delete(additionalProperties, "endUserAccess")
 		delete(additionalProperties, "approvalRevoked")
 		o.AdditionalProperties = additionalProperties
 	}

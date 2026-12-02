@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.7
+API version: 2.0.0-pre.8
 Contact: support@checknetworks.com.au
 */
 
@@ -27,10 +27,14 @@ type WebhookServiceEventData struct {
 	ServiceId *string `json:"serviceId,omitempty"`
 	// On a `voice` event only: the trunk's `id`, which every trunk has. Absent for other service types.
 	TrunkId *string `json:"trunkId,omitempty"`
-	// On a `data` or `voice` event only, your own reference on the service or trunk.
+	// On a `transit` event only: the service's number, as `GET /transit/services/{serviceNumber}` takes it. Absent for other service types.
+	ServiceNumber *string `json:"serviceNumber,omitempty"`
+	// On a `data`, `voice`, `transit` or `colocation` event only, your own reference on the service, trunk or residential line.
 	ExternalRef NullableString `json:"externalRef,omitempty" validate:"regexp=^[A-Za-z0-9_.\\-]+$"`
-	// On a `data` or `voice` event only, your own metadata on the service or trunk.
+	// On a `data`, `voice`, `transit` or `colocation` event only, your own metadata on the service, trunk or residential line.
 	Metadata *map[string]string `json:"metadata,omitempty"`
+	// On a `colocation` event only: the end user the service is for, by number, or null when it names none. Absent for other service types.
+	EndUser NullableString `json:"endUser,omitempty"`
 	// Where the service ended up. `data` and `transit` services report `Live`. `voice` trunks and `colocation` services report `Active`. All four use `Suspended` and `Cancelled`.
 	Status *string `json:"status,omitempty"`
 	// Where it was before. Null when the service had no prior state, such as a newly provisioned service.
@@ -159,6 +163,38 @@ func (o *WebhookServiceEventData) SetTrunkId(v string) {
 	o.TrunkId = &v
 }
 
+// GetServiceNumber returns the ServiceNumber field value if set, zero value otherwise.
+func (o *WebhookServiceEventData) GetServiceNumber() string {
+	if o == nil || IsNil(o.ServiceNumber) {
+		var ret string
+		return ret
+	}
+	return *o.ServiceNumber
+}
+
+// GetServiceNumberOk returns a tuple with the ServiceNumber field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookServiceEventData) GetServiceNumberOk() (*string, bool) {
+	if o == nil || IsNil(o.ServiceNumber) {
+		return nil, false
+	}
+	return o.ServiceNumber, true
+}
+
+// HasServiceNumber returns a boolean if a field has been set.
+func (o *WebhookServiceEventData) HasServiceNumber() bool {
+	if o != nil && !IsNil(o.ServiceNumber) {
+		return true
+	}
+
+	return false
+}
+
+// SetServiceNumber gets a reference to the given string and assigns it to the ServiceNumber field.
+func (o *WebhookServiceEventData) SetServiceNumber(v string) {
+	o.ServiceNumber = &v
+}
+
 // GetExternalRef returns the ExternalRef field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *WebhookServiceEventData) GetExternalRef() string {
 	if o == nil || IsNil(o.ExternalRef.Get()) {
@@ -232,6 +268,49 @@ func (o *WebhookServiceEventData) HasMetadata() bool {
 // SetMetadata gets a reference to the given map[string]string and assigns it to the Metadata field.
 func (o *WebhookServiceEventData) SetMetadata(v map[string]string) {
 	o.Metadata = &v
+}
+
+// GetEndUser returns the EndUser field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookServiceEventData) GetEndUser() string {
+	if o == nil || IsNil(o.EndUser.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.EndUser.Get()
+}
+
+// GetEndUserOk returns a tuple with the EndUser field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookServiceEventData) GetEndUserOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.EndUser.Get(), o.EndUser.IsSet()
+}
+
+// HasEndUser returns a boolean if a field has been set.
+func (o *WebhookServiceEventData) HasEndUser() bool {
+	if o != nil && o.EndUser.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetEndUser gets a reference to the given NullableString and assigns it to the EndUser field.
+func (o *WebhookServiceEventData) SetEndUser(v string) {
+	o.EndUser.Set(&v)
+}
+
+// SetEndUserNil sets the value for EndUser to be an explicit nil
+func (o *WebhookServiceEventData) SetEndUserNil() {
+	o.EndUser.Set(nil)
+}
+
+// UnsetEndUser ensures that no value is present for EndUser, not even an explicit nil
+func (o *WebhookServiceEventData) UnsetEndUser() {
+	o.EndUser.Unset()
 }
 
 // GetStatus returns the Status field value if set, zero value otherwise.
@@ -424,11 +503,17 @@ func (o WebhookServiceEventData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.TrunkId) {
 		toSerialize["trunkId"] = o.TrunkId
 	}
+	if !IsNil(o.ServiceNumber) {
+		toSerialize["serviceNumber"] = o.ServiceNumber
+	}
 	if o.ExternalRef.IsSet() {
 		toSerialize["externalRef"] = o.ExternalRef.Get()
 	}
 	if !IsNil(o.Metadata) {
 		toSerialize["metadata"] = o.Metadata
+	}
+	if o.EndUser.IsSet() {
+		toSerialize["endUser"] = o.EndUser.Get()
 	}
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
@@ -470,8 +555,10 @@ func (o *WebhookServiceEventData) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "serviceType")
 		delete(additionalProperties, "serviceId")
 		delete(additionalProperties, "trunkId")
+		delete(additionalProperties, "serviceNumber")
 		delete(additionalProperties, "externalRef")
 		delete(additionalProperties, "metadata")
+		delete(additionalProperties, "endUser")
 		delete(additionalProperties, "status")
 		delete(additionalProperties, "previousStatus")
 		delete(additionalProperties, "reason")
