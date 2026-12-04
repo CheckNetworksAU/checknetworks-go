@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.8
+API version: 2.0.0-pre.9
 Contact: support@checknetworks.com.au
 */
 
@@ -13,6 +13,7 @@ package checknetworks
 
 import (
 	"encoding/json"
+	"time"
 )
 
 // checks if the ResidentialLineSettings type satisfies the MappedNullable interface at compile time
@@ -27,8 +28,32 @@ type ResidentialLineSettings struct {
 	AnonymousReject *bool `json:"anonymousReject,omitempty"`
 	// Let a second call through while the line is on a call.
 	CallWaiting *bool `json:"callWaiting,omitempty"`
-	// The kinds of number the line may call. It is shown for reference. We set it, and you cannot change it here.
-	CallingPermissions   []string `json:"callingPermissions,omitempty"`
+	// The calling-permission classes applied to this line, which is its call barring. `AUEmergency` and `AUFreecall` are always listed. We never bar 000 or freecall numbers.
+	CallingPermissions []string `json:"callingPermissions,omitempty"`
+	// Maximum concurrent international calls. **Null means no line-level limit.** It is not capped at zero. Setting it to `0` is different, and blocks international calling on this line. A limit applies only while `International` is among `callingPermissions`. Without it this is null.
+	MaxInternational  NullableInt32                                    `json:"maxInternational,omitempty"`
+	InternationalHold NullableResidentialLineSettingsInternationalHold `json:"internationalHold,omitempty"`
+	// This line's own list of countries it may call (ISO 3166 alpha-2), or null when it follows your account's list.
+	AllowedCountries []string `json:"allowedCountries,omitempty"`
+	// The countries this line's international calls may reach. It is the line's own list, else your account's. We refuse a call to any other country. Calls to Australia and New Zealand follow `callingPermissions`. New Zealand is `NZMobile` and `NZNational`, and is never in a list. High-risk destinations stay blocked whatever the list says. 000 always connects.
+	EffectiveAllowedCountries []string `json:"effectiveAllowedCountries,omitempty"`
+	// True when the line has no list of its own and follows your account's.
+	FollowsAccountList *bool `json:"followsAccountList,omitempty"`
+	// The line's daily spend cap, ex GST, as a dollar string. Null is no cap. We measure the cap on our rated cost to you for the line's outbound calls since midnight Brisbane time.
+	DailySpendCapExGst NullableString `json:"dailySpendCapExGst,omitempty"`
+	// The GST on the cap.
+	DailySpendCapGst NullableString `json:"dailySpendCapGst,omitempty"`
+	// The cap with GST.
+	DailySpendCapIncGst NullableString `json:"dailySpendCapIncGst,omitempty"`
+	// The line's outbound calls today, ex GST, since midnight Brisbane time. A call counts when it ends, so calls still up are not in it yet.
+	SpendTodayExGst  *string `json:"spendTodayExGst,omitempty"`
+	SpendTodayGst    *string `json:"spendTodayGst,omitempty"`
+	SpendTodayIncGst *string `json:"spendTodayIncGst,omitempty"`
+	// True while the line is held for reaching its daily spend cap. We refuse its outbound calls, all but 000 and 1800. Inbound calls are not affected.
+	SpendCapHeld *bool `json:"spendCapHeld,omitempty"`
+	// When the hold lifts by itself, the next midnight Brisbane time. Null when the line is not held. Release a Residential Line's Spend Cap Hold lifts it sooner.
+	SpendCapReleasesAt   NullableTime `json:"spendCapReleasesAt,omitempty"`
+	Currency             *string      `json:"currency,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -211,6 +236,521 @@ func (o *ResidentialLineSettings) SetCallingPermissions(v []string) {
 	o.CallingPermissions = v
 }
 
+// GetMaxInternational returns the MaxInternational field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ResidentialLineSettings) GetMaxInternational() int32 {
+	if o == nil || IsNil(o.MaxInternational.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.MaxInternational.Get()
+}
+
+// GetMaxInternationalOk returns a tuple with the MaxInternational field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ResidentialLineSettings) GetMaxInternationalOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.MaxInternational.Get(), o.MaxInternational.IsSet()
+}
+
+// HasMaxInternational returns a boolean if a field has been set.
+func (o *ResidentialLineSettings) HasMaxInternational() bool {
+	if o != nil && o.MaxInternational.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetMaxInternational gets a reference to the given NullableInt32 and assigns it to the MaxInternational field.
+func (o *ResidentialLineSettings) SetMaxInternational(v int32) {
+	o.MaxInternational.Set(&v)
+}
+
+// SetMaxInternationalNil sets the value for MaxInternational to be an explicit nil
+func (o *ResidentialLineSettings) SetMaxInternationalNil() {
+	o.MaxInternational.Set(nil)
+}
+
+// UnsetMaxInternational ensures that no value is present for MaxInternational, not even an explicit nil
+func (o *ResidentialLineSettings) UnsetMaxInternational() {
+	o.MaxInternational.Unset()
+}
+
+// GetInternationalHold returns the InternationalHold field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ResidentialLineSettings) GetInternationalHold() ResidentialLineSettingsInternationalHold {
+	if o == nil || IsNil(o.InternationalHold.Get()) {
+		var ret ResidentialLineSettingsInternationalHold
+		return ret
+	}
+	return *o.InternationalHold.Get()
+}
+
+// GetInternationalHoldOk returns a tuple with the InternationalHold field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ResidentialLineSettings) GetInternationalHoldOk() (*ResidentialLineSettingsInternationalHold, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.InternationalHold.Get(), o.InternationalHold.IsSet()
+}
+
+// HasInternationalHold returns a boolean if a field has been set.
+func (o *ResidentialLineSettings) HasInternationalHold() bool {
+	if o != nil && o.InternationalHold.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetInternationalHold gets a reference to the given NullableResidentialLineSettingsInternationalHold and assigns it to the InternationalHold field.
+func (o *ResidentialLineSettings) SetInternationalHold(v ResidentialLineSettingsInternationalHold) {
+	o.InternationalHold.Set(&v)
+}
+
+// SetInternationalHoldNil sets the value for InternationalHold to be an explicit nil
+func (o *ResidentialLineSettings) SetInternationalHoldNil() {
+	o.InternationalHold.Set(nil)
+}
+
+// UnsetInternationalHold ensures that no value is present for InternationalHold, not even an explicit nil
+func (o *ResidentialLineSettings) UnsetInternationalHold() {
+	o.InternationalHold.Unset()
+}
+
+// GetAllowedCountries returns the AllowedCountries field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ResidentialLineSettings) GetAllowedCountries() []string {
+	if o == nil {
+		var ret []string
+		return ret
+	}
+	return o.AllowedCountries
+}
+
+// GetAllowedCountriesOk returns a tuple with the AllowedCountries field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ResidentialLineSettings) GetAllowedCountriesOk() ([]string, bool) {
+	if o == nil || IsNil(o.AllowedCountries) {
+		return nil, false
+	}
+	return o.AllowedCountries, true
+}
+
+// HasAllowedCountries returns a boolean if a field has been set.
+func (o *ResidentialLineSettings) HasAllowedCountries() bool {
+	if o != nil && !IsNil(o.AllowedCountries) {
+		return true
+	}
+
+	return false
+}
+
+// SetAllowedCountries gets a reference to the given []string and assigns it to the AllowedCountries field.
+func (o *ResidentialLineSettings) SetAllowedCountries(v []string) {
+	o.AllowedCountries = v
+}
+
+// GetEffectiveAllowedCountries returns the EffectiveAllowedCountries field value if set, zero value otherwise.
+func (o *ResidentialLineSettings) GetEffectiveAllowedCountries() []string {
+	if o == nil || IsNil(o.EffectiveAllowedCountries) {
+		var ret []string
+		return ret
+	}
+	return o.EffectiveAllowedCountries
+}
+
+// GetEffectiveAllowedCountriesOk returns a tuple with the EffectiveAllowedCountries field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ResidentialLineSettings) GetEffectiveAllowedCountriesOk() ([]string, bool) {
+	if o == nil || IsNil(o.EffectiveAllowedCountries) {
+		return nil, false
+	}
+	return o.EffectiveAllowedCountries, true
+}
+
+// HasEffectiveAllowedCountries returns a boolean if a field has been set.
+func (o *ResidentialLineSettings) HasEffectiveAllowedCountries() bool {
+	if o != nil && !IsNil(o.EffectiveAllowedCountries) {
+		return true
+	}
+
+	return false
+}
+
+// SetEffectiveAllowedCountries gets a reference to the given []string and assigns it to the EffectiveAllowedCountries field.
+func (o *ResidentialLineSettings) SetEffectiveAllowedCountries(v []string) {
+	o.EffectiveAllowedCountries = v
+}
+
+// GetFollowsAccountList returns the FollowsAccountList field value if set, zero value otherwise.
+func (o *ResidentialLineSettings) GetFollowsAccountList() bool {
+	if o == nil || IsNil(o.FollowsAccountList) {
+		var ret bool
+		return ret
+	}
+	return *o.FollowsAccountList
+}
+
+// GetFollowsAccountListOk returns a tuple with the FollowsAccountList field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ResidentialLineSettings) GetFollowsAccountListOk() (*bool, bool) {
+	if o == nil || IsNil(o.FollowsAccountList) {
+		return nil, false
+	}
+	return o.FollowsAccountList, true
+}
+
+// HasFollowsAccountList returns a boolean if a field has been set.
+func (o *ResidentialLineSettings) HasFollowsAccountList() bool {
+	if o != nil && !IsNil(o.FollowsAccountList) {
+		return true
+	}
+
+	return false
+}
+
+// SetFollowsAccountList gets a reference to the given bool and assigns it to the FollowsAccountList field.
+func (o *ResidentialLineSettings) SetFollowsAccountList(v bool) {
+	o.FollowsAccountList = &v
+}
+
+// GetDailySpendCapExGst returns the DailySpendCapExGst field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ResidentialLineSettings) GetDailySpendCapExGst() string {
+	if o == nil || IsNil(o.DailySpendCapExGst.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.DailySpendCapExGst.Get()
+}
+
+// GetDailySpendCapExGstOk returns a tuple with the DailySpendCapExGst field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ResidentialLineSettings) GetDailySpendCapExGstOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.DailySpendCapExGst.Get(), o.DailySpendCapExGst.IsSet()
+}
+
+// HasDailySpendCapExGst returns a boolean if a field has been set.
+func (o *ResidentialLineSettings) HasDailySpendCapExGst() bool {
+	if o != nil && o.DailySpendCapExGst.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetDailySpendCapExGst gets a reference to the given NullableString and assigns it to the DailySpendCapExGst field.
+func (o *ResidentialLineSettings) SetDailySpendCapExGst(v string) {
+	o.DailySpendCapExGst.Set(&v)
+}
+
+// SetDailySpendCapExGstNil sets the value for DailySpendCapExGst to be an explicit nil
+func (o *ResidentialLineSettings) SetDailySpendCapExGstNil() {
+	o.DailySpendCapExGst.Set(nil)
+}
+
+// UnsetDailySpendCapExGst ensures that no value is present for DailySpendCapExGst, not even an explicit nil
+func (o *ResidentialLineSettings) UnsetDailySpendCapExGst() {
+	o.DailySpendCapExGst.Unset()
+}
+
+// GetDailySpendCapGst returns the DailySpendCapGst field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ResidentialLineSettings) GetDailySpendCapGst() string {
+	if o == nil || IsNil(o.DailySpendCapGst.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.DailySpendCapGst.Get()
+}
+
+// GetDailySpendCapGstOk returns a tuple with the DailySpendCapGst field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ResidentialLineSettings) GetDailySpendCapGstOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.DailySpendCapGst.Get(), o.DailySpendCapGst.IsSet()
+}
+
+// HasDailySpendCapGst returns a boolean if a field has been set.
+func (o *ResidentialLineSettings) HasDailySpendCapGst() bool {
+	if o != nil && o.DailySpendCapGst.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetDailySpendCapGst gets a reference to the given NullableString and assigns it to the DailySpendCapGst field.
+func (o *ResidentialLineSettings) SetDailySpendCapGst(v string) {
+	o.DailySpendCapGst.Set(&v)
+}
+
+// SetDailySpendCapGstNil sets the value for DailySpendCapGst to be an explicit nil
+func (o *ResidentialLineSettings) SetDailySpendCapGstNil() {
+	o.DailySpendCapGst.Set(nil)
+}
+
+// UnsetDailySpendCapGst ensures that no value is present for DailySpendCapGst, not even an explicit nil
+func (o *ResidentialLineSettings) UnsetDailySpendCapGst() {
+	o.DailySpendCapGst.Unset()
+}
+
+// GetDailySpendCapIncGst returns the DailySpendCapIncGst field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ResidentialLineSettings) GetDailySpendCapIncGst() string {
+	if o == nil || IsNil(o.DailySpendCapIncGst.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.DailySpendCapIncGst.Get()
+}
+
+// GetDailySpendCapIncGstOk returns a tuple with the DailySpendCapIncGst field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ResidentialLineSettings) GetDailySpendCapIncGstOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.DailySpendCapIncGst.Get(), o.DailySpendCapIncGst.IsSet()
+}
+
+// HasDailySpendCapIncGst returns a boolean if a field has been set.
+func (o *ResidentialLineSettings) HasDailySpendCapIncGst() bool {
+	if o != nil && o.DailySpendCapIncGst.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetDailySpendCapIncGst gets a reference to the given NullableString and assigns it to the DailySpendCapIncGst field.
+func (o *ResidentialLineSettings) SetDailySpendCapIncGst(v string) {
+	o.DailySpendCapIncGst.Set(&v)
+}
+
+// SetDailySpendCapIncGstNil sets the value for DailySpendCapIncGst to be an explicit nil
+func (o *ResidentialLineSettings) SetDailySpendCapIncGstNil() {
+	o.DailySpendCapIncGst.Set(nil)
+}
+
+// UnsetDailySpendCapIncGst ensures that no value is present for DailySpendCapIncGst, not even an explicit nil
+func (o *ResidentialLineSettings) UnsetDailySpendCapIncGst() {
+	o.DailySpendCapIncGst.Unset()
+}
+
+// GetSpendTodayExGst returns the SpendTodayExGst field value if set, zero value otherwise.
+func (o *ResidentialLineSettings) GetSpendTodayExGst() string {
+	if o == nil || IsNil(o.SpendTodayExGst) {
+		var ret string
+		return ret
+	}
+	return *o.SpendTodayExGst
+}
+
+// GetSpendTodayExGstOk returns a tuple with the SpendTodayExGst field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ResidentialLineSettings) GetSpendTodayExGstOk() (*string, bool) {
+	if o == nil || IsNil(o.SpendTodayExGst) {
+		return nil, false
+	}
+	return o.SpendTodayExGst, true
+}
+
+// HasSpendTodayExGst returns a boolean if a field has been set.
+func (o *ResidentialLineSettings) HasSpendTodayExGst() bool {
+	if o != nil && !IsNil(o.SpendTodayExGst) {
+		return true
+	}
+
+	return false
+}
+
+// SetSpendTodayExGst gets a reference to the given string and assigns it to the SpendTodayExGst field.
+func (o *ResidentialLineSettings) SetSpendTodayExGst(v string) {
+	o.SpendTodayExGst = &v
+}
+
+// GetSpendTodayGst returns the SpendTodayGst field value if set, zero value otherwise.
+func (o *ResidentialLineSettings) GetSpendTodayGst() string {
+	if o == nil || IsNil(o.SpendTodayGst) {
+		var ret string
+		return ret
+	}
+	return *o.SpendTodayGst
+}
+
+// GetSpendTodayGstOk returns a tuple with the SpendTodayGst field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ResidentialLineSettings) GetSpendTodayGstOk() (*string, bool) {
+	if o == nil || IsNil(o.SpendTodayGst) {
+		return nil, false
+	}
+	return o.SpendTodayGst, true
+}
+
+// HasSpendTodayGst returns a boolean if a field has been set.
+func (o *ResidentialLineSettings) HasSpendTodayGst() bool {
+	if o != nil && !IsNil(o.SpendTodayGst) {
+		return true
+	}
+
+	return false
+}
+
+// SetSpendTodayGst gets a reference to the given string and assigns it to the SpendTodayGst field.
+func (o *ResidentialLineSettings) SetSpendTodayGst(v string) {
+	o.SpendTodayGst = &v
+}
+
+// GetSpendTodayIncGst returns the SpendTodayIncGst field value if set, zero value otherwise.
+func (o *ResidentialLineSettings) GetSpendTodayIncGst() string {
+	if o == nil || IsNil(o.SpendTodayIncGst) {
+		var ret string
+		return ret
+	}
+	return *o.SpendTodayIncGst
+}
+
+// GetSpendTodayIncGstOk returns a tuple with the SpendTodayIncGst field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ResidentialLineSettings) GetSpendTodayIncGstOk() (*string, bool) {
+	if o == nil || IsNil(o.SpendTodayIncGst) {
+		return nil, false
+	}
+	return o.SpendTodayIncGst, true
+}
+
+// HasSpendTodayIncGst returns a boolean if a field has been set.
+func (o *ResidentialLineSettings) HasSpendTodayIncGst() bool {
+	if o != nil && !IsNil(o.SpendTodayIncGst) {
+		return true
+	}
+
+	return false
+}
+
+// SetSpendTodayIncGst gets a reference to the given string and assigns it to the SpendTodayIncGst field.
+func (o *ResidentialLineSettings) SetSpendTodayIncGst(v string) {
+	o.SpendTodayIncGst = &v
+}
+
+// GetSpendCapHeld returns the SpendCapHeld field value if set, zero value otherwise.
+func (o *ResidentialLineSettings) GetSpendCapHeld() bool {
+	if o == nil || IsNil(o.SpendCapHeld) {
+		var ret bool
+		return ret
+	}
+	return *o.SpendCapHeld
+}
+
+// GetSpendCapHeldOk returns a tuple with the SpendCapHeld field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ResidentialLineSettings) GetSpendCapHeldOk() (*bool, bool) {
+	if o == nil || IsNil(o.SpendCapHeld) {
+		return nil, false
+	}
+	return o.SpendCapHeld, true
+}
+
+// HasSpendCapHeld returns a boolean if a field has been set.
+func (o *ResidentialLineSettings) HasSpendCapHeld() bool {
+	if o != nil && !IsNil(o.SpendCapHeld) {
+		return true
+	}
+
+	return false
+}
+
+// SetSpendCapHeld gets a reference to the given bool and assigns it to the SpendCapHeld field.
+func (o *ResidentialLineSettings) SetSpendCapHeld(v bool) {
+	o.SpendCapHeld = &v
+}
+
+// GetSpendCapReleasesAt returns the SpendCapReleasesAt field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ResidentialLineSettings) GetSpendCapReleasesAt() time.Time {
+	if o == nil || IsNil(o.SpendCapReleasesAt.Get()) {
+		var ret time.Time
+		return ret
+	}
+	return *o.SpendCapReleasesAt.Get()
+}
+
+// GetSpendCapReleasesAtOk returns a tuple with the SpendCapReleasesAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ResidentialLineSettings) GetSpendCapReleasesAtOk() (*time.Time, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.SpendCapReleasesAt.Get(), o.SpendCapReleasesAt.IsSet()
+}
+
+// HasSpendCapReleasesAt returns a boolean if a field has been set.
+func (o *ResidentialLineSettings) HasSpendCapReleasesAt() bool {
+	if o != nil && o.SpendCapReleasesAt.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetSpendCapReleasesAt gets a reference to the given NullableTime and assigns it to the SpendCapReleasesAt field.
+func (o *ResidentialLineSettings) SetSpendCapReleasesAt(v time.Time) {
+	o.SpendCapReleasesAt.Set(&v)
+}
+
+// SetSpendCapReleasesAtNil sets the value for SpendCapReleasesAt to be an explicit nil
+func (o *ResidentialLineSettings) SetSpendCapReleasesAtNil() {
+	o.SpendCapReleasesAt.Set(nil)
+}
+
+// UnsetSpendCapReleasesAt ensures that no value is present for SpendCapReleasesAt, not even an explicit nil
+func (o *ResidentialLineSettings) UnsetSpendCapReleasesAt() {
+	o.SpendCapReleasesAt.Unset()
+}
+
+// GetCurrency returns the Currency field value if set, zero value otherwise.
+func (o *ResidentialLineSettings) GetCurrency() string {
+	if o == nil || IsNil(o.Currency) {
+		var ret string
+		return ret
+	}
+	return *o.Currency
+}
+
+// GetCurrencyOk returns a tuple with the Currency field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ResidentialLineSettings) GetCurrencyOk() (*string, bool) {
+	if o == nil || IsNil(o.Currency) {
+		return nil, false
+	}
+	return o.Currency, true
+}
+
+// HasCurrency returns a boolean if a field has been set.
+func (o *ResidentialLineSettings) HasCurrency() bool {
+	if o != nil && !IsNil(o.Currency) {
+		return true
+	}
+
+	return false
+}
+
+// SetCurrency gets a reference to the given string and assigns it to the Currency field.
+func (o *ResidentialLineSettings) SetCurrency(v string) {
+	o.Currency = &v
+}
+
 func (o ResidentialLineSettings) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -235,6 +775,48 @@ func (o ResidentialLineSettings) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.CallingPermissions) {
 		toSerialize["callingPermissions"] = o.CallingPermissions
+	}
+	if o.MaxInternational.IsSet() {
+		toSerialize["maxInternational"] = o.MaxInternational.Get()
+	}
+	if o.InternationalHold.IsSet() {
+		toSerialize["internationalHold"] = o.InternationalHold.Get()
+	}
+	if o.AllowedCountries != nil {
+		toSerialize["allowedCountries"] = o.AllowedCountries
+	}
+	if !IsNil(o.EffectiveAllowedCountries) {
+		toSerialize["effectiveAllowedCountries"] = o.EffectiveAllowedCountries
+	}
+	if !IsNil(o.FollowsAccountList) {
+		toSerialize["followsAccountList"] = o.FollowsAccountList
+	}
+	if o.DailySpendCapExGst.IsSet() {
+		toSerialize["dailySpendCapExGst"] = o.DailySpendCapExGst.Get()
+	}
+	if o.DailySpendCapGst.IsSet() {
+		toSerialize["dailySpendCapGst"] = o.DailySpendCapGst.Get()
+	}
+	if o.DailySpendCapIncGst.IsSet() {
+		toSerialize["dailySpendCapIncGst"] = o.DailySpendCapIncGst.Get()
+	}
+	if !IsNil(o.SpendTodayExGst) {
+		toSerialize["spendTodayExGst"] = o.SpendTodayExGst
+	}
+	if !IsNil(o.SpendTodayGst) {
+		toSerialize["spendTodayGst"] = o.SpendTodayGst
+	}
+	if !IsNil(o.SpendTodayIncGst) {
+		toSerialize["spendTodayIncGst"] = o.SpendTodayIncGst
+	}
+	if !IsNil(o.SpendCapHeld) {
+		toSerialize["spendCapHeld"] = o.SpendCapHeld
+	}
+	if o.SpendCapReleasesAt.IsSet() {
+		toSerialize["spendCapReleasesAt"] = o.SpendCapReleasesAt.Get()
+	}
+	if !IsNil(o.Currency) {
+		toSerialize["currency"] = o.Currency
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -263,6 +845,20 @@ func (o *ResidentialLineSettings) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "anonymousReject")
 		delete(additionalProperties, "callWaiting")
 		delete(additionalProperties, "callingPermissions")
+		delete(additionalProperties, "maxInternational")
+		delete(additionalProperties, "internationalHold")
+		delete(additionalProperties, "allowedCountries")
+		delete(additionalProperties, "effectiveAllowedCountries")
+		delete(additionalProperties, "followsAccountList")
+		delete(additionalProperties, "dailySpendCapExGst")
+		delete(additionalProperties, "dailySpendCapGst")
+		delete(additionalProperties, "dailySpendCapIncGst")
+		delete(additionalProperties, "spendTodayExGst")
+		delete(additionalProperties, "spendTodayGst")
+		delete(additionalProperties, "spendTodayIncGst")
+		delete(additionalProperties, "spendCapHeld")
+		delete(additionalProperties, "spendCapReleasesAt")
+		delete(additionalProperties, "currency")
 		o.AdditionalProperties = additionalProperties
 	}
 

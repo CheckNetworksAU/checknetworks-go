@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.8
+API version: 2.0.0-pre.9
 Contact: support@checknetworks.com.au
 */
 
@@ -29,7 +29,24 @@ type DataServiceQualificationAvailablePlansInner struct {
 	// The plan's advertised upload speed in Mbps, from the product it sells as. Null when `productSku` is null.
 	UploadMbps NullableInt32 `json:"uploadMbps"`
 	// The product the plan sells as. Your price for it is the row with this `productSku` on `GET /account/pricing`. Null for a plan we have not yet linked to a product.
-	ProductSku           NullableString `json:"productSku"`
+	ProductSku NullableString `json:"productSku"`
+	// Only with `billing:read`.
+	Currency *string `json:"currency,omitempty"`
+	// The monthly price without GST. Only with `billing:read`. Null when none of your price books prices the plan, or `productSku` is null.
+	MonthlyExGst NullableString `json:"monthlyExGst,omitempty"`
+	// Only with `billing:read`.
+	MonthlyGst NullableString `json:"monthlyGst,omitempty"`
+	// Only with `billing:read`.
+	MonthlyIncGst NullableString `json:"monthlyIncGst,omitempty"`
+	// The setup fee without GST. Only with `billing:read`. Null when the plan is not priced.
+	SetupExGst NullableString `json:"setupExGst,omitempty"`
+	// Only with `billing:read`.
+	SetupGst NullableString `json:"setupGst,omitempty"`
+	// Only with `billing:read`.
+	SetupIncGst NullableString `json:"setupIncGst,omitempty"`
+	// The minimum contract term in months, or null when the plan has none. Only with `billing:read`.
+	TermMonths           NullableInt32                                               `json:"termMonths,omitempty"`
+	Discount             NullableDataServiceQualificationAvailablePlansInnerDiscount `json:"discount,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -183,6 +200,382 @@ func (o *DataServiceQualificationAvailablePlansInner) SetProductSku(v string) {
 	o.ProductSku.Set(&v)
 }
 
+// GetCurrency returns the Currency field value if set, zero value otherwise.
+func (o *DataServiceQualificationAvailablePlansInner) GetCurrency() string {
+	if o == nil || IsNil(o.Currency) {
+		var ret string
+		return ret
+	}
+	return *o.Currency
+}
+
+// GetCurrencyOk returns a tuple with the Currency field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *DataServiceQualificationAvailablePlansInner) GetCurrencyOk() (*string, bool) {
+	if o == nil || IsNil(o.Currency) {
+		return nil, false
+	}
+	return o.Currency, true
+}
+
+// HasCurrency returns a boolean if a field has been set.
+func (o *DataServiceQualificationAvailablePlansInner) HasCurrency() bool {
+	if o != nil && !IsNil(o.Currency) {
+		return true
+	}
+
+	return false
+}
+
+// SetCurrency gets a reference to the given string and assigns it to the Currency field.
+func (o *DataServiceQualificationAvailablePlansInner) SetCurrency(v string) {
+	o.Currency = &v
+}
+
+// GetMonthlyExGst returns the MonthlyExGst field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *DataServiceQualificationAvailablePlansInner) GetMonthlyExGst() string {
+	if o == nil || IsNil(o.MonthlyExGst.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.MonthlyExGst.Get()
+}
+
+// GetMonthlyExGstOk returns a tuple with the MonthlyExGst field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *DataServiceQualificationAvailablePlansInner) GetMonthlyExGstOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.MonthlyExGst.Get(), o.MonthlyExGst.IsSet()
+}
+
+// HasMonthlyExGst returns a boolean if a field has been set.
+func (o *DataServiceQualificationAvailablePlansInner) HasMonthlyExGst() bool {
+	if o != nil && o.MonthlyExGst.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetMonthlyExGst gets a reference to the given NullableString and assigns it to the MonthlyExGst field.
+func (o *DataServiceQualificationAvailablePlansInner) SetMonthlyExGst(v string) {
+	o.MonthlyExGst.Set(&v)
+}
+
+// SetMonthlyExGstNil sets the value for MonthlyExGst to be an explicit nil
+func (o *DataServiceQualificationAvailablePlansInner) SetMonthlyExGstNil() {
+	o.MonthlyExGst.Set(nil)
+}
+
+// UnsetMonthlyExGst ensures that no value is present for MonthlyExGst, not even an explicit nil
+func (o *DataServiceQualificationAvailablePlansInner) UnsetMonthlyExGst() {
+	o.MonthlyExGst.Unset()
+}
+
+// GetMonthlyGst returns the MonthlyGst field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *DataServiceQualificationAvailablePlansInner) GetMonthlyGst() string {
+	if o == nil || IsNil(o.MonthlyGst.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.MonthlyGst.Get()
+}
+
+// GetMonthlyGstOk returns a tuple with the MonthlyGst field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *DataServiceQualificationAvailablePlansInner) GetMonthlyGstOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.MonthlyGst.Get(), o.MonthlyGst.IsSet()
+}
+
+// HasMonthlyGst returns a boolean if a field has been set.
+func (o *DataServiceQualificationAvailablePlansInner) HasMonthlyGst() bool {
+	if o != nil && o.MonthlyGst.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetMonthlyGst gets a reference to the given NullableString and assigns it to the MonthlyGst field.
+func (o *DataServiceQualificationAvailablePlansInner) SetMonthlyGst(v string) {
+	o.MonthlyGst.Set(&v)
+}
+
+// SetMonthlyGstNil sets the value for MonthlyGst to be an explicit nil
+func (o *DataServiceQualificationAvailablePlansInner) SetMonthlyGstNil() {
+	o.MonthlyGst.Set(nil)
+}
+
+// UnsetMonthlyGst ensures that no value is present for MonthlyGst, not even an explicit nil
+func (o *DataServiceQualificationAvailablePlansInner) UnsetMonthlyGst() {
+	o.MonthlyGst.Unset()
+}
+
+// GetMonthlyIncGst returns the MonthlyIncGst field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *DataServiceQualificationAvailablePlansInner) GetMonthlyIncGst() string {
+	if o == nil || IsNil(o.MonthlyIncGst.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.MonthlyIncGst.Get()
+}
+
+// GetMonthlyIncGstOk returns a tuple with the MonthlyIncGst field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *DataServiceQualificationAvailablePlansInner) GetMonthlyIncGstOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.MonthlyIncGst.Get(), o.MonthlyIncGst.IsSet()
+}
+
+// HasMonthlyIncGst returns a boolean if a field has been set.
+func (o *DataServiceQualificationAvailablePlansInner) HasMonthlyIncGst() bool {
+	if o != nil && o.MonthlyIncGst.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetMonthlyIncGst gets a reference to the given NullableString and assigns it to the MonthlyIncGst field.
+func (o *DataServiceQualificationAvailablePlansInner) SetMonthlyIncGst(v string) {
+	o.MonthlyIncGst.Set(&v)
+}
+
+// SetMonthlyIncGstNil sets the value for MonthlyIncGst to be an explicit nil
+func (o *DataServiceQualificationAvailablePlansInner) SetMonthlyIncGstNil() {
+	o.MonthlyIncGst.Set(nil)
+}
+
+// UnsetMonthlyIncGst ensures that no value is present for MonthlyIncGst, not even an explicit nil
+func (o *DataServiceQualificationAvailablePlansInner) UnsetMonthlyIncGst() {
+	o.MonthlyIncGst.Unset()
+}
+
+// GetSetupExGst returns the SetupExGst field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *DataServiceQualificationAvailablePlansInner) GetSetupExGst() string {
+	if o == nil || IsNil(o.SetupExGst.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.SetupExGst.Get()
+}
+
+// GetSetupExGstOk returns a tuple with the SetupExGst field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *DataServiceQualificationAvailablePlansInner) GetSetupExGstOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.SetupExGst.Get(), o.SetupExGst.IsSet()
+}
+
+// HasSetupExGst returns a boolean if a field has been set.
+func (o *DataServiceQualificationAvailablePlansInner) HasSetupExGst() bool {
+	if o != nil && o.SetupExGst.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetSetupExGst gets a reference to the given NullableString and assigns it to the SetupExGst field.
+func (o *DataServiceQualificationAvailablePlansInner) SetSetupExGst(v string) {
+	o.SetupExGst.Set(&v)
+}
+
+// SetSetupExGstNil sets the value for SetupExGst to be an explicit nil
+func (o *DataServiceQualificationAvailablePlansInner) SetSetupExGstNil() {
+	o.SetupExGst.Set(nil)
+}
+
+// UnsetSetupExGst ensures that no value is present for SetupExGst, not even an explicit nil
+func (o *DataServiceQualificationAvailablePlansInner) UnsetSetupExGst() {
+	o.SetupExGst.Unset()
+}
+
+// GetSetupGst returns the SetupGst field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *DataServiceQualificationAvailablePlansInner) GetSetupGst() string {
+	if o == nil || IsNil(o.SetupGst.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.SetupGst.Get()
+}
+
+// GetSetupGstOk returns a tuple with the SetupGst field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *DataServiceQualificationAvailablePlansInner) GetSetupGstOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.SetupGst.Get(), o.SetupGst.IsSet()
+}
+
+// HasSetupGst returns a boolean if a field has been set.
+func (o *DataServiceQualificationAvailablePlansInner) HasSetupGst() bool {
+	if o != nil && o.SetupGst.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetSetupGst gets a reference to the given NullableString and assigns it to the SetupGst field.
+func (o *DataServiceQualificationAvailablePlansInner) SetSetupGst(v string) {
+	o.SetupGst.Set(&v)
+}
+
+// SetSetupGstNil sets the value for SetupGst to be an explicit nil
+func (o *DataServiceQualificationAvailablePlansInner) SetSetupGstNil() {
+	o.SetupGst.Set(nil)
+}
+
+// UnsetSetupGst ensures that no value is present for SetupGst, not even an explicit nil
+func (o *DataServiceQualificationAvailablePlansInner) UnsetSetupGst() {
+	o.SetupGst.Unset()
+}
+
+// GetSetupIncGst returns the SetupIncGst field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *DataServiceQualificationAvailablePlansInner) GetSetupIncGst() string {
+	if o == nil || IsNil(o.SetupIncGst.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.SetupIncGst.Get()
+}
+
+// GetSetupIncGstOk returns a tuple with the SetupIncGst field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *DataServiceQualificationAvailablePlansInner) GetSetupIncGstOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.SetupIncGst.Get(), o.SetupIncGst.IsSet()
+}
+
+// HasSetupIncGst returns a boolean if a field has been set.
+func (o *DataServiceQualificationAvailablePlansInner) HasSetupIncGst() bool {
+	if o != nil && o.SetupIncGst.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetSetupIncGst gets a reference to the given NullableString and assigns it to the SetupIncGst field.
+func (o *DataServiceQualificationAvailablePlansInner) SetSetupIncGst(v string) {
+	o.SetupIncGst.Set(&v)
+}
+
+// SetSetupIncGstNil sets the value for SetupIncGst to be an explicit nil
+func (o *DataServiceQualificationAvailablePlansInner) SetSetupIncGstNil() {
+	o.SetupIncGst.Set(nil)
+}
+
+// UnsetSetupIncGst ensures that no value is present for SetupIncGst, not even an explicit nil
+func (o *DataServiceQualificationAvailablePlansInner) UnsetSetupIncGst() {
+	o.SetupIncGst.Unset()
+}
+
+// GetTermMonths returns the TermMonths field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *DataServiceQualificationAvailablePlansInner) GetTermMonths() int32 {
+	if o == nil || IsNil(o.TermMonths.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.TermMonths.Get()
+}
+
+// GetTermMonthsOk returns a tuple with the TermMonths field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *DataServiceQualificationAvailablePlansInner) GetTermMonthsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.TermMonths.Get(), o.TermMonths.IsSet()
+}
+
+// HasTermMonths returns a boolean if a field has been set.
+func (o *DataServiceQualificationAvailablePlansInner) HasTermMonths() bool {
+	if o != nil && o.TermMonths.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetTermMonths gets a reference to the given NullableInt32 and assigns it to the TermMonths field.
+func (o *DataServiceQualificationAvailablePlansInner) SetTermMonths(v int32) {
+	o.TermMonths.Set(&v)
+}
+
+// SetTermMonthsNil sets the value for TermMonths to be an explicit nil
+func (o *DataServiceQualificationAvailablePlansInner) SetTermMonthsNil() {
+	o.TermMonths.Set(nil)
+}
+
+// UnsetTermMonths ensures that no value is present for TermMonths, not even an explicit nil
+func (o *DataServiceQualificationAvailablePlansInner) UnsetTermMonths() {
+	o.TermMonths.Unset()
+}
+
+// GetDiscount returns the Discount field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *DataServiceQualificationAvailablePlansInner) GetDiscount() DataServiceQualificationAvailablePlansInnerDiscount {
+	if o == nil || IsNil(o.Discount.Get()) {
+		var ret DataServiceQualificationAvailablePlansInnerDiscount
+		return ret
+	}
+	return *o.Discount.Get()
+}
+
+// GetDiscountOk returns a tuple with the Discount field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *DataServiceQualificationAvailablePlansInner) GetDiscountOk() (*DataServiceQualificationAvailablePlansInnerDiscount, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Discount.Get(), o.Discount.IsSet()
+}
+
+// HasDiscount returns a boolean if a field has been set.
+func (o *DataServiceQualificationAvailablePlansInner) HasDiscount() bool {
+	if o != nil && o.Discount.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetDiscount gets a reference to the given NullableDataServiceQualificationAvailablePlansInnerDiscount and assigns it to the Discount field.
+func (o *DataServiceQualificationAvailablePlansInner) SetDiscount(v DataServiceQualificationAvailablePlansInnerDiscount) {
+	o.Discount.Set(&v)
+}
+
+// SetDiscountNil sets the value for Discount to be an explicit nil
+func (o *DataServiceQualificationAvailablePlansInner) SetDiscountNil() {
+	o.Discount.Set(nil)
+}
+
+// UnsetDiscount ensures that no value is present for Discount, not even an explicit nil
+func (o *DataServiceQualificationAvailablePlansInner) UnsetDiscount() {
+	o.Discount.Unset()
+}
+
 func (o DataServiceQualificationAvailablePlansInner) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -198,6 +591,33 @@ func (o DataServiceQualificationAvailablePlansInner) ToMap() (map[string]interfa
 	toSerialize["downloadMbps"] = o.DownloadMbps.Get()
 	toSerialize["uploadMbps"] = o.UploadMbps.Get()
 	toSerialize["productSku"] = o.ProductSku.Get()
+	if !IsNil(o.Currency) {
+		toSerialize["currency"] = o.Currency
+	}
+	if o.MonthlyExGst.IsSet() {
+		toSerialize["monthlyExGst"] = o.MonthlyExGst.Get()
+	}
+	if o.MonthlyGst.IsSet() {
+		toSerialize["monthlyGst"] = o.MonthlyGst.Get()
+	}
+	if o.MonthlyIncGst.IsSet() {
+		toSerialize["monthlyIncGst"] = o.MonthlyIncGst.Get()
+	}
+	if o.SetupExGst.IsSet() {
+		toSerialize["setupExGst"] = o.SetupExGst.Get()
+	}
+	if o.SetupGst.IsSet() {
+		toSerialize["setupGst"] = o.SetupGst.Get()
+	}
+	if o.SetupIncGst.IsSet() {
+		toSerialize["setupIncGst"] = o.SetupIncGst.Get()
+	}
+	if o.TermMonths.IsSet() {
+		toSerialize["termMonths"] = o.TermMonths.Get()
+	}
+	if o.Discount.IsSet() {
+		toSerialize["discount"] = o.Discount.Get()
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -250,6 +670,15 @@ func (o *DataServiceQualificationAvailablePlansInner) UnmarshalJSON(data []byte)
 		delete(additionalProperties, "downloadMbps")
 		delete(additionalProperties, "uploadMbps")
 		delete(additionalProperties, "productSku")
+		delete(additionalProperties, "currency")
+		delete(additionalProperties, "monthlyExGst")
+		delete(additionalProperties, "monthlyGst")
+		delete(additionalProperties, "monthlyIncGst")
+		delete(additionalProperties, "setupExGst")
+		delete(additionalProperties, "setupGst")
+		delete(additionalProperties, "setupIncGst")
+		delete(additionalProperties, "termMonths")
+		delete(additionalProperties, "discount")
 		o.AdditionalProperties = additionalProperties
 	}
 

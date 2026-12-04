@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.8
+API version: 2.0.0-pre.9
 Contact: support@checknetworks.com.au
 */
 
@@ -1233,7 +1233,7 @@ func (r ApiPostServiceTestOvcRequest) PostServiceTestOvcRequest(postServiceTestO
 	return r
 }
 
-// Optional. Send a unique value for this operation, such as a UUID. A retry then never does the work twice. Send the same key and the same request again and you get the stored response, with &#x60;Idempotent-Replayed: true&#x60;. See Idempotency, above.
+// **Required.** Send a unique value for this operation, such as a UUID. A retry then never does the work twice. Without it the request answers &#x60;400&#x60;. Send the same key and the same request again and you get the stored response, with &#x60;Idempotent-Replayed: true&#x60;. See Idempotency, above.
 func (r ApiPostServiceTestOvcRequest) IdempotencyKey(idempotencyKey string) ApiPostServiceTestOvcRequest {
 	r.idempotencyKey = &idempotencyKey
 	return r
@@ -1246,12 +1246,20 @@ func (r ApiPostServiceTestOvcRequest) Execute() (*PostServiceTestAvc200Response,
 /*
 PostServiceTestOvc Request nbn™ run a test for an Enterprise Ethernet (OVC #)
 
-**🚧 Coming Soon — not yet available.**
-
 >**Required Scope(s):** data:update
 
-You can build your systems against this API before the official release.
-To try a call without reaching the carrier, use the [sandbox](https://api.checknetworks.tools/docs/start/sandbox/).
+Limit: 30 per minute for the account (carrier write).
+
+Asks nbn™ to run a diagnostic test against an Enterprise Ethernet
+service, by its OVC. The OVC must be one of your own Enterprise Ethernet
+services: any other reference answers 404. Get the results from the
+/diagnostics/{testRef} endpoint. You do not need to poll. A webhook
+subscribed to `diagnostic.completed` gets the result when the test
+finishes.
+
+Every request here reaches nbn™. An EE UNI-E Port Reset drops the end
+user's service while it runs, and an EE Loopback or an EE NPT Statistical
+puts test traffic on it.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiPostServiceTestOvcRequest
@@ -1409,7 +1417,7 @@ func (a *DiagnosticsAPIService) PostServiceTestOvcExecute(r ApiPostServiceTestOv
 			newErr.model = v
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
-		if localVarHTTPResponse.StatusCode == 501 {
+		if localVarHTTPResponse.StatusCode == 502 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

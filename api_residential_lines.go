@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.8
+API version: 2.0.0-pre.9
 Contact: support@checknetworks.com.au
 */
 
@@ -1176,7 +1176,10 @@ GetResidentialLineSettings Get a Residential Line's Call Settings
 >**Required Scope(s):** voice:read
 
 Returns the line's call forwarding, Do Not Disturb, anonymous call
-reject and call waiting, and the kinds of number it may call.
+reject and call waiting, and the kinds of number it may call. It also
+returns the line's calling limits and any hold on its calls: its
+international call limit and hold, the countries it may call, and its
+daily spend cap with today's spend.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param username The line's SIP username. A SIP trunk's username is a 404.
@@ -1699,6 +1702,192 @@ func (a *ResidentialLinesAPIService) ListResidentialLinesExecute(r ApiListReside
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 503 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiPostResidentialLineSpendCapReleaseRequest struct {
+	ctx            context.Context
+	ApiService     *ResidentialLinesAPIService
+	username       string
+	idempotencyKey *string
+}
+
+// Optional. Send a unique value for this operation, such as a UUID. A retry then never does the work twice. Send the same key and the same request again and you get the stored response, with &#x60;Idempotent-Replayed: true&#x60;. See Idempotency, above.
+func (r ApiPostResidentialLineSpendCapReleaseRequest) IdempotencyKey(idempotencyKey string) ApiPostResidentialLineSpendCapReleaseRequest {
+	r.idempotencyKey = &idempotencyKey
+	return r
+}
+
+func (r ApiPostResidentialLineSpendCapReleaseRequest) Execute() (*PostResidentialLineSpendCapRelease200Response, *http.Response, error) {
+	return r.ApiService.PostResidentialLineSpendCapReleaseExecute(r)
+}
+
+/*
+PostResidentialLineSpendCapRelease Release a Residential Line's Spend Cap Hold
+
+>**Required Scope(s):** voice:update
+
+Lifts the hold on a line that reached its daily spend cap. Its outbound
+calls then connect again now, rather than at midnight Brisbane time. The
+line runs for the rest of the day at the same cap. Changing the cap arms
+it again. Raising `dailySpendCapExGst` above `spendTodayExGst` also lifts
+the hold. A line that is not held is a 422. The hold never stopped 000
+or inbound calls.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param username The line's SIP username. A SIP trunk's username is a 404.
+	@return ApiPostResidentialLineSpendCapReleaseRequest
+*/
+func (a *ResidentialLinesAPIService) PostResidentialLineSpendCapRelease(ctx context.Context, username string) ApiPostResidentialLineSpendCapReleaseRequest {
+	return ApiPostResidentialLineSpendCapReleaseRequest{
+		ApiService: a,
+		ctx:        ctx,
+		username:   username,
+	}
+}
+
+// Execute executes the request
+//
+//	@return PostResidentialLineSpendCapRelease200Response
+func (a *ResidentialLinesAPIService) PostResidentialLineSpendCapReleaseExecute(r ApiPostResidentialLineSpendCapReleaseRequest) (*PostResidentialLineSpendCapRelease200Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPost
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *PostResidentialLineSpendCapRelease200Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ResidentialLinesAPIService.PostResidentialLineSpendCapRelease")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/residential-lines/{username}/spend-cap/release"
+	localVarPath = strings.Replace(localVarPath, "{"+"username"+"}", url.PathEscape(parameterValueToString(r.username, "username")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.idempotencyKey != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "Idempotency-Key", r.idempotencyKey, "simple", "")
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -2750,7 +2939,7 @@ func (r ApiUpdateResidentialLineSettingsRequest) IdempotencyKey(idempotencyKey s
 	return r
 }
 
-func (r ApiUpdateResidentialLineSettingsRequest) Execute() (*GetResidentialLineSettings200Response, *http.Response, error) {
+func (r ApiUpdateResidentialLineSettingsRequest) Execute() (*UpdateResidentialLineSettings200Response, *http.Response, error) {
 	return r.ApiService.UpdateResidentialLineSettingsExecute(r)
 }
 
@@ -2762,8 +2951,19 @@ UpdateResidentialLineSettings Update a Residential Line's Call Settings
 Changes any of the line's call settings. A setting you leave out keeps its
 value. Turning forwarding on needs a `destination` of 6 to 15 digits.
 The change reaches the line within a minute. The portal and the end
-user's star codes see the same settings. You cannot change
-`callingPermissions` here.
+user's star codes see the same settings.
+
+`callingPermissions` is the line's call barring. Send it to replace the
+line's list, with any class, as on a trunk. Leave it out to keep the
+barring as it is.
+
+The line's calling limits are set here too, as on a trunk:
+`maxInternational`, `allowedCountries` and `dailySpendCapExGst`. Send
+`maxInternational` in the same request that adds `International`. A
+request with only these and `callingPermissions` changes nothing else.
+
+Everything is checked before anything is saved, so a `422` changes
+nothing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param username The line's SIP username. A SIP trunk's username is a 404.
@@ -2779,13 +2979,13 @@ func (a *ResidentialLinesAPIService) UpdateResidentialLineSettings(ctx context.C
 
 // Execute executes the request
 //
-//	@return GetResidentialLineSettings200Response
-func (a *ResidentialLinesAPIService) UpdateResidentialLineSettingsExecute(r ApiUpdateResidentialLineSettingsRequest) (*GetResidentialLineSettings200Response, *http.Response, error) {
+//	@return UpdateResidentialLineSettings200Response
+func (a *ResidentialLinesAPIService) UpdateResidentialLineSettingsExecute(r ApiUpdateResidentialLineSettingsRequest) (*UpdateResidentialLineSettings200Response, *http.Response, error) {
 	var (
 		localVarHTTPMethod  = http.MethodPatch
 		localVarPostBody    interface{}
 		formFiles           []formFile
-		localVarReturnValue *GetResidentialLineSettings200Response
+		localVarReturnValue *UpdateResidentialLineSettings200Response
 	)
 
 	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ResidentialLinesAPIService.UpdateResidentialLineSettings")

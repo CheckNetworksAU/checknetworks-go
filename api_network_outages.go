@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.8
+API version: 2.0.0-pre.9
 Contact: support@checknetworks.com.au
 */
 
@@ -181,6 +181,171 @@ func (a *NetworkOutagesAPIService) DeleteOutageSubscriptionExecute(r ApiDeleteOu
 	}
 
 	return localVarHTTPResponse, nil
+}
+
+type ApiGetDegradationRequest struct {
+	ctx        context.Context
+	ApiService *NetworkOutagesAPIService
+	reference  string
+}
+
+func (r ApiGetDegradationRequest) Execute() (*GetDegradation200Response, *http.Response, error) {
+	return r.ApiService.GetDegradationExecute(r)
+}
+
+/*
+GetDegradation Get a Degradation at your POIs
+
+>**Required Scope(s):** data:read
+
+One Potential Service Degradation, open or resolved, in the same shape
+as each item of `GET /degradations`, with `updates`, each notice as we
+sent it. The `url` of every `degradation.*` webhook event points here.
+One `GET /degradations` would not list you, such as one at no point of
+interconnect where you have a live data service or one resolved more
+than 30 days ago, answers `404`, as an unknown reference does.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param reference The degradation's reference, as `GET /degradations` and the `degradation.*` events give it.
+	@return ApiGetDegradationRequest
+*/
+func (a *NetworkOutagesAPIService) GetDegradation(ctx context.Context, reference string) ApiGetDegradationRequest {
+	return ApiGetDegradationRequest{
+		ApiService: a,
+		ctx:        ctx,
+		reference:  reference,
+	}
+}
+
+// Execute executes the request
+//
+//	@return GetDegradation200Response
+func (a *NetworkOutagesAPIService) GetDegradationExecute(r ApiGetDegradationRequest) (*GetDegradation200Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodGet
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *GetDegradation200Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "NetworkOutagesAPIService.GetDegradation")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/degradations/{reference}"
+	localVarPath = strings.Replace(localVarPath, "{"+"reference"+"}", url.PathEscape(parameterValueToString(r.reference, "reference")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
 type ApiGetOutageRequest struct {
@@ -831,6 +996,276 @@ func (a *NetworkOutagesAPIService) GetOutagesExecute(r ApiGetOutagesRequest) (*N
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 503 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiListDegradationsRequest struct {
+	ctx          context.Context
+	ApiService   *NetworkOutagesAPIService
+	status       *[]string
+	poi          *[]string
+	sort         *string
+	q            *string
+	updatedSince *string
+	createdFrom  *string
+	createdTo    *string
+	page         *int32
+	perPage      *int32
+}
+
+// &#x60;open&#x60; (the default) returns those still in place, &#x60;resolved&#x60; those whose capacity was added in the last 30 days, and &#x60;all&#x60; both. Send several comma-separated. Case does not matter. Any other value answers &#x60;422&#x60;.
+func (r ApiListDegradationsRequest) Status(status []string) ApiListDegradationsRequest {
+	r.status = &status
+	return r
+}
+
+// Only those at these points of interconnect, by code, comma-separated. Case does not matter. A code that is not a POI where you have a live data service answers &#x60;422&#x60;, not an empty list.
+func (r ApiListDegradationsRequest) Poi(poi []string) ApiListDegradationsRequest {
+	r.poi = &poi
+	return r
+}
+
+// &#x60;startedAt&#x60; or &#x60;updatedAt&#x60;, &#x60;-&#x60; in front for descending. An unknown field is &#x60;422&#x60;.
+func (r ApiListDegradationsRequest) Sort(sort string) ApiListDegradationsRequest {
+	r.sort = &sort
+	return r
+}
+
+// Only rows whose searchable fields contain this text, ignoring case. Each list&#39;s description names the fields it searches. Send at most 100 characters. A longer value is refused with &#x60;422 - validation_failed&#x60;.
+func (r ApiListDegradationsRequest) Q(q string) ApiListDegradationsRequest {
+	r.q = &q
+	return r
+}
+
+// Only rows changed at or after this time. Send an ISO 8601 date or date-time, such as &#x60;2026-11-01&#x60; or &#x60;2026-11-01T09:00:00Z&#x60;. A date alone means the start of that day (UTC). Any other value is refused with &#x60;422 - validation_failed&#x60;.
+func (r ApiListDegradationsRequest) UpdatedSince(updatedSince string) ApiListDegradationsRequest {
+	r.updatedSince = &updatedSince
+	return r
+}
+
+// Only rows created at or after this time. Send an ISO 8601 date or date-time. A date alone means the start of that day (UTC). Any other value is refused with &#x60;422 - validation_failed&#x60;.
+func (r ApiListDegradationsRequest) CreatedFrom(createdFrom string) ApiListDegradationsRequest {
+	r.createdFrom = &createdFrom
+	return r
+}
+
+// Only rows created at or before this time. Send an ISO 8601 date or date-time. A date alone includes the whole of that day (UTC). Any other value is refused with &#x60;422 - validation_failed&#x60;.
+func (r ApiListDegradationsRequest) CreatedTo(createdTo string) ApiListDegradationsRequest {
+	r.createdTo = &createdTo
+	return r
+}
+
+// The page to return, from &#x60;1&#x60;. A value that is not a whole number of at least 1 is refused with &#x60;422 - validation_failed&#x60; naming &#x60;page&#x60;. We never change it for you.
+func (r ApiListDegradationsRequest) Page(page int32) ApiListDegradationsRequest {
+	r.page = &page
+	return r
+}
+
+// Rows per page. Send a whole number from &#x60;1&#x60; to &#x60;200&#x60;. The default is &#x60;50&#x60;. A value outside that range, or not a whole number, is refused with &#x60;422 - validation_failed&#x60; naming &#x60;perPage&#x60;. We never reduce or round it.
+func (r ApiListDegradationsRequest) PerPage(perPage int32) ApiListDegradationsRequest {
+	r.perPage = &perPage
+	return r
+}
+
+func (r ApiListDegradationsRequest) Execute() (*ListDegradations200Response, *http.Response, error) {
+	return r.ApiService.ListDegradationsExecute(r)
+}
+
+/*
+ListDegradations List Degradations at your POIs
+
+>**Required Scope(s):** data:read
+
+The Potential Service Degradations at the points of interconnect where
+you have a live data service. Our link at the POI is near capacity and
+the extra capacity is delayed, so services there may be slower at peak.
+They are not down, and it is not an outage. This is the same matching
+that decides who is sent the notice emails and the `degradation.*`
+webhook events, so you can read the current state after a missed event
+or a restart without walking every service.
+
+A resolved one is listed for 30 days after it closed, to you if we told
+you of it or you have a live data service at its POIs, so you see one
+close even after your services there have gone.
+
+Open ones only by default, newest first. The list is paged like every
+list, with `total`, `page`, `perPage` and `results`. Every time is UTC.
+`q` searches the reference and title.
+
+To see them at one service, use `GET /data/services/{ref}/incidents`.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiListDegradationsRequest
+*/
+func (a *NetworkOutagesAPIService) ListDegradations(ctx context.Context) ApiListDegradationsRequest {
+	return ApiListDegradationsRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return ListDegradations200Response
+func (a *NetworkOutagesAPIService) ListDegradationsExecute(r ApiListDegradationsRequest) (*ListDegradations200Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodGet
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *ListDegradations200Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "NetworkOutagesAPIService.ListDegradations")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/degradations"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	if r.status != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "status", r.status, "form", "csv")
+	}
+	if r.poi != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "poi", r.poi, "form", "csv")
+	}
+	if r.sort != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "sort", r.sort, "form", "")
+	}
+	if r.q != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "q", r.q, "form", "")
+	}
+	if r.updatedSince != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "updatedSince", r.updatedSince, "form", "")
+	}
+	if r.createdFrom != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "createdFrom", r.createdFrom, "form", "")
+	}
+	if r.createdTo != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "createdTo", r.createdTo, "form", "")
+	}
+	if r.page != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
+	} else {
+		var defaultValue int32 = 1
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", defaultValue, "form", "")
+		r.page = &defaultValue
+	}
+	if r.perPage != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "perPage", r.perPage, "form", "")
+	} else {
+		var defaultValue int32 = 50
+		parameterAddToHeaderOrQuery(localVarQueryParams, "perPage", defaultValue, "form", "")
+		r.perPage = &defaultValue
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

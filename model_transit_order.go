@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.8
+API version: 2.0.0-pre.9
 Contact: support@checknetworks.com.au
 */
 
@@ -24,13 +24,15 @@ var _ MappedNullable = &TransitOrder{}
 type TransitOrder struct {
 	Id             string `json:"id"`
 	OrderReference string `json:"orderReference"`
-	// Where an IP transit order is. `placed`, then `validating` while we check it, `staging` while we set up our side, `awaiting_connection` until you connect, `connected` once we see your side, and `completed` once the service is live. `exception` means our staff are looking at it, and `cancelled` that it will not go ahead.
+	// Where an IP transit order is. `awaiting_approval` is an order for a port faster than 10G that has no price for your account yet: nothing is built until we approve it, which places it, or decline it, which cancels it with `declinedReason`. `placed`, then `validating` while we check it, `staging` while we set up our side, `awaiting_connection` until you connect, `connected` once we see your side, and `completed` once the service is live. `exception` means our staff are looking at it, and `cancelled` that it will not go ahead.
 	Status string `json:"status"`
 	// `static` routes an assignment of our addresses to you. `bgp` peers with your network.
 	Mode       string                       `json:"mode"`
 	Handoff    NullableString               `json:"handoff"`
 	Offering   NullableTransitOrderOffering `json:"offering"`
 	CommitMbps int32                        `json:"commitMbps"`
+	// The port the service is handed over on. 10G is included; a faster port is billed monthly.
+	PortSpeedMbps int32 `json:"portSpeedMbps"`
 	// `none` is commit only. `burst_95th` may burst above the commit, and the month's 95th percentile above it is billed.
 	BurstPolicy string `json:"burstPolicy"`
 	// For a static order, the size of the IPv4 assignment asked for, such as `/29`.
@@ -47,12 +49,14 @@ type TransitOrder struct {
 	Metadata map[string]string           `json:"metadata"`
 	Service  NullableTransitOrderService `json:"service"`
 	// Where the order was placed. `wholesale` is the portal; `staff` is our staff, for you.
-	PlacedVia            string       `json:"placedVia"`
-	PlacedAt             NullableTime `json:"placedAt"`
-	CompletedAt          NullableTime `json:"completedAt"`
-	CancelledAt          NullableTime `json:"cancelledAt"`
-	CreatedAt            time.Time    `json:"createdAt"`
-	UpdatedAt            time.Time    `json:"updatedAt"`
+	PlacedVia   string       `json:"placedVia"`
+	PlacedAt    NullableTime `json:"placedAt"`
+	CompletedAt NullableTime `json:"completedAt"`
+	CancelledAt NullableTime `json:"cancelledAt"`
+	// Why we declined an order held for approval. Null on any other order.
+	DeclinedReason       NullableString `json:"declinedReason"`
+	CreatedAt            time.Time      `json:"createdAt"`
+	UpdatedAt            time.Time      `json:"updatedAt"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -62,7 +66,7 @@ type _TransitOrder TransitOrder
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewTransitOrder(id string, orderReference string, status string, mode string, handoff NullableString, offering NullableTransitOrderOffering, commitMbps int32, burstPolicy string, requestedPrefixV4 NullableString, peerAsn NullableInt32, asSet NullableString, exportPolicy NullableString, externalRef NullableString, metadata map[string]string, service NullableTransitOrderService, placedVia string, placedAt NullableTime, completedAt NullableTime, cancelledAt NullableTime, createdAt time.Time, updatedAt time.Time) *TransitOrder {
+func NewTransitOrder(id string, orderReference string, status string, mode string, handoff NullableString, offering NullableTransitOrderOffering, commitMbps int32, portSpeedMbps int32, burstPolicy string, requestedPrefixV4 NullableString, peerAsn NullableInt32, asSet NullableString, exportPolicy NullableString, externalRef NullableString, metadata map[string]string, service NullableTransitOrderService, placedVia string, placedAt NullableTime, completedAt NullableTime, cancelledAt NullableTime, declinedReason NullableString, createdAt time.Time, updatedAt time.Time) *TransitOrder {
 	this := TransitOrder{}
 	this.Id = id
 	this.OrderReference = orderReference
@@ -71,6 +75,7 @@ func NewTransitOrder(id string, orderReference string, status string, mode strin
 	this.Handoff = handoff
 	this.Offering = offering
 	this.CommitMbps = commitMbps
+	this.PortSpeedMbps = portSpeedMbps
 	this.BurstPolicy = burstPolicy
 	this.RequestedPrefixV4 = requestedPrefixV4
 	this.PeerAsn = peerAsn
@@ -83,6 +88,7 @@ func NewTransitOrder(id string, orderReference string, status string, mode strin
 	this.PlacedAt = placedAt
 	this.CompletedAt = completedAt
 	this.CancelledAt = cancelledAt
+	this.DeclinedReason = declinedReason
 	this.CreatedAt = createdAt
 	this.UpdatedAt = updatedAt
 	return &this
@@ -266,6 +272,30 @@ func (o *TransitOrder) GetCommitMbpsOk() (*int32, bool) {
 // SetCommitMbps sets field value
 func (o *TransitOrder) SetCommitMbps(v int32) {
 	o.CommitMbps = v
+}
+
+// GetPortSpeedMbps returns the PortSpeedMbps field value
+func (o *TransitOrder) GetPortSpeedMbps() int32 {
+	if o == nil {
+		var ret int32
+		return ret
+	}
+
+	return o.PortSpeedMbps
+}
+
+// GetPortSpeedMbpsOk returns a tuple with the PortSpeedMbps field value
+// and a boolean to check if the value has been set.
+func (o *TransitOrder) GetPortSpeedMbpsOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.PortSpeedMbps, true
+}
+
+// SetPortSpeedMbps sets field value
+func (o *TransitOrder) SetPortSpeedMbps(v int32) {
+	o.PortSpeedMbps = v
 }
 
 // GetBurstPolicy returns the BurstPolicy field value
@@ -574,6 +604,32 @@ func (o *TransitOrder) SetCancelledAt(v time.Time) {
 	o.CancelledAt.Set(&v)
 }
 
+// GetDeclinedReason returns the DeclinedReason field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *TransitOrder) GetDeclinedReason() string {
+	if o == nil || o.DeclinedReason.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.DeclinedReason.Get()
+}
+
+// GetDeclinedReasonOk returns a tuple with the DeclinedReason field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *TransitOrder) GetDeclinedReasonOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.DeclinedReason.Get(), o.DeclinedReason.IsSet()
+}
+
+// SetDeclinedReason sets field value
+func (o *TransitOrder) SetDeclinedReason(v string) {
+	o.DeclinedReason.Set(&v)
+}
+
 // GetCreatedAt returns the CreatedAt field value
 func (o *TransitOrder) GetCreatedAt() time.Time {
 	if o == nil {
@@ -639,6 +695,7 @@ func (o TransitOrder) ToMap() (map[string]interface{}, error) {
 	toSerialize["handoff"] = o.Handoff.Get()
 	toSerialize["offering"] = o.Offering.Get()
 	toSerialize["commitMbps"] = o.CommitMbps
+	toSerialize["portSpeedMbps"] = o.PortSpeedMbps
 	toSerialize["burstPolicy"] = o.BurstPolicy
 	toSerialize["requestedPrefixV4"] = o.RequestedPrefixV4.Get()
 	toSerialize["peerAsn"] = o.PeerAsn.Get()
@@ -651,6 +708,7 @@ func (o TransitOrder) ToMap() (map[string]interface{}, error) {
 	toSerialize["placedAt"] = o.PlacedAt.Get()
 	toSerialize["completedAt"] = o.CompletedAt.Get()
 	toSerialize["cancelledAt"] = o.CancelledAt.Get()
+	toSerialize["declinedReason"] = o.DeclinedReason.Get()
 	toSerialize["createdAt"] = o.CreatedAt
 	toSerialize["updatedAt"] = o.UpdatedAt
 
@@ -673,6 +731,7 @@ func (o *TransitOrder) UnmarshalJSON(data []byte) (err error) {
 		"handoff",
 		"offering",
 		"commitMbps",
+		"portSpeedMbps",
 		"burstPolicy",
 		"requestedPrefixV4",
 		"peerAsn",
@@ -685,6 +744,7 @@ func (o *TransitOrder) UnmarshalJSON(data []byte) (err error) {
 		"placedAt",
 		"completedAt",
 		"cancelledAt",
+		"declinedReason",
 		"createdAt",
 		"updatedAt",
 	}
@@ -723,6 +783,7 @@ func (o *TransitOrder) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "handoff")
 		delete(additionalProperties, "offering")
 		delete(additionalProperties, "commitMbps")
+		delete(additionalProperties, "portSpeedMbps")
 		delete(additionalProperties, "burstPolicy")
 		delete(additionalProperties, "requestedPrefixV4")
 		delete(additionalProperties, "peerAsn")
@@ -735,6 +796,7 @@ func (o *TransitOrder) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "placedAt")
 		delete(additionalProperties, "completedAt")
 		delete(additionalProperties, "cancelledAt")
+		delete(additionalProperties, "declinedReason")
 		delete(additionalProperties, "createdAt")
 		delete(additionalProperties, "updatedAt")
 		o.AdditionalProperties = additionalProperties

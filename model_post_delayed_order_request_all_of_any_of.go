@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.8
+API version: 2.0.0-pre.9
 Contact: support@checknetworks.com.au
 */
 
@@ -30,8 +30,10 @@ type PostDelayedOrderRequestAllOfAnyOf struct {
 	// Confirms the End User has given Informed Consent for this order.
 	InformedConsent bool `json:"informedConsent"`
 	// The NBN Appointment ID to attach to this order. Required when `ntdId` is \"NEW\", because a technician attends to install the NTD. It must be an Appointment with Demand Type \"Standard Install\". Taking a port on an NTD that is already installed needs no appointment.
-	AppointmentId        string `json:"appointmentId"`
-	FibreUplift          bool   `json:"fibreUplift"`
+	AppointmentId string `json:"appointmentId"`
+	// Optional, with `ntdId` \"NEW\" only. The type of the new NTD: a 1-port (V3) or a 4-port (V4) one. Leave it out for nbn's default. With any other `ntdId` it is a 422 (`ntd_type_needs_new_ntd`). A 4-port NTD adds a once-off charge when the order completes, unless the premises' existing NTDs already carry two or more services.
+	NtdType              *string `json:"ntdType,omitempty"`
+	FibreUplift          bool    `json:"fibreUplift"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -180,6 +182,38 @@ func (o *PostDelayedOrderRequestAllOfAnyOf) SetAppointmentId(v string) {
 	o.AppointmentId = v
 }
 
+// GetNtdType returns the NtdType field value if set, zero value otherwise.
+func (o *PostDelayedOrderRequestAllOfAnyOf) GetNtdType() string {
+	if o == nil || IsNil(o.NtdType) {
+		var ret string
+		return ret
+	}
+	return *o.NtdType
+}
+
+// GetNtdTypeOk returns a tuple with the NtdType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PostDelayedOrderRequestAllOfAnyOf) GetNtdTypeOk() (*string, bool) {
+	if o == nil || IsNil(o.NtdType) {
+		return nil, false
+	}
+	return o.NtdType, true
+}
+
+// HasNtdType returns a boolean if a field has been set.
+func (o *PostDelayedOrderRequestAllOfAnyOf) HasNtdType() bool {
+	if o != nil && !IsNil(o.NtdType) {
+		return true
+	}
+
+	return false
+}
+
+// SetNtdType gets a reference to the given string and assigns it to the NtdType field.
+func (o *PostDelayedOrderRequestAllOfAnyOf) SetNtdType(v string) {
+	o.NtdType = &v
+}
+
 // GetFibreUplift returns the FibreUplift field value
 func (o *PostDelayedOrderRequestAllOfAnyOf) GetFibreUplift() bool {
 	if o == nil {
@@ -219,6 +253,9 @@ func (o PostDelayedOrderRequestAllOfAnyOf) ToMap() (map[string]interface{}, erro
 	toSerialize["orderReference"] = o.OrderReference
 	toSerialize["informedConsent"] = o.InformedConsent
 	toSerialize["appointmentId"] = o.AppointmentId
+	if !IsNil(o.NtdType) {
+		toSerialize["ntdType"] = o.NtdType
+	}
 	toSerialize["fibreUplift"] = o.FibreUplift
 
 	for key, value := range o.AdditionalProperties {
@@ -273,6 +310,7 @@ func (o *PostDelayedOrderRequestAllOfAnyOf) UnmarshalJSON(data []byte) (err erro
 		delete(additionalProperties, "orderReference")
 		delete(additionalProperties, "informedConsent")
 		delete(additionalProperties, "appointmentId")
+		delete(additionalProperties, "ntdType")
 		delete(additionalProperties, "fibreUplift")
 		o.AdditionalProperties = additionalProperties
 	}

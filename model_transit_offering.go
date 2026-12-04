@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.8
+API version: 2.0.0-pre.9
 Contact: support@checknetworks.com.au
 */
 
@@ -28,7 +28,7 @@ type TransitOffering struct {
 	Handoff string `json:"handoff"`
 	// The data centre the service is handed over in.
 	Facility NullableString `json:"facility"`
-	// The most this offering can commit to, in Mbps, or null for no limit below the 10 Gbps port.
+	// The most this offering can commit to, in Mbps, or null for no limit below the port's speed.
 	CapacityMbps NullableInt32 `json:"capacityMbps"`
 	// Whether a service on this offering may burst above its commit. False means commit only.
 	Bursts bool `json:"bursts"`
@@ -45,7 +45,9 @@ type TransitOffering struct {
 	BurstRatePerMbpsExGst  NullableString `json:"burstRatePerMbpsExGst"`
 	BurstRatePerMbpsGst    NullableString `json:"burstRatePerMbpsGst"`
 	BurstRatePerMbpsIncGst NullableString `json:"burstRatePerMbpsIncGst"`
-	AdditionalProperties   map[string]interface{}
+	// The ports you may order on, as `portSpeedMbps` on `POST /transit/orders` takes them. 10G is included. A faster port is billed monthly; while it has no price for your account, an order on it waits for us to approve it (`awaiting_approval`).
+	Ports                []TransitOfferingPortsInner `json:"ports"`
+	AdditionalProperties map[string]interface{}
 }
 
 type _TransitOffering TransitOffering
@@ -54,7 +56,7 @@ type _TransitOffering TransitOffering
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewTransitOffering(id string, name string, handoff string, facility NullableString, capacityMbps NullableInt32, bursts bool, termMonths NullableInt32, currency string, priced bool, commitRatePerMbpsExGst NullableString, commitRatePerMbpsGst NullableString, commitRatePerMbpsIncGst NullableString, burstRatePerMbpsExGst NullableString, burstRatePerMbpsGst NullableString, burstRatePerMbpsIncGst NullableString) *TransitOffering {
+func NewTransitOffering(id string, name string, handoff string, facility NullableString, capacityMbps NullableInt32, bursts bool, termMonths NullableInt32, currency string, priced bool, commitRatePerMbpsExGst NullableString, commitRatePerMbpsGst NullableString, commitRatePerMbpsIncGst NullableString, burstRatePerMbpsExGst NullableString, burstRatePerMbpsGst NullableString, burstRatePerMbpsIncGst NullableString, ports []TransitOfferingPortsInner) *TransitOffering {
 	this := TransitOffering{}
 	this.Id = id
 	this.Name = name
@@ -71,6 +73,7 @@ func NewTransitOffering(id string, name string, handoff string, facility Nullabl
 	this.BurstRatePerMbpsExGst = burstRatePerMbpsExGst
 	this.BurstRatePerMbpsGst = burstRatePerMbpsGst
 	this.BurstRatePerMbpsIncGst = burstRatePerMbpsIncGst
+	this.Ports = ports
 	return &this
 }
 
@@ -460,6 +463,30 @@ func (o *TransitOffering) SetBurstRatePerMbpsIncGst(v string) {
 	o.BurstRatePerMbpsIncGst.Set(&v)
 }
 
+// GetPorts returns the Ports field value
+func (o *TransitOffering) GetPorts() []TransitOfferingPortsInner {
+	if o == nil {
+		var ret []TransitOfferingPortsInner
+		return ret
+	}
+
+	return o.Ports
+}
+
+// GetPortsOk returns a tuple with the Ports field value
+// and a boolean to check if the value has been set.
+func (o *TransitOffering) GetPortsOk() ([]TransitOfferingPortsInner, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Ports, true
+}
+
+// SetPorts sets field value
+func (o *TransitOffering) SetPorts(v []TransitOfferingPortsInner) {
+	o.Ports = v
+}
+
 func (o TransitOffering) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -485,6 +512,7 @@ func (o TransitOffering) ToMap() (map[string]interface{}, error) {
 	toSerialize["burstRatePerMbpsExGst"] = o.BurstRatePerMbpsExGst.Get()
 	toSerialize["burstRatePerMbpsGst"] = o.BurstRatePerMbpsGst.Get()
 	toSerialize["burstRatePerMbpsIncGst"] = o.BurstRatePerMbpsIncGst.Get()
+	toSerialize["ports"] = o.Ports
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -513,6 +541,7 @@ func (o *TransitOffering) UnmarshalJSON(data []byte) (err error) {
 		"burstRatePerMbpsExGst",
 		"burstRatePerMbpsGst",
 		"burstRatePerMbpsIncGst",
+		"ports",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -557,6 +586,7 @@ func (o *TransitOffering) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "burstRatePerMbpsExGst")
 		delete(additionalProperties, "burstRatePerMbpsGst")
 		delete(additionalProperties, "burstRatePerMbpsIncGst")
+		delete(additionalProperties, "ports")
 		o.AdditionalProperties = additionalProperties
 	}
 

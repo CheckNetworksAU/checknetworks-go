@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.8
+API version: 2.0.0-pre.9
 Contact: support@checknetworks.com.au
 */
 
@@ -13,6 +13,7 @@ package checknetworks
 
 import (
 	"encoding/json"
+	"fmt"
 )
 
 // checks if the PatchModifyProductRequest type satisfies the MappedNullable interface at compile time
@@ -20,37 +21,37 @@ var _ MappedNullable = &PatchModifyProductRequest{}
 
 // PatchModifyProductRequest struct for PatchModifyProductRequest
 type PatchModifyProductRequest struct {
-	// (Optional) The SKU of the Bandwidth Product to change to. We ignore it if empty. For Example: \"NBN-BW-TC4-100_20-FTN\"
-	ProductSku *string `json:"productSku,omitempty"`
-	// (Optional) The SKU of the Service Restoration SLA to change to. We ignore it if empty. A Premium or Enhanced SLA costs extra. You cannot set an Enhanced SLA for a (NWAS) Fixed Wireless service, or for a residential-grade bandwidth. For Example: \"NBN-SLA-TC4-STD\"
+	// The SKU of the Bandwidth Product to change to, from GET /data/services/{ref}/speed-change. For Example: \"NBN-BW-TC4-L2-100_40-FTP\"
+	ProductSku string `json:"productSku"`
+	// **🚧 Coming Soon — not yet available.** A value is `422`. (Optional) The SKU of the Service Restoration SLA to change to. We ignore it if empty. A Premium or Enhanced SLA costs extra. You cannot set an Enhanced SLA for a (NWAS) Fixed Wireless service, or for a residential-grade bandwidth. For Example: \"NBN-SLA-TC4-STD\"
 	ServiceRestorationSla *string `json:"serviceRestorationSla,omitempty"`
-	// (Optional, NCAS (FTTN/FTTB) only) The stability profile to use. We ignore it if empty. For Example: \"Stable\"
+	// **🚧 Coming Soon — not yet available.** A value is `422`. (Optional, NCAS (FTTN/FTTB) only) The stability profile to use. We ignore it if empty. For Example: \"Stable\"
 	StabilityProfile *string `json:"stabilityProfile,omitempty"`
-	// (Optional) Changes the VLAN ID the CPE must supply to the UNI Port. It applies to Tagged services only. We ignore it if empty. For Example: \"100\"
+	// **🚧 Coming Soon — not yet available.** A value is `422`.  (Optional) Changes the VLAN ID the CPE must supply to the UNI Port. It applies to Tagged services only. We ignore it if empty. For Example: \"100\"
 	VlanId *int32 `json:"vlanId,omitempty"`
-	// (Optional, NCAS (FTTC) only) Requests Wiring Isolation. You cannot modify any other attribute in this order. You must send a Standard Install `appointmentRef`.
+	// **🚧 Coming Soon — not yet available.** `true` is `422`. (Optional, NCAS (FTTC) only) Requests Wiring Isolation. You cannot modify any other attribute in this order. You must send a Standard Install `appointmentRef`.
 	WiringIsolation *bool `json:"wiringIsolation,omitempty"`
-	// (Optional) The nbn Appointment Ref # of an appointment this modification needs. You must send it for the following:  -  FTTC where `wiringIsolation` is true  -  FTTP for Hyperfast NTD replacement via NBN Co Install  -  HFC for Hyperfast NTD replacement via NBN Co Install  -  FW for FW HST NTD replacement via NBN Co Install
+	// **🚧 Coming Soon — not yet available.** A value is `422`. (Optional) The nbn Appointment Ref # of an appointment this modification needs. You must send it for the following:  -  FTTC where `wiringIsolation` is true  -  FTTP for Hyperfast NTD replacement via NBN Co Install  -  HFC for Hyperfast NTD replacement via NBN Co Install  -  FW for FW HST NTD replacement via NBN Co Install
 	AppointmentRef *string `json:"appointmentRef,omitempty"`
-	// (Optional, NFAS/NCAS only) Changes the End User for this service. For example, \"EUP000000000001\"
+	// **🚧 Coming Soon — not yet available.** A value is `422`.  (Optional, NFAS/NCAS only) Changes the End User for this service. For example, \"EUP000000000001\"
 	EndUserRef *string `json:"endUserRef,omitempty"`
-	// (Optional) Changes the Customer Required Date for this order. Date format: \"YYYY-MM-DD\" It applies to NTD replacement orders with delivery details only.
+	// **🚧 Coming Soon — not yet available.** A value is `422`.  (Optional) Changes the Customer Required Date for this order. Date format: \"YYYY-MM-DD\" It applies to NTD replacement orders with delivery details only.
 	CustomerRequiredDate *string `json:"customerRequiredDate,omitempty"`
-	// (Optional, NFAS only) Send \"true\" to disable the Battery Backup for this Product Instance. We ignore \"false\". You need Informed Consent from the End User first.
+	// **🚧 Coming Soon — not yet available.** `true` is `422`. (Optional, NFAS only) Send \"true\" to disable the Battery Backup for this Product Instance. We ignore \"false\". You need Informed Consent from the End User first.
 	RemoveBatteryBackup *bool `json:"removeBatteryBackup,omitempty"`
-	// (Conditional, NHAS only) The Installation Workforce for the network shortfall and missing devices. Do not send it for HFC SC24 orders against an existing NTD. If a device needs installing, we prefer \"NBN Co Install\".
+	// **🚧 Coming Soon — not yet available.** A value is `422`. (Conditional, NHAS only) The Installation Workforce for the network shortfall and missing devices. Do not send it for HFC SC24 orders against an existing NTD. If a device needs installing, we prefer \"NBN Co Install\".
 	InstallationWorkforce *string `json:"installationWorkforce,omitempty"`
-	// (Conditional, NHAS only) The MAC Address of the existing NTD. Send it if `installationWorkforce` is \"RSP Install\" or \"RSP Install End User\". Do not send it if `installationWorkforce` is \"NBN Co Install\" or \"NBN Co Install End User\".
+	// **🚧 Coming Soon — not yet available.** A value is `422`. (Conditional, NHAS only) The MAC Address of the existing NTD. Send it if `installationWorkforce` is \"RSP Install\" or \"RSP Install End User\". Do not send it if `installationWorkforce` is \"NBN Co Install\" or \"NBN Co Install End User\".
 	NtdMacAddress *string `json:"ntdMacAddress,omitempty"`
-	// (Conditional, NHAS only) The Serial Number of the existing NTD. Send it if `installationWorkforce` is \"RSP Install\" or \"RSP Install End User\". Do not send it if `installationWorkforce` is \"NBN Co Install\" or \"NBN Co Install End User\".
+	// **🚧 Coming Soon — not yet available.** A value is `422`. (Conditional, NHAS only) The Serial Number of the existing NTD. Send it if `installationWorkforce` is \"RSP Install\" or \"RSP Install End User\". Do not send it if `installationWorkforce` is \"NBN Co Install\" or \"NBN Co Install End User\".
 	NtdSerialNumber *string `json:"ntdSerialNumber,omitempty"`
-	// (Optional, NFAS Residential Hyperfast Uplift only) The type of new Hyperfast NTD to upgrade to.  - \"1_PORT\" - default option  - \"4_PORT\" - additional upgrade fee may apply
+	// **🚧 Coming Soon — not yet available.** A value is `422`. (Optional, NFAS Residential Hyperfast Uplift only) The type of new Hyperfast NTD to upgrade to.  - \"1_PORT\" - default option  - \"4_PORT\" - additional upgrade fee may apply
 	NtdType *string `json:"ntdType,omitempty"`
-	// (Optional, NFAS only) Moves the service to a different UNI Port on the NTD. It does not apply to a V3 (1_PORT) NTD. The new Port cannot be zero (0), \"Used\" or reserved.
+	// **🚧 Coming Soon — not yet available.** A value is `422`.  (Optional, NFAS only) Moves the service to a different UNI Port on the NTD. It does not apply to a V3 (1_PORT) NTD. The new Port cannot be zero (0), \"Used\" or reserved.
 	PortId *int32 `json:"portId,omitempty"`
-	// (Optional, older NFAS only) It does not apply to services with V13, V14 or newer Product Templates.
+	// **🚧 Coming Soon — not yet available.** A value is `422`. (Optional, older NFAS only) It does not apply to services with V13, V14 or newer Product Templates.
 	SpeedAndDuplex *string `json:"speedAndDuplex,omitempty"`
-	// For EEAS (Enterprise Ethernet) products only. Asks for this Modify Order to be processed after standard business hours.
+	// **🚧 Coming Soon — not yet available.** `true` is `422`. For EEAS (Enterprise Ethernet) products only. Asks for this Modify Order to be processed after standard business hours.
 	AfterHours           *bool `json:"afterHours,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
@@ -61,8 +62,9 @@ type _PatchModifyProductRequest PatchModifyProductRequest
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewPatchModifyProductRequest() *PatchModifyProductRequest {
+func NewPatchModifyProductRequest(productSku string) *PatchModifyProductRequest {
 	this := PatchModifyProductRequest{}
+	this.ProductSku = productSku
 	var wiringIsolation bool = false
 	this.WiringIsolation = &wiringIsolation
 	var removeBatteryBackup bool = false
@@ -86,36 +88,28 @@ func NewPatchModifyProductRequestWithDefaults() *PatchModifyProductRequest {
 	return &this
 }
 
-// GetProductSku returns the ProductSku field value if set, zero value otherwise.
+// GetProductSku returns the ProductSku field value
 func (o *PatchModifyProductRequest) GetProductSku() string {
-	if o == nil || IsNil(o.ProductSku) {
+	if o == nil {
 		var ret string
 		return ret
 	}
-	return *o.ProductSku
+
+	return o.ProductSku
 }
 
-// GetProductSkuOk returns a tuple with the ProductSku field value if set, nil otherwise
+// GetProductSkuOk returns a tuple with the ProductSku field value
 // and a boolean to check if the value has been set.
 func (o *PatchModifyProductRequest) GetProductSkuOk() (*string, bool) {
-	if o == nil || IsNil(o.ProductSku) {
+	if o == nil {
 		return nil, false
 	}
-	return o.ProductSku, true
+	return &o.ProductSku, true
 }
 
-// HasProductSku returns a boolean if a field has been set.
-func (o *PatchModifyProductRequest) HasProductSku() bool {
-	if o != nil && !IsNil(o.ProductSku) {
-		return true
-	}
-
-	return false
-}
-
-// SetProductSku gets a reference to the given string and assigns it to the ProductSku field.
+// SetProductSku sets field value
 func (o *PatchModifyProductRequest) SetProductSku(v string) {
-	o.ProductSku = &v
+	o.ProductSku = v
 }
 
 // GetServiceRestorationSla returns the ServiceRestorationSla field value if set, zero value otherwise.
@@ -608,9 +602,7 @@ func (o PatchModifyProductRequest) MarshalJSON() ([]byte, error) {
 
 func (o PatchModifyProductRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	if !IsNil(o.ProductSku) {
-		toSerialize["productSku"] = o.ProductSku
-	}
+	toSerialize["productSku"] = o.ProductSku
 	if !IsNil(o.ServiceRestorationSla) {
 		toSerialize["serviceRestorationSla"] = o.ServiceRestorationSla
 	}
@@ -665,6 +657,27 @@ func (o PatchModifyProductRequest) ToMap() (map[string]interface{}, error) {
 }
 
 func (o *PatchModifyProductRequest) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"productSku",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err
+	}
+
+	for _, requiredProperty := range requiredProperties {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
 	varPatchModifyProductRequest := _PatchModifyProductRequest{}
 
 	err = json.Unmarshal(data, &varPatchModifyProductRequest)

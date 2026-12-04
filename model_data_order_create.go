@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.8
+API version: 2.0.0-pre.9
 Contact: support@checknetworks.com.au
 */
 
@@ -64,6 +64,8 @@ type DataOrderCreate struct {
 	Ipv6 *bool `json:"ipv6,omitempty"`
 	// Optional. How the service reaches the premises.  - `existing` is a port or pair already there. Name it in `resourceId`, or we choose. - `new` is a new NTD, OTD or copper pair, where the Service Qualification offers a new install. - `additional` is another NTD, OTD or pair beside the ones in use, where the Service Qualification offers an additional install. - `fibreUplift` is NBN only. It is a Fibre Uplift, where the Service Qualification says `upliftAvailable`. nbn replaces the premises' copper access (FTTN, FTTB or FTTC) with fibre, on a new NTD. A 12-month term applies.  A `new` or `additional` install takes no `resourceId`. It needs a technician appointment, on NBN and Opticomm alike. Without an `appointmentId` the order waits for one (`order.appointmentRequired`). It is a 422 where the location does not offer it.  A `fibreUplift` takes no `resourceId`, `transferType` or `serviceRef`. You order it on an uplift plan, which is a `bandwidthProductSku` ending `-UPL`. Any other plan is a 422. An uplift plan on any other order is a 422 too. We read nbn's own uplift qualification (`GET /nbn/service_qualification/fibre_uplift`) again before we draft the order. A location it no longer offers is a 422. A technician installs the NTD. Without an `appointmentId` the order waits for one (`order.appointmentRequired`). The timeslots from `GET /data/orders/{orderId}/timeslots` are the uplift's own. Reserve one with `alternativeTechnology` `Fibre` on `POST /nbn/appointments/reserve`.
 	Install *string `json:"install,omitempty"`
+	// Optional. NBN fibre only. The type of the new NTD nbn installs, with `install` `new`, `additional` or `fibreUplift`. Leave it out for nbn's default. Anywhere else it is a 422. A 4-port NTD adds a once-off charge when the order completes, unless the premises' existing NTDs already carry two or more services.
+	NtdType NullableString `json:"ntdType,omitempty"`
 	// Optional. Takes over a service another provider has at the premises, in this one call. On NBN, send it as the NBN order routes take it, with `serviceRef` and `customerAuthorityDate`. On Opticomm, send `Service Transfer` or `Service Transfer Reversal` with `customerAuthorityDate` and no `serviceRef`.
 	TransferType NullableString `json:"transferType,omitempty"`
 	// The AVC of the service being taken over. For an NBN transfer only.
@@ -840,6 +842,49 @@ func (o *DataOrderCreate) SetInstall(v string) {
 	o.Install = &v
 }
 
+// GetNtdType returns the NtdType field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *DataOrderCreate) GetNtdType() string {
+	if o == nil || IsNil(o.NtdType.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.NtdType.Get()
+}
+
+// GetNtdTypeOk returns a tuple with the NtdType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *DataOrderCreate) GetNtdTypeOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NtdType.Get(), o.NtdType.IsSet()
+}
+
+// HasNtdType returns a boolean if a field has been set.
+func (o *DataOrderCreate) HasNtdType() bool {
+	if o != nil && o.NtdType.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNtdType gets a reference to the given NullableString and assigns it to the NtdType field.
+func (o *DataOrderCreate) SetNtdType(v string) {
+	o.NtdType.Set(&v)
+}
+
+// SetNtdTypeNil sets the value for NtdType to be an explicit nil
+func (o *DataOrderCreate) SetNtdTypeNil() {
+	o.NtdType.Set(nil)
+}
+
+// UnsetNtdType ensures that no value is present for NtdType, not even an explicit nil
+func (o *DataOrderCreate) UnsetNtdType() {
+	o.NtdType.Unset()
+}
+
 // GetTransferType returns the TransferType field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *DataOrderCreate) GetTransferType() string {
 	if o == nil || IsNil(o.TransferType.Get()) {
@@ -1037,6 +1082,9 @@ func (o DataOrderCreate) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Install) {
 		toSerialize["install"] = o.Install
 	}
+	if o.NtdType.IsSet() {
+		toSerialize["ntdType"] = o.NtdType.Get()
+	}
 	if o.TransferType.IsSet() {
 		toSerialize["transferType"] = o.TransferType.Get()
 	}
@@ -1114,6 +1162,7 @@ func (o *DataOrderCreate) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "staticIp")
 		delete(additionalProperties, "ipv6")
 		delete(additionalProperties, "install")
+		delete(additionalProperties, "ntdType")
 		delete(additionalProperties, "transferType")
 		delete(additionalProperties, "serviceRef")
 		delete(additionalProperties, "customerAuthorityDate")

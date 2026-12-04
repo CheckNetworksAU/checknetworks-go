@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.8
+API version: 2.0.0-pre.9
 Contact: support@checknetworks.com.au
 */
 
@@ -53,7 +53,7 @@ type DataServiceQualification struct {
 	Resources            []DataServiceQualificationResourcesInner             `json:"resources"`
 	SiteRestrictionError NullableDataServiceQualificationSiteRestrictionError `json:"siteRestrictionError,omitempty"`
 	EnterpriseEthernet   NullableDataServiceQualificationEnterpriseEthernet   `json:"enterpriseEthernet,omitempty"`
-	// The bandwidth products the carrier sells at the premises. These are the SKUs the order endpoints accept. Empty when the lookup is unavailable.
+	// The bandwidth products the carrier sells at the premises. These are the SKUs the order endpoints accept. Empty when the lookup is unavailable.  A key that also holds `billing:read` gets each plan's price: `currency`, `monthly*`, `setup*`, `termMonths` and `discount`. They are your prices, from your own price books as we bill them, the same as the plan's row on `GET /account/pricing`. A key without `billing:read` gets the plans with none of those fields, as the portal hides prices from users without billing access.
 	AvailablePlans []DataServiceQualificationAvailablePlansInner `json:"availablePlans"`
 	// The same premises on the other network, where both NBN and Opticomm serve it. It is that network's qualification exactly as `/data/sq/{locId}` answers for its own ID, without an `otherNetwork` of its own. Null when the premises is on one network only, when that network does not answer, or on a transfer check (`serviceRef`), which covers the network you asked about only. Order on whichever network is serviceable with the plan you want.
 	OtherNetwork         NullableDataServiceQualification `json:"otherNetwork,omitempty"`

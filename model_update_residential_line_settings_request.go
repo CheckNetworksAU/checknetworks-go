@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.8
+API version: 2.0.0-pre.9
 Contact: support@checknetworks.com.au
 */
 
@@ -20,10 +20,18 @@ var _ MappedNullable = &UpdateResidentialLineSettingsRequest{}
 
 // UpdateResidentialLineSettingsRequest struct for UpdateResidentialLineSettingsRequest
 type UpdateResidentialLineSettingsRequest struct {
-	Forwarding           *UpdateResidentialLineSettingsRequestForwarding `json:"forwarding,omitempty"`
-	DoNotDisturb         *bool                                           `json:"doNotDisturb,omitempty"`
-	AnonymousReject      *bool                                           `json:"anonymousReject,omitempty"`
-	CallWaiting          *bool                                           `json:"callWaiting,omitempty"`
+	Forwarding      *UpdateResidentialLineSettingsRequestForwarding `json:"forwarding,omitempty"`
+	DoNotDisturb    *bool                                           `json:"doNotDisturb,omitempty"`
+	AnonymousReject *bool                                           `json:"anonymousReject,omitempty"`
+	CallWaiting     *bool                                           `json:"callWaiting,omitempty"`
+	// The line's call barring. It is the calling-permission classes the line may dial, and it replaces the current list. Add `International` to let the line call overseas, or remove it to cut international calling in one call. 000 and freecall are never barred. `AUEmergency` and `AUFreecall` stay on whether you send them or not. The answer's `callingPermissionsKept` names any this list left out.
+	CallingPermissions []string `json:"callingPermissions,omitempty"`
+	// Maximum concurrent international calls. Send null to remove the line's own limit. It applies only to a line that may call internationally. A limit sent while `International` is not among the calling permissions, after this request's change, is refused with a 422. Removing `International` clears the limit.
+	MaxInternational NullableInt32 `json:"maxInternational,omitempty"`
+	// This line's own list of countries it may call, as ISO 3166 alpha-2 codes. The United Kingdom is `GB`. `null` drops the override, so the line follows your account's list again, which Get Allowed Countries returns. The list applies when `International` is in `callingPermissions`. Calls to Australia and New Zealand follow their own permissions. High-risk destinations stay blocked, and 000 always connects.
+	AllowedCountries []string `json:"allowedCountries,omitempty"`
+	// The most this line's outbound calls may cost in a day, ex GST, as a dollar string. At the cap, its new outbound calls stop until midnight Brisbane time. Calls already up carry on. Spend counts a call when it ends. A cap at or below `spendTodayExGst` holds the line at once, and `\"0.00\"` does too. The answer then reads `spendCapHeld: true`. Raising the cap above `spendTodayExGst` resumes calls at once. `null` removes the cap. 000 always connects.
+	DailySpendCapExGst   NullableString `json:"dailySpendCapExGst,omitempty" validate:"regexp=^\\d{1\\,7}(\\.\\d{1\\,2})?$"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -174,6 +182,157 @@ func (o *UpdateResidentialLineSettingsRequest) SetCallWaiting(v bool) {
 	o.CallWaiting = &v
 }
 
+// GetCallingPermissions returns the CallingPermissions field value if set, zero value otherwise.
+func (o *UpdateResidentialLineSettingsRequest) GetCallingPermissions() []string {
+	if o == nil || IsNil(o.CallingPermissions) {
+		var ret []string
+		return ret
+	}
+	return o.CallingPermissions
+}
+
+// GetCallingPermissionsOk returns a tuple with the CallingPermissions field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateResidentialLineSettingsRequest) GetCallingPermissionsOk() ([]string, bool) {
+	if o == nil || IsNil(o.CallingPermissions) {
+		return nil, false
+	}
+	return o.CallingPermissions, true
+}
+
+// HasCallingPermissions returns a boolean if a field has been set.
+func (o *UpdateResidentialLineSettingsRequest) HasCallingPermissions() bool {
+	if o != nil && !IsNil(o.CallingPermissions) {
+		return true
+	}
+
+	return false
+}
+
+// SetCallingPermissions gets a reference to the given []string and assigns it to the CallingPermissions field.
+func (o *UpdateResidentialLineSettingsRequest) SetCallingPermissions(v []string) {
+	o.CallingPermissions = v
+}
+
+// GetMaxInternational returns the MaxInternational field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *UpdateResidentialLineSettingsRequest) GetMaxInternational() int32 {
+	if o == nil || IsNil(o.MaxInternational.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.MaxInternational.Get()
+}
+
+// GetMaxInternationalOk returns a tuple with the MaxInternational field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *UpdateResidentialLineSettingsRequest) GetMaxInternationalOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.MaxInternational.Get(), o.MaxInternational.IsSet()
+}
+
+// HasMaxInternational returns a boolean if a field has been set.
+func (o *UpdateResidentialLineSettingsRequest) HasMaxInternational() bool {
+	if o != nil && o.MaxInternational.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetMaxInternational gets a reference to the given NullableInt32 and assigns it to the MaxInternational field.
+func (o *UpdateResidentialLineSettingsRequest) SetMaxInternational(v int32) {
+	o.MaxInternational.Set(&v)
+}
+
+// SetMaxInternationalNil sets the value for MaxInternational to be an explicit nil
+func (o *UpdateResidentialLineSettingsRequest) SetMaxInternationalNil() {
+	o.MaxInternational.Set(nil)
+}
+
+// UnsetMaxInternational ensures that no value is present for MaxInternational, not even an explicit nil
+func (o *UpdateResidentialLineSettingsRequest) UnsetMaxInternational() {
+	o.MaxInternational.Unset()
+}
+
+// GetAllowedCountries returns the AllowedCountries field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *UpdateResidentialLineSettingsRequest) GetAllowedCountries() []string {
+	if o == nil {
+		var ret []string
+		return ret
+	}
+	return o.AllowedCountries
+}
+
+// GetAllowedCountriesOk returns a tuple with the AllowedCountries field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *UpdateResidentialLineSettingsRequest) GetAllowedCountriesOk() ([]string, bool) {
+	if o == nil || IsNil(o.AllowedCountries) {
+		return nil, false
+	}
+	return o.AllowedCountries, true
+}
+
+// HasAllowedCountries returns a boolean if a field has been set.
+func (o *UpdateResidentialLineSettingsRequest) HasAllowedCountries() bool {
+	if o != nil && !IsNil(o.AllowedCountries) {
+		return true
+	}
+
+	return false
+}
+
+// SetAllowedCountries gets a reference to the given []string and assigns it to the AllowedCountries field.
+func (o *UpdateResidentialLineSettingsRequest) SetAllowedCountries(v []string) {
+	o.AllowedCountries = v
+}
+
+// GetDailySpendCapExGst returns the DailySpendCapExGst field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *UpdateResidentialLineSettingsRequest) GetDailySpendCapExGst() string {
+	if o == nil || IsNil(o.DailySpendCapExGst.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.DailySpendCapExGst.Get()
+}
+
+// GetDailySpendCapExGstOk returns a tuple with the DailySpendCapExGst field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *UpdateResidentialLineSettingsRequest) GetDailySpendCapExGstOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.DailySpendCapExGst.Get(), o.DailySpendCapExGst.IsSet()
+}
+
+// HasDailySpendCapExGst returns a boolean if a field has been set.
+func (o *UpdateResidentialLineSettingsRequest) HasDailySpendCapExGst() bool {
+	if o != nil && o.DailySpendCapExGst.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetDailySpendCapExGst gets a reference to the given NullableString and assigns it to the DailySpendCapExGst field.
+func (o *UpdateResidentialLineSettingsRequest) SetDailySpendCapExGst(v string) {
+	o.DailySpendCapExGst.Set(&v)
+}
+
+// SetDailySpendCapExGstNil sets the value for DailySpendCapExGst to be an explicit nil
+func (o *UpdateResidentialLineSettingsRequest) SetDailySpendCapExGstNil() {
+	o.DailySpendCapExGst.Set(nil)
+}
+
+// UnsetDailySpendCapExGst ensures that no value is present for DailySpendCapExGst, not even an explicit nil
+func (o *UpdateResidentialLineSettingsRequest) UnsetDailySpendCapExGst() {
+	o.DailySpendCapExGst.Unset()
+}
+
 func (o UpdateResidentialLineSettingsRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -195,6 +354,18 @@ func (o UpdateResidentialLineSettingsRequest) ToMap() (map[string]interface{}, e
 	}
 	if !IsNil(o.CallWaiting) {
 		toSerialize["callWaiting"] = o.CallWaiting
+	}
+	if !IsNil(o.CallingPermissions) {
+		toSerialize["callingPermissions"] = o.CallingPermissions
+	}
+	if o.MaxInternational.IsSet() {
+		toSerialize["maxInternational"] = o.MaxInternational.Get()
+	}
+	if o.AllowedCountries != nil {
+		toSerialize["allowedCountries"] = o.AllowedCountries
+	}
+	if o.DailySpendCapExGst.IsSet() {
+		toSerialize["dailySpendCapExGst"] = o.DailySpendCapExGst.Get()
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -222,6 +393,10 @@ func (o *UpdateResidentialLineSettingsRequest) UnmarshalJSON(data []byte) (err e
 		delete(additionalProperties, "doNotDisturb")
 		delete(additionalProperties, "anonymousReject")
 		delete(additionalProperties, "callWaiting")
+		delete(additionalProperties, "callingPermissions")
+		delete(additionalProperties, "maxInternational")
+		delete(additionalProperties, "allowedCountries")
+		delete(additionalProperties, "dailySpendCapExGst")
 		o.AdditionalProperties = additionalProperties
 	}
 

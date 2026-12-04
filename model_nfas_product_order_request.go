@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.8
+API version: 2.0.0-pre.9
 Contact: support@checknetworks.com.au
 */
 
@@ -37,6 +37,8 @@ type NfasProductOrderRequest struct {
 	EndUser *string `json:"endUser,omitempty"`
 	// The reference number of the Network Termination Device (NTD) to place the order against. Send \"NEW\" to order a new NTD. Do that only when no existing NTD at the premises has a free port.
 	NtdId string `json:"ntdId"`
+	// Optional, with `ntdId` \"NEW\" only. The type of the new NTD: a 1-port (V3) or a 4-port (V4) one. Leave it out for nbn's default. With any other `ntdId` it is a 422 (`ntd_type_needs_new_ntd`). A 4-port NTD adds a once-off charge when the order completes, unless the premises' existing NTDs already carry two or more services.
+	NtdType *string `json:"ntdType,omitempty"`
 	// The NBN Appointment ID to attach to this order. Required when `ntdId` is \"NEW\", because a technician attends to install the NTD. It must be an Appointment with Demand Type \"Standard Install\". Taking a port on an NTD that is already installed needs no appointment.
 	AppointmentId *string `json:"appointmentId,omitempty"`
 	// The Port ID for the UNI-D Resource. Required for Service Transfers, or when you want an exact port. NBN assigns the next available port when you leave this out or send `null`.
@@ -311,6 +313,38 @@ func (o *NfasProductOrderRequest) GetNtdIdOk() (*string, bool) {
 // SetNtdId sets field value
 func (o *NfasProductOrderRequest) SetNtdId(v string) {
 	o.NtdId = v
+}
+
+// GetNtdType returns the NtdType field value if set, zero value otherwise.
+func (o *NfasProductOrderRequest) GetNtdType() string {
+	if o == nil || IsNil(o.NtdType) {
+		var ret string
+		return ret
+	}
+	return *o.NtdType
+}
+
+// GetNtdTypeOk returns a tuple with the NtdType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *NfasProductOrderRequest) GetNtdTypeOk() (*string, bool) {
+	if o == nil || IsNil(o.NtdType) {
+		return nil, false
+	}
+	return o.NtdType, true
+}
+
+// HasNtdType returns a boolean if a field has been set.
+func (o *NfasProductOrderRequest) HasNtdType() bool {
+	if o != nil && !IsNil(o.NtdType) {
+		return true
+	}
+
+	return false
+}
+
+// SetNtdType gets a reference to the given string and assigns it to the NtdType field.
+func (o *NfasProductOrderRequest) SetNtdType(v string) {
+	o.NtdType = &v
 }
 
 // GetAppointmentId returns the AppointmentId field value if set, zero value otherwise.
@@ -694,6 +728,9 @@ func (o NfasProductOrderRequest) ToMap() (map[string]interface{}, error) {
 		toSerialize["endUser"] = o.EndUser
 	}
 	toSerialize["ntdId"] = o.NtdId
+	if !IsNil(o.NtdType) {
+		toSerialize["ntdType"] = o.NtdType
+	}
 	if !IsNil(o.AppointmentId) {
 		toSerialize["appointmentId"] = o.AppointmentId
 	}
@@ -780,6 +817,7 @@ func (o *NfasProductOrderRequest) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "priorityAssist")
 		delete(additionalProperties, "endUser")
 		delete(additionalProperties, "ntdId")
+		delete(additionalProperties, "ntdType")
 		delete(additionalProperties, "appointmentId")
 		delete(additionalProperties, "unidPortId")
 		delete(additionalProperties, "transferType")

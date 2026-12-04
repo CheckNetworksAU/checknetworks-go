@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.8
+API version: 2.0.0-pre.9
 Contact: support@checknetworks.com.au
 */
 
@@ -4019,7 +4019,9 @@ GetAccountReport Get Report
 Runs one business report for your account. It is the same document the
 Reports page downloads, as JSON, CSV or PDF. A key that is not on
 [List Reports](#tag/Account/operation/list_account_reports) returns
-`404`.
+`404`. While your PSA bills your end users, `gst_summary` returns `404`
+with the reason "Your PSA bills your end users, so it holds your GST
+records. We don't provide the GST summary while it does."
 
 In JSON the report is a table. `columns` are its headings. Each of
 `rows` is one row of cells, formatted as the download shows them, with
@@ -9365,6 +9367,9 @@ Returns the business reports you can run. They are the ones on the Reports
 page of the Wholesale Portal. Run one with
 [Get Report](#tag/Account/operation/get_account_report). A report that
 `takesPeriod` is worked out over a date window. The others are as at now.
+
+`gst_summary` is not listed while your PSA bills your end users (see Set
+Who Bills): your PSA holds your GST records then.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiListAccountReportsRequest

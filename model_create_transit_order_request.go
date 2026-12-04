@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.8
+API version: 2.0.0-pre.9
 Contact: support@checknetworks.com.au
 */
 
@@ -22,10 +22,12 @@ var _ MappedNullable = &CreateTransitOrderRequest{}
 // CreateTransitOrderRequest struct for CreateTransitOrderRequest
 type CreateTransitOrderRequest struct {
 	// The delivery option's `id`, from `GET /transit/offerings`.
-	OfferingId  string  `json:"offeringId"`
-	Mode        string  `json:"mode"`
-	CommitMbps  int32   `json:"commitMbps"`
-	BurstPolicy *string `json:"burstPolicy,omitempty"`
+	OfferingId string `json:"offeringId"`
+	Mode       string `json:"mode"`
+	CommitMbps int32  `json:"commitMbps"`
+	// The port to hand the service over on. 10G is included; a faster one is billed monthly.
+	PortSpeedMbps *int32  `json:"portSpeedMbps,omitempty"`
+	BurstPolicy   *string `json:"burstPolicy,omitempty"`
 	// For a static order, the size of the IPv4 assignment. Required when `mode` is `static`.
 	RequestedPrefixV4 NullableString `json:"requestedPrefixV4,omitempty"`
 	// For a BGP order, your public AS number. Required when `mode` is `bgp`.
@@ -55,6 +57,8 @@ func NewCreateTransitOrderRequest(offeringId string, mode string, commitMbps int
 	this.OfferingId = offeringId
 	this.Mode = mode
 	this.CommitMbps = commitMbps
+	var portSpeedMbps int32 = 10000
+	this.PortSpeedMbps = &portSpeedMbps
 	var burstPolicy string = "none"
 	this.BurstPolicy = &burstPolicy
 	var exportPolicy string = "full"
@@ -67,6 +71,8 @@ func NewCreateTransitOrderRequest(offeringId string, mode string, commitMbps int
 // but it doesn't guarantee that properties required by API are set
 func NewCreateTransitOrderRequestWithDefaults() *CreateTransitOrderRequest {
 	this := CreateTransitOrderRequest{}
+	var portSpeedMbps int32 = 10000
+	this.PortSpeedMbps = &portSpeedMbps
 	var burstPolicy string = "none"
 	this.BurstPolicy = &burstPolicy
 	var exportPolicy string = "full"
@@ -144,6 +150,38 @@ func (o *CreateTransitOrderRequest) GetCommitMbpsOk() (*int32, bool) {
 // SetCommitMbps sets field value
 func (o *CreateTransitOrderRequest) SetCommitMbps(v int32) {
 	o.CommitMbps = v
+}
+
+// GetPortSpeedMbps returns the PortSpeedMbps field value if set, zero value otherwise.
+func (o *CreateTransitOrderRequest) GetPortSpeedMbps() int32 {
+	if o == nil || IsNil(o.PortSpeedMbps) {
+		var ret int32
+		return ret
+	}
+	return *o.PortSpeedMbps
+}
+
+// GetPortSpeedMbpsOk returns a tuple with the PortSpeedMbps field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateTransitOrderRequest) GetPortSpeedMbpsOk() (*int32, bool) {
+	if o == nil || IsNil(o.PortSpeedMbps) {
+		return nil, false
+	}
+	return o.PortSpeedMbps, true
+}
+
+// HasPortSpeedMbps returns a boolean if a field has been set.
+func (o *CreateTransitOrderRequest) HasPortSpeedMbps() bool {
+	if o != nil && !IsNil(o.PortSpeedMbps) {
+		return true
+	}
+
+	return false
+}
+
+// SetPortSpeedMbps gets a reference to the given int32 and assigns it to the PortSpeedMbps field.
+func (o *CreateTransitOrderRequest) SetPortSpeedMbps(v int32) {
+	o.PortSpeedMbps = &v
 }
 
 // GetBurstPolicy returns the BurstPolicy field value if set, zero value otherwise.
@@ -514,6 +552,9 @@ func (o CreateTransitOrderRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize["offeringId"] = o.OfferingId
 	toSerialize["mode"] = o.Mode
 	toSerialize["commitMbps"] = o.CommitMbps
+	if !IsNil(o.PortSpeedMbps) {
+		toSerialize["portSpeedMbps"] = o.PortSpeedMbps
+	}
 	if !IsNil(o.BurstPolicy) {
 		toSerialize["burstPolicy"] = o.BurstPolicy
 	}
@@ -589,6 +630,7 @@ func (o *CreateTransitOrderRequest) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "offeringId")
 		delete(additionalProperties, "mode")
 		delete(additionalProperties, "commitMbps")
+		delete(additionalProperties, "portSpeedMbps")
 		delete(additionalProperties, "burstPolicy")
 		delete(additionalProperties, "requestedPrefixV4")
 		delete(additionalProperties, "peerAsn")

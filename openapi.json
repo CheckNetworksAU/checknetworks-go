@@ -6,7 +6,7 @@
       "url": "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iTGF5ZXJfMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2ZXJzaW9uPSIxLjEiIHdpZHRoPSI1NzMuOSIgaGVpZ2h0PSI1NjMuOSIgdmlld0JveD0iMCAwIDU3My45IDU2My45Ij4KICA8IS0tIEdlbmVyYXRvcjogQWRvYmUgSWxsdXN0cmF0b3IgMjkuMy4xLCBTVkcgRXhwb3J0IFBsdWctSW4gLiBTVkcgVmVyc2lvbjogMi4xLjAgQnVpbGQgMTUxKSAgLS0+CiAgPGRlZnM+CiAgICA8c3R5bGU+CiAgICAgIC5zdDAgewogICAgICAgIGZpbGw6ICMyNTNhNTQ7CiAgICAgIH0KCiAgICAgIC5zdDEgewogICAgICAgIGZpbGw6ICNhNWI1YzI7CiAgICAgIH0KCiAgICAgIC5zdDIgewogICAgICAgIGZpbGw6ICNkZDVmMTM7CiAgICAgIH0KCiAgICAgIC5zdDMgewogICAgICAgIGZpbGw6ICMwZjViOWE7CiAgICAgIH0KICAgIDwvc3R5bGU+CiAgPC9kZWZzPgogIDxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik00MTMuNCwyNy4zYy0yLDIuOC0zLjUsNS41LTQuNCw4LjItLjEuNC0uNi43LTEuMS41LDAsMCwwLDAsMCwwLTI4LjktMTMuMi02MC43LTIyLjItOTIuNS0yNC41LTMxLTIuMy02MS43LjUtOTIuMiw4LjMtMi44LjctOC44LDIuNC0xOCw1LjItLjQuMS0uOS0uMS0xLjEtLjUtMS4yLTMuMS0yLjctNS44LTQuNi04LjEtLjItLjMtLjItLjYsMC0uOCwwLDAsLjEsMCwuMi0uMSw2LjItMS44LDEyLjktNCwxOC4yLTUuNCw1NC0xNC4zLDEwNy41LTEzLjMsMTYwLjYsMyw1LjIsMS42LDExLDMuNywxNy40LDYuMiw4LjEsMy4yLDEzLjgsNS42LDE3LjEsNy4xLjMuMS40LjUuMy44LDAsMCwwLDAsMCwuMVoiLz4KICA8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMzM4LjQsODEuMmMtMTYuOC0xMS44LTM0LjUtMjEuNy01My4yLTI5LjctMjUuNi0xMC45LTUxLjQtMTYuNS03OC44LTE4LjktMi42LS4yLTUuOC0uMy05LjMtLjMtLjMsMC0uNi0uMi0uNy0uNS0yLjEtOC41LTctMTQuMS0xNC43LTE3LTEzLjgtNS4xLTI4LjcsNC4yLTMwLjMsMTguNC0uNyw2LjIuNywxMS44LDQuMSwxNi45LjMuNC4yLjktLjEsMS4yLTEsLjktMiwxLjktMi45LDMtNS4yLDYuNS0xMS42LDE1LTE5LjIsMjUuNC0zLjYsNC45LTcuNCwxMC45LTExLjQsMTcuOC01LjUsOS42LTksMTUuNy0xMC40LDE4LjQtOS41LDE4LTE3LjMsMzYuNC0yMy43LDU1LDAsMCwwLC4yLDAsLjIsMCwuNC4zLjcuNy43LDIuOSwwLDUuNi43LDguMywyLjEsMCwwLDAsMCwwLDAsLjIsMCwuNSwwLC42LS4zLDExLjMtMzQsMjcuMy02NS41LDQ3LjktOTQuNSw1LjMtNy41LDExLjItMTQuOSwxNy40LTIyLjEuMi0uMi41LS4zLjctLjEsNC4xLDIsOC40LDIuNywxMywyLjEsMTAuNC0xLjQsMTcuMS03LDE5LjktMTYuOCwwLS4zLjQtLjUuNy0uNSwzMC4zLDEuMiw1OS40LDgsODcuMiwyMC4yLDE3LjEsNy41LDMzLDE2LjUsNDcuOSwyNywuMS4xLjQsMCwuNSwwbDUuOS03LjRzMCwwLDAsMGMwLDAsMC0uMiwwLS4zWiIvPgogIDxjaXJjbGUgY2xhc3M9InN0MyIgY3g9IjQzNi45IiBjeT0iNDUuNiIgcj0iMjEuMSIvPgogIDxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0xNDMuOSw1MmMuMS4zLDAsLjYtLjIuNywwLDAsMCwwLDAsMC05LDQuOC0xOC4yLDEwLjYtMjcuNiwxNy41LS44LjYtNC42LDMuNi0xMS4zLDguOS00LjQsMy41LTguMSw2LjYtMTAuOSw5LjMtMTcsMTYuMS0zMS43LDM0LjItNDQuMSw1NC4xLS4yLjQtLjcuNS0xLjEuMiwwLDAtLjEsMC0uMi0uMi0yLjItMi42LTUuMS00LjUtOC42LTUuNi0uMywwLS40LS40LS4zLS42LDAsMCwwLDAsMC0uMSwzLjktNi41LDYuMy0xMC4zLDcuMi0xMS42LDIyLjgtMzMuNCw1MS45LTYwLjMsODcuMS04MC43LDEuNi0uOSwzLjUtMS45LDUuNy0zLC4yLS4xLjUsMCwuNi4yLDAsMCwwLDAsMCwuMS41LDMuOCwxLjgsNy4zLDMuNywxMC42WiIvPgogIDxwYXRoIGNsYXNzPSJzdDMiIGQ9Ik00MTEuOSw1Ny4yYy43LS42LDEuNy0uNCwyLjMuM2wyLjQsMy4xYzEsMS4zLDEuNSwyLjYsMS4yLDIuOSwwLDAsMCwwLDAsMGwtMzAuNywyNC4zYy0uNC4zLTEuNS0uNS0yLjUtMS44LDAsMCwwLDAsMCwwbC0yLjQtMy4xYy0uNi0uNy0uNC0xLjcuMy0yLjNsMjkuNS0yMy40WiIvPgogIDxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik01NTIsMTc1LjVjMCwuMywwLC43LS40LjcsMCwwLS4xLDAtLjIsMC0zLjYtLjItNi45LjQtMTAuMSwxLjgtLjUuMi0xLDAtMS4yLS41LDAsMCwwLDAsMCwwLTQuNS0xMi4xLTguOC0xOS41LTE2LjQtMzMuMy0xLjMtMi40LTMuMi01LjQtNS42LTktNC01LjktOC45LTEzLjUtMTMuOC0xOS4zLTMuNy00LjMtNi45LTguOC0xMS4xLTEzLjYtMTEuMS0xMi42LTIzLjMtMjMuOC0zNi40LTMzLjgtLjMtLjItLjMtLjctLjEtMSwwLDAsMCwwLDAsMCwyLjUtMi40LDQuNi01LjEsNi4zLTguMi4xLS4yLjQtLjMuNy0uMiwwLDAsMCwwLDAsMCwyMiwxNi44LDQxLDM2LjQsNTcuMyw1OC43LDMuNCw0LjcsNi4yLDguOSw4LjMsMTIuNSwzLjMsNS43LDYuOCwxMC45LDEwLjEsMTcuNCw0LjYsOSw4LjIsMTYuNywxMC45LDIyLjksMSwyLjQsMS42LDQsMS44LDQuN1oiLz4KICA8Y2lyY2xlIGNsYXNzPSJzdDIiIGN4PSIzNjAuMyIgY3k9IjEwNS45IiByPSIyNS4yIi8+CiAgPHBhdGggY2xhc3M9InN0MSIgZD0iTTExNi42LDE4OC40Yy0uNy40LTEuNi4zLTIuMS0uNGwtMy41LTQuOWMtLjUtLjYtLjMtMS41LjMtMmwxMy43LTEwLjFjMCwwLC4xLDAsLjItLjEsNS40LTIuOSw5LjctNS45LDEzLjctOC4zLDkuNi01LjcsMTguNC0xMC41LDI2LjMtMTQuNiwyLjYtMS4zLDUuNC0yLjQsNy44LTMuNiw2LjUtMy40LDEzLjItNi41LDIwLjItOS40LDI0LjktMTAuMyw0OS4yLTE4LjEsNzIuOS0yMy4yLDE2LjQtMy42LDI4LjYtNS44LDM2LjUtNi44LDEwLjItMS4yLDE3LjctMiwyMi43LTIuMy43LDAsMS40LjUsMS40LDEuMiwwLDAsMCwwLDAsMHY2LjVjMCwuNy0uNSwxLjItMS4yLDEuMiwwLDAsMCwwLS4xLDAtMS42LDAtMjIuNywyLjItMzIuMiwzLjgtMTIuNSwyLTI0LjQsNC42LTM1LjksNy44LTUuNywxLjYtMTAuNCwyLjktMTQuMSwzLjktNC42LDEuMi05LjMsMi43LTEzLjksNC4zLTI0LjksOC42LTQ2LjMsMTcuNy02NC4zLDI3LjMtMTUuMiw4LjEtMjksMTYuNC00MS42LDI0LjktNCwyLjctNi4zLDQuMy02LjksNC42WiIvPgogIDxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik01MjguMywxODIuOWMuNy42LjgsMS43LjIsMi40LDAsLjEtLjIuMi0uMy4zLTEsLjctMS44LDEuNy0yLjMsMy0uMy44LTEuMiwxLjItMiwuOC0uMSwwLS4zLS4xLS40LS4yLTMuMi0yLjctNi45LTUuOC0xMS4yLTkuNC01LjYtNC42LTkuNC03LjYtMTEuNC05LjEtOC41LTYuMi0xOC4xLTEyLjUtMjktMTktNS41LTMuMy0xMi42LTYuNy0xOS0xMC4yLTMuOC0yLjEtNi42LTMuNS04LjUtNC4yLTQuNC0xLjgtNy43LTMuNi0xMS41LTUtNC4yLTEuNS04LjktMy40LTE0LjEtNS41LTMuMi0xLjMtMjAuNi03LjgtMjUuOC04LjYtMS0uMi0xLjctMS4xLTEuNi0yLjIsMCwwLDAsMCwwLDBsLjktNS4yYy4yLTEsMS4xLTEuNywyLjEtMS41LDAsMCwuMSwwLC4yLDAsMi43LjcsNC4yLDEuMSw0LjQsMS4yLDUuNSwyLjIsMTEuOSwzLjYsMTgsNS44LDkuMiwzLjIsMTguNiw3LDI4LjIsMTEuMywyLC45LDcuNywzLjcsMTcuMSw4LjQsOC44LDQuNCwxNC4zLDguMiwyMi42LDEyLjksOC40LDQuOCwxNS40LDEwLjQsMjUuMiwxNy41LDEuOSwxLjQsNi43LDUuNCwxNC4yLDEyLjIsMS42LDEuNCwyLjcsMy4xLDQuMSw0LjRaIi8+CiAgPHBhdGggY2xhc3M9InN0MCIgZD0iTTM3OS4zLDEzMC45Yy0uMS0uMSwwLS4zLDAtLjRsNi41LTYuNGMwLDAsLjIsMCwuMywwLDAsMCwwLDAsMCwwLDIwLjksMjIsMzguNSw0Ni44LDUyLjcsNzQuMSw0LjksOS41LDguNCwxNi44LDEwLjUsMjEuOCwyLjgsNyw1LjUsMTIsOCwxOC45LDcuNiwyMC44LDEzLjQsNDAuMSwxNy41LDYxLjksNS4xLDI2LjksNi40LDU0LDMuOSw4MS4yLDAsMCwwLDAtLjEsMCwwLDAsMCwwLDAsMGwtOC45LTEuNWMtLjIsMC0uNC0uMy0uNC0uNS43LTkuNSwxLjEtMTQuOSwxLjEtMTYuNC4yLTIxLjUtMS40LTQxLjMtNC44LTU5LjMtNy42LTM5LjUtMjEuMy03Ni44LTQxLjItMTExLjktOS4zLTE2LjMtMjAuMi0zMi4yLTMyLjgtNDcuOC0zLjktNC44LTguMy05LjItMTIuNC0xNFoiLz4KICA8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMjg3LjUsMjAwLjdjLTE2LjksMjMuNi0zMi40LDQ4LjMtNDYuNSw3My43LDAsLjEtLjMuMi0uNC4xbC02LjktNGMtLjItLjEtLjMtLjQtLjItLjUsMCwwLDAsMCwwLDAsMTEuNS0yMC45LDI0LjItNDEuNiwzOC4xLTYyLjEsNC44LTcuMSw3LjYtMTEuMiw4LjUtMTIuNS45LTEuMiwzLjktNS4zLDkuMS0xMi4xLDE0LjktMTkuNywzMC41LTM4LjQsNDYuNi01NiwuMS0uMi40LS4yLjYsMCwwLDAsMCwwLDAsMGw2LDUuM2MuMS4xLjEuMywwLC40LTE5LjUsMjEuNS0zOCw0NC4xLTU0LjksNjcuN1oiLz4KICA8ZWxsaXBzZSBjbGFzcz0ic3QwIiBjeD0iMjkuOSIgY3k9IjE2NC4zIiByeD0iMTkuOCIgcnk9IjIwLjEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0xMzQuNyAxOTMpIHJvdGF0ZSgtODkuNikiLz4KICA8cmVjdCBjbGFzcz0ic3QwIiB4PSI0Ni43IiB5PSIxNzUuNCIgd2lkdGg9IjkiIGhlaWdodD0iMTIuOCIgcng9Ii40IiByeT0iLjQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0xMjEuOSAxMDYuMykgcm90YXRlKC01MC43KSIvPgogIDxlbGxpcHNlIGNsYXNzPSJzdDMiIGN4PSI4My40IiBjeT0iMjA4LjIiIHJ4PSIyOC40IiByeT0iMjguMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTEzOS42IDIzMS44KSByb3RhdGUoLTc0LjIpIi8+CiAgPGVsbGlwc2UgY2xhc3M9InN0MiIgY3g9IjU1MS4yIiBjeT0iMjA4LjIiIHJ4PSIyMi43IiByeT0iMjMuMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTI0LjEgODAuNykgcm90YXRlKC04LjIpIi8+CiAgPHBhdGggY2xhc3M9InN0MCIgZD0iTTE0LjcsMzAzLjFjLjcsNy4yLDIsMTQuNywzLjksMjIuNywyLjQsMTQsNi4zLDI3LjcsMTEuOCw0MS4yLDMuMSw3LjYsNi4xLDE1LjcsOS43LDIyLjUsMi43LDUuMSw0LjgsMTAsOC4xLDE1LjcsNi4xLDEwLjcsMTIuNCwyMC40LDE4LjksMjkuMS4yLjIsMy4zLDQuNiw0LjgsNi42LDQuNCw1LjksNy4xLDkuMyw4LjEsMTAuMyw0LjUsNC40LDguNCw4LjUsMTEuOCwxMi4xLDUuOSw2LjQsMTMsMTEuOCwxOS43LDE3LjUsOC43LDcuNSwxNS45LDEyLDI1LDE4LjMsMy42LDIuNSw3LjEsNC43LDEwLjUsNi41LDkuNCw1LjMsMTksMTAuMiwyOC44LDE0LjYuMiwwLC40LDAsLjUtLjFzMC0uNC0uMS0uNWgwYy05LjctNy4zLTE4LjgtMTMuOC0yNy41LTIyLjYtMi45LTIuOS03LjUtNi0xMC43LTkuNi0xMS42LTEzLjEtMTgtMjAuMy0yNS43LTMyLjItLjMtLjUtLjktLjctMS41LS41LTguMiwzLjMtMTguNSwyLjMtMjUuMy0zLjQtMTMuNi0xMS40LTEyLjYtMzEuOSwyLjMtNDEuNi40LS4zLjYtLjkuNS0xLjQtMi42LTcuNS00LjUtMTIuOS02LjQtMjAuNS03LjItMjguMy0xMS4xLTU2LjktMTEuNy04NS44LS40LTE5LjguNy0zOS4zLDMuMy01OC40LDAsMCwuMS0uMi4yLS4xLDAsMCwwLDAsMCwwbDksMS41Yy4yLDAsLjQuMi4zLjUtMS40LDEwLjctMi4yLDIwLjMtMi41LDI4LjYtLjUsMTIuOC0uNiwyNC45LS4yLDM2LjIuNSwxNSwyLjIsMzEuMSw1LjEsNDguMiwxLjgsMTAuNyw0LjcsMjEsNy4zLDMyLDEuMSw0LjcsMy4zLDkuOSw0LjYsMTQuMywwLC4zLjQuNS43LjUsOC40LS43LDE1LjMsMS41LDIwLjgsNi42LDUuMyw0LjksOC4xLDExLDguNiwxOC4zLjQsNi45LTIsMTMuMS03LjIsMTguOC0uMi4yLS4yLjUsMCwuNywxNi4yLDIzLjIsMzUuOSw0My4xLDU5LjIsNTkuNmw3LjcsNS4yYy4yLjIuNS4yLjguMi41LDAsLjgtLjEsMS4xLS4zLDAsLjIsMCwuNC4yLjYsMCwuMS4yLjMuNS40LDEzLjIsNy4zLDI1LjgsMTIuOSwzNy44LDE2LjcsMjYsOC4yLDU0LjcsMTAuNiw4Mi4xLDYuOCwzNC42LTQuOCw2NS43LTE4LDkzLjMtMzkuOCwxNy4zLTEzLjYsMzIuMy0yOS44LDQ1LTQ4LjQuMS0uMi4zLS4yLjUtLjFsOC44LDMuNmMuMSwwLC4yLjIuMS4zLDAsMCwwLDAsMCwwLTcuMywxMC4xLTE0LjksMTkuNy0yMywyOC42LTEuMSwxLjMtNS4zLDUuMy0xMi41LDEyLjItNC4zLDQuMS04LjYsNy45LTEzLjEsMTEuNS0xMC4zLDguMS0yMS4xLDE1LjEtMzIuMiwyMC45LS4yLDAtLjIuMy0uMi41LDAsMCwwLDAsMCwwbC4yLjNjMCwuMS4zLjIuNC4xLDE2LjItNS43LDMwLjctMTIuMiw0My41LTE5LjQsMTQuNi04LjIsMjUuOS0xNS40LDM0LTIxLjgsMTIuOC0xMC4xLDIwLjktMTcsMjQuMy0yMC43LDQuOS01LjMsMTMuOC0xMy44LDE5LjMtMjEsNS4zLTcsNy45LTEwLjUsOC0xMC42LDguNy0xMS43LDE2LjQtMjMuOCwyMy0zNi4zLDMuOC03LjMsOS43LTE5LjUsMTMuNS0yOS42LDguMi0yMS43LDEzLjYtNDQuMywxNS45LTY3LjguNy03LjEsMS0xNC41LjktMjIuNCwwLS4yLS4xLS4zLS4zLS4zLDAsMC0uMiwwLS4yLjEtLjIuMi0uMy41LS40LDEtMy41LDE2LjMtOS4xLDMyLjItMTYuOCw0Ny44LTMuNSw3LjEtNy41LDE1LTExLjcsMjEuOC02LjgsMTEuMS0xMi40LDE5LjYtMTYuNywyNS40LTIuNCwzLjMtNy43LDkuOS0xNS45LDE5LjktLjIuMy0uNi4zLS45LDAsMCwwLDAsMC0uMS0uMS0xLjYtMi4zLTMuNS00LjItNS44LTUuOC0uMy0uMi0uNC0uNy0uMi0xLDAsMCwwLDAsMCwwLDQuMi00LjcsOC4xLTguOCwxMi4xLTE0LjMsNC43LTYuNSw3LjMtMTAuMSw3LjgtMTAuOSw5LjUtMTMuOCwxNy42LTI4LjEsMjQuNC00Mi45LDktMTkuNSwxNC42LTM4LjUsMTcuNS01OC42LjgtNS40LDEuMS0xMy41LjktMjQuMSwwLS4zLjItLjYuNi0uNiw0LjUtLjUsOC45LTIsMTMuMS00LjMuMy0uMi43LDAsLjkuMywwLDAsMCwuMiwwLC4yLjQsNC40LjgsNy45LDEuMiwxMC4zLDcuMyw0NS4yLDIsOTMuOC0xNC44LDEzNi40LTMuNCw4LjctNS4yLDEzLjctOC41LDIwLjMtNi45LDEzLjQtMTEuOSwyMi42LTE1LDI3LjYtMTAuOCwxNy40LTIyLjksMzMtMzYuMyw0Ni43LS44LjgtMy4zLDMuNC03LjYsNy45LTIuOSwzLTUuNiw1LjYtNy45LDcuNi0xMS42LDEwLTIxLjQsMTcuOC0yOS4zLDIzLjItNjMuMyw0My40LTE0MS42LDYxLjEtMjE3LjUsNDUuMy00OC44LTEwLjEtOTQuNC0zMi40LTEzMi02NC40LTQuNi0zLjktMTIuMS0xMS4xLTIyLjUtMjEuNi01LjctNS44LTEwLTExLjYtMTUuNy0xOC4xLTEuNy0yLTMuOC00LjctNi4yLTcuOS0xMS40LTE1LjUtMjAuOC0zMS4xLTI4LjItNDYuNy03LjMtMTUuNS0xMy41LTMyLjYtMTguNS01MS4yLTMuMy0xMi41LTUuNC0yNS45LTctMzkuMy0uNi00LjktMS0xMi44LTEuNC0yMy43LS45LTMzLjEsNC4xLTY1LjEsMTUuMS05NiwwLS4yLjItLjIuNC0uMiwwLDAsMCwwLDAsMCwzLjMsMS43LDYuOCwyLjcsMTAuNCwzLjEuMywwLC41LjMuNS42LDAsMCwwLDAsMCwuMS0yLjEsNi0zLjksMTEuMi01LjUsMTcuNS0yLjUsMTAuMS00LjQsMjAuMy01LjgsMzAuOC0yLjgsMjAuNS0zLDQxLjEtLjUsNjJaIi8+CiAgPHBhdGggY2xhc3M9InN0MSIgZD0iTTQ1OC41LDIyMS45Yy0uMy0uOS4yLTIsMS4yLTIuMywwLDAsLjEsMCwuMiwwLDMuOS0uOCw5LjItMS45LDE2LTMuMSw0LS43LDI0LjYtNCwzMS4zLTQuOCw0LjItLjUsOC4yLTEuMSwxMi4yLTEuOS41LDAsLjkuMiwxLC43LDAsMCwwLDAsMCwwbC45LDYuN2MwLC40LS4yLjgtLjcuOS01LjguOC0xOS40LDMuMS00MC43LDYuOC00LjcuOC0xMC4zLDIuMS0xNi45LDMuNi0xLjMuMS0yLjUtLjYtMi45LTEuOWwtMS41LTQuOFoiLz4KICA8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMTEyLjMsMjMzYy0uNy0uNS0uOS0xLjUtLjUtMi4yLDAsMCwwLDAsMCwwbDIuNy00LjFjLjctMS4xLDEuNS0xLjksMS42LTEuOGw4Miw1NC4zYy4yLDAtLjMsMS4xLTEuMSwyLjIsMCwwLDAsMCwwLDBsLTIuNyw0LjFjLS41LjctMS41LjktMi4yLjRsLTc5LjgtNTIuOFoiLz4KICA8cGF0aCBjbGFzcz0ic3QxIiBkPSJNMzQ0LjUsMjU5LjJjMCwwLS4yLDAtLjMsMC0yMS40LDYuNS00My41LDE0LjEtNjYuMywyMi42LTksMy40LTE2LjIsNi4zLTIxLjYsOC43LS44LjQtMS43LDAtMi4xLS44LDAsMCwwLS4xLDAtLjJsLTEuNy01LjJjLS4zLTEuMS4yLTIuMiwxLjMtMi41LDYuNS0yLjEsMTIuMi00LjMsMTcuMy02LjUsNS42LTIuNCwxMS4zLTQuNywxNy4yLTYuOCwxOC4yLTYuNCwzNi0xMi42LDUzLjYtMTguMSwxNy42LTUuNSwzNS43LTEwLjUsNTQuNC0xNS43LDYtMS43LDI5LjMtNi44LDM1LjgtOC44LDEuMS0uMywyLjIuMywyLjUsMS4zbDEuNiw1LjJjLjMuOC0uMiwxLjctMS4xLDIsMCwwLS4xLDAtLjIsMC01LjgsMS4xLTEzLjQsMi44LTIyLjcsNS4xLTIzLjYsNi00Ni4xLDEyLjQtNjcuNCwxOS4yLS4xLDAtLjIsMC0uMywwWiIvPgogIDxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik0xOC42LDMyNS44Yy0xLjktNy45LTMuMS0xNS41LTMuOS0yMi43bDcuOC0yMC42YzAsMCwwLS4xLDAtLjIsMi0zLjYsMy41LTYuOSw0LjctOS45LDEuNy00LjUsNC4yLTgsNi42LTEyLjYsMi41LTQuNyw1LjItOS4xLDguMi0xMy4xLDUuMi02LjksNy41LTEwLjYsMTIuMy0xNi41LjItLjIuNS0uMy44LDAsMCwwLDAsMCwwLDBsNSw2LjVjLjIuMy4yLjcsMCwxLTIuNywzLTUsNS44LTYuNyw4LjctNSw4LTExLDE1LjktMTQuNiwyMy01LjYsMTEuMy0xMC40LDIyLjktMTQuNCwzNS0uNywyLTEuNiw1LjYtMi44LDEwLjctLjgsMy41LTEuOCw3LTMsMTAuNloiLz4KICA8Y2lyY2xlIGNsYXNzPSJzdDMiIGN4PSIyMjEuOCIgY3k9IjI5Ny42IiByPSIyNy4zIi8+CiAgPHBhdGggY2xhc3M9InN0MCIgZD0iTTM0My42LDM1Ny40YzMwLjYsMTQuOSw2MS4zLDI4LjksOTIuOSw0MS42LjEsMCwuMi4yLjEuMywwLDAsMCwwLDAsMGwtMy4xLDcuNmMwLC4yLS4zLjMtLjUuMiwwLDAsMCwwLDAsMC0yLjUtMS4xLTUuMi0yLjItOC0zLjMtMjguNC0xMS42LTU2LjktMjQuMy04NS40LTM4LjItMjguNS0xMy45LTU2LjEtMjguNC04Mi44LTQzLjYtMi42LTEuNS01LjItMi45LTcuNS00LjItLjIsMC0uMi0uMy0uMS0uNSwwLDAsMCwwLDAsMGw0LTcuMmMwLS4xLjItLjIuMy0uMWgwYzI5LjUsMTcsNTkuNSwzMi41LDkwLjEsNDcuNFoiLz4KICA8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMTU4LjUsMzY0LjdjLTEzLjYsMTQuOC0yNi4yLDMwLjYtMzguMSw0Ni41LS4xLjItLjQuMi0uNiwwLDAsMCwwLDAsMCwwbC02LTQuOGMtLjMtLjItLjMtLjYtLjEtLjksMTEuOS0xNiwyNC44LTMxLjYsMzguNi00Ni42LDEzLjgtMTUuMSwyOC4yLTI5LjIsNDMuMS00Mi41LjMtLjIuNy0uMi45LDBsNS4zLDUuNmMuMi4yLjIuNSwwLC42LDAsMCwwLDAsMCwwLTE0LjgsMTMuMi0yOS41LDI3LjItNDMsNDJaIi8+CiAgPHBhdGggY2xhc3M9InN0MyIgZD0iTTIxNC41LDMzMC41bC03LjQtMy4xczAsMCwwLDBjMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDBzMCwwLDAsMGMwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMCwwLDAsMGwtMTEsMzNjLTYuOSwyMS42LTExLjksNDMuNy0xNSw2Ni4xLTEuMSw3LjYtMS4zLDEzLjgtMi4xLDIwLjctLjUsNC41LS44LDkuNy0uOCwxNS41LS4yLDE1LjMuMywzMC44LDEuNCw0Ni40bDcuNyw1LjJjLjIuMi41LjIuOC4yLjUsMCwuOC0uMSwxLjEtLjMtLjQtOC45LTEuOC0xOC44LTIuMS0yNi40LTEuMS0yNC42LjQtNDguOCw0LjctNzIuNiwzLTE2LjYsNy4xLTMzLjYsMTIuNC01MWwxMS4xLTMzLjZjMC0uMSwwLS4yLS4xLS4zWiIvPgogIDxjaXJjbGUgY2xhc3M9InN0MyIgY3g9IjQ2Ni44IiBjeT0iNDE4LjEiIHI9IjI4LjgiLz4KICA8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMzE1LjUsNDcyLjRjLTQwLjcsNS40LTgxLjcsNC40LTEyMy4xLTMtLjUsMC0uOC0uNS0uNy0xbC43LTcuNWMwLS4zLjMtLjUuNi0uNSwwLDAsMCwwLDAsMCw0MC42LDcsODEsNy44LDEyMS4zLDIuNSw0MC4yLTUuNCw3OS0xNi44LDExNi40LTM0LjIuMy0uMS42LDAsLjcuMywwLDAsMCwwLDAsMGwyLjcsN2MuMi40LDAsLjktLjUsMS4xLTM4LDE4LTc3LjQsMjkuNy0xMTgsMzUuMVoiLz4KICA8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMTI4LjgsNDUxLjdjLS4xLDAtLjItLjItLjEtLjMsMCwwLDAsMCwwLDBsNC4zLTcuNWMuMS0uMi40LS4zLjYtLjIsMTIuMiw0LjcsMjQuNCw4LjYsMzYuNCwxMS44LjIsMCwuNC4zLjQuNWwtLjgsNy45YzAsLjItLjIuMy0uNC4zLDAsMCwwLDAsMCwwLTEzLjgtMy40LTI3LjMtNy41LTQwLjUtMTIuNFoiLz4KPC9zdmc+",
       "altText": "Check Networks"
     },
-    "version": "2.0.0-pre.8",
+    "version": "2.0.0-pre.9",
     "license": {
       "name": "Check Networks API Terms",
       "url": "https://help.checknetworks.tools/api/terms/"
@@ -116,7 +116,7 @@
     },
     {
       "name": "Network Outages",
-      "description": "Check Networks outages affecting your services, from our outage register.\n\n**Webhooks:** outages opening, changing and closing send [Network Outages events](#tag/Webhook-Events-Outages)."
+      "description": "Check Networks outages affecting your services, from our outage register,\nand the potential service degradations at your points of interconnect.\n\n**Webhooks:** outages opening, changing and closing send [Network Outages events](#tag/Webhook-Events-Outages)."
     },
     {
       "name": "Webhooks",
@@ -408,6 +408,10 @@
     {
       "name": "Xero",
       "description": "Your own Xero organisation, which your end-user invoices, credit notes\nand payments are sent to. Connecting and disconnecting stay in the\nportal, as they need a browser sign-in to Xero."
+    },
+    {
+      "name": "PSA",
+      "description": "Your PSA (professional services automation), one at a time, which your\nend users' invoices and credit notes are sent to, for it to bill them\nor as a copy. Connecting and disconnecting stay in the portal, at\nCompany Settings → Integrations, as they hand over the PSA's\ncredentials."
     },
     {
       "name": "End Users",
@@ -10099,7 +10103,7 @@
       ],
       "get": {
         "summary": "Qualify a premises on whichever network serves it",
-        "description": "Returns one carrier-neutral qualification document. An NBN Location ID runs the NBN single-site qualification plus an Enterprise Ethernet check. An Opticomm Property ID runs the Opticomm qualification. Where the premises also has an NBN footprint, it runs the Enterprise Ethernet check against that footprint too. The carrier-shape endpoints under /nbn/service_qualification and /opticomm/service_qualification stay available for the fuller per-carrier documents.\n\nThe Service Transfer parameters apply to NBN locations only. Sending either with an Opticomm Property ID is rejected with a 422 naming the field.",
+        "description": "Returns one carrier-neutral qualification document. An NBN Location ID runs the NBN single-site qualification plus an Enterprise Ethernet check. An Opticomm Property ID runs the Opticomm qualification. Where the premises also has an NBN footprint, it runs the Enterprise Ethernet check against that footprint too. The carrier-shape endpoints under /nbn/service_qualification and /opticomm/service_qualification stay available for the fuller per-carrier documents.\n\nA key that also holds `billing:read` gets your price on each of the `availablePlans`, so you can show what a site can have and what it costs from this one call.\n\nThe Service Transfer parameters apply to NBN locations only. Sending either with an Opticomm Property ID is rejected with a 422 naming the field.",
         "operationId": "get_data_service_qualification",
         "security": [
           {
@@ -12015,12 +12019,6 @@
     },
     "/nbn/diagnostics/ovc/service_test": {
       "post": {
-        "x-badges": [
-          {
-            "name": "Coming Soon",
-            "color": "#f59e0b"
-          }
-        ],
         "security": [
           {
             "OAuth2": [
@@ -12065,19 +12063,19 @@
           "500": {
             "$ref": "#/components/responses/InternalServerError"
           },
-          "501": {
-            "$ref": "#/components/responses/NotImplemented"
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
           },
           "503": {
             "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
         "summary": "Request nbn™ run a test for an Enterprise Ethernet (OVC #)",
-        "description": "**🚧 Coming Soon — not yet available.**\n\n>**Required Scope(s):** data:update\n\nYou can build your systems against this API before the official release.\nTo try a call without reaching the carrier, use the [sandbox](https://api.checknetworks.tools/docs/start/sandbox/).\n",
+        "description": ">**Required Scope(s):** data:update\n\nLimit: 30 per minute for the account (carrier write).\n\nAsks nbn™ to run a diagnostic test against an Enterprise Ethernet\nservice, by its OVC. The OVC must be one of your own Enterprise Ethernet\nservices: any other reference answers 404. Get the results from the\n/diagnostics/{testRef} endpoint. You do not need to poll. A webhook\nsubscribed to `diagnostic.completed` gets the result when the test\nfinishes.\n\nEvery request here reaches nbn™. An EE UNI-E Port Reset drops the end\nuser's service while it runs, and an EE Loopback or an EE NPT Statistical\nputs test traffic on it.\n",
         "operationId": "post_service_test_ovc",
         "parameters": [
           {
-            "$ref": "#/components/parameters/IdempotencyKeyOptional"
+            "$ref": "#/components/parameters/IdempotencyKeyRequired"
           }
         ],
         "requestBody": {
@@ -13153,7 +13151,7 @@
       },
       "post": {
         "summary": "Create a Delayed Order",
-        "description": "Limit: 30 per minute for the account (carrier write).\n\nPlaces an nbn Connect order and holds it until `submitTimestamp`. Nothing\nis sent to the carrier until then.\n\nThe order fields are those of the Product Order for the location's access\ntechnology (NFAS, NHAS, NCAS or NWAS). Send an NTD (`ntdId`) for fibre,\nHFC and fixed wireless. Send a copper pair (`copperPairId`) for copper.\nAdd the options that technology takes. Find the selectable SKUs first with\nthe Product Qualification APIs. A Delayed Order takes no transfer, so we\ndo not read the transfer fields.\n\n**An order a technician attends is placed now, not held.** An order that\nneeds an install appointment is scheduled by that appointment. That means\na new NTD, or a copper pair a technician attends. Reserve a slot on the\nday you want with `POST /nbn/appointments/reserve`. Then send its\n`appointmentId`. We check it as the Product Order checks it.\n\nWe then place the order with nbn at once, with that appointment, so the\nslot is locked in. You do not need `submitTimestamp`, and we do not read it.\nThe 201 answers `status` `Submitted` with the carrier's `orderId` and the\n`appointmentId`. The order is not held, and it is not listed among your\nDelayed Orders. You can schedule it as far ahead as nbn offers\nappointments.\n\nTo change its day, move the appointment with\n`PATCH /nbn/appointments/appointment/{appointmentId}/reschedule`. The\nreschedule route here answers 409 `placed_with_appointment`.\n\nTo cancel it, send `DELETE /nbn/orders/delayed/{delayedOrderRef}`. It\nanswers 202. nbn takes no withdraw call from us, so our team withdraws\nthe order with nbn and lets you know.\n\nWithout an `appointmentId`, such an order is refused with a 422. The\nviolation is `appointment_required` on `appointmentId`, and its message\nsays to reserve an appointment and send it.\n\n**A Fibre Uplift** is scheduled the same way. Send these:\n\n- `fibreUplift` `true`.\n- An uplift plan: a `bandwidthProductSku` ending `-UPL`.\n- The `appointmentId` of a slot reserved with `alternativeTechnology`\n  `Fibre`.\n\nDo not send `ntdId`, `unidPortId` or `copperPairId`. nbn installs a new\nNTD. We place it as an NFAS order at once, where the location's\nqualification says `upliftAvailable` and nbn's own uplift qualification,\nread again then, still offers it. Otherwise it is a 422. Any other plan on\nan uplift, or an uplift plan on any other order, is a 422 too. A 12-month\nterm applies.\n\nThe order records the location's own access technology. We read it from\nthe location's qualification when the order is held, as a Connect does. A\nlocation with no technology that can be ordered is a 422. A qualification\nthat cannot be read is a 502.\n\nWe build and check the order for that technology as its Product Order is\nchecked, when it is held. HFC uses port 1. Copper takes the pair and its\noptions. We refuse an order the Product Order would refuse with the same\n422 and its `violations`. That includes an NTD or pair the location does\nnot have, an installation workforce or delivery details the location's\nService Class does not allow, and a phone service on a pair that has none.\n\nWhether a UNI-D port is free, and whether the location still offers the\nbandwidth and SLA, are checked when we send the order, as they can change\nbefore then.\n\nThe order takes the end user and the add-ons as `POST /data/orders` does.\nIf you leave `addons` out, we attach the plan's default add-ons. A list\nattaches exactly that list. An empty list attaches none. Add-ons start\nbilling when the carrier accepts the order, once it is sent.\n\nYou can reschedule a Delayed Order, submit it immediately, or cancel it at\nno cost, any time before submission.\n\nA location that already has an open order on your account is refused with\na 409. An open order is draft, delayed, submitted or in progress. A hold\nnever makes a second order for the same premises. We run the check again\nat the submit time. A clash then holds the order for you (see\n`order.delayed`).\n",
+        "description": "Limit: 30 per minute for the account (carrier write).\n\nPlaces an nbn Connect order and holds it until `submitTimestamp`. Nothing\nis sent to the carrier until then.\n\nThe order fields are those of the Product Order for the location's access\ntechnology (NFAS, NHAS, NCAS or NWAS). Send an NTD (`ntdId`) for fibre,\nHFC and fixed wireless. Send a copper pair (`copperPairId`) for copper.\nAdd the options that technology takes. Find the selectable SKUs first with\nthe Product Qualification APIs. A Delayed Order takes no transfer, so we\ndo not read the transfer fields.\n\n**An order a technician attends is placed now, not held.** An order that\nneeds an install appointment is scheduled by that appointment. That means\na new NTD, or a copper pair a technician attends. Reserve a slot on the\nday you want with `POST /nbn/appointments/reserve`. Then send its\n`appointmentId`. We check it as the Product Order checks it.\n\nWe then place the order with nbn at once, with that appointment, so the\nslot is locked in. You do not need `submitTimestamp`, and we do not read it.\nThe 201 answers `status` `Submitted` with the carrier's `orderId` and the\n`appointmentId`. The order is not held, and it is not listed among your\nDelayed Orders. You can schedule it as far ahead as nbn offers\nappointments.\n\nTo change its day, move the appointment with\n`PATCH /nbn/appointments/appointment/{appointmentId}/reschedule`. The\nreschedule route here answers 409 `placed_with_appointment`.\n\nTo cancel it, send `DELETE /nbn/orders/delayed/{delayedOrderRef}`. It\nanswers 202. nbn takes no withdraw call from us, so our team withdraws\nthe order with nbn and lets you know.\n\nWithout an `appointmentId`, such an order is refused with a 422. The\nviolation is `appointment_required` on `appointmentId`, and its message\nsays to reserve an appointment and send it.\n\n**A Fibre Uplift** is scheduled the same way. Send these:\n\n- `fibreUplift` `true`.\n- An uplift plan: a `bandwidthProductSku` ending `-UPL`.\n- The `appointmentId` of a slot reserved with `alternativeTechnology`\n  `Fibre`.\n\nDo not send `ntdId`, `unidPortId` or `copperPairId`. nbn installs a new\nNTD, of the `ntdType` you send, if any. We place it as an NFAS order at once, where the location's\nqualification says `upliftAvailable` and nbn's own uplift qualification,\nread again then, still offers it. Otherwise it is a 422. Any other plan on\nan uplift, or an uplift plan on any other order, is a 422 too. A 12-month\nterm applies.\n\nThe order records the location's own access technology. We read it from\nthe location's qualification when the order is held, as a Connect does. A\nlocation with no technology that can be ordered is a 422. A qualification\nthat cannot be read is a 502.\n\nWe build and check the order for that technology as its Product Order is\nchecked, when it is held. HFC uses port 1. Copper takes the pair and its\noptions. We refuse an order the Product Order would refuse with the same\n422 and its `violations`. That includes an NTD or pair the location does\nnot have, an installation workforce or delivery details the location's\nService Class does not allow, and a phone service on a pair that has none.\n\nWhether a UNI-D port is free, and whether the location still offers the\nbandwidth and SLA, are checked when we send the order, as they can change\nbefore then.\n\nThe order takes the end user and the add-ons as `POST /data/orders` does.\nIf you leave `addons` out, we attach the plan's default add-ons. A list\nattaches exactly that list. An empty list attaches none. Add-ons start\nbilling when the carrier accepts the order, once it is sent.\n\nYou can reschedule a Delayed Order, submit it immediately, or cancel it at\nno cost, any time before submission.\n\nA location that already has an open order on your account is refused with\na 409. An open order is draft, delayed, submitted or in progress. A hold\nnever makes a second order for the same premises. We run the check again\nat the submit time. A clash then holds the order for you (see\n`order.delayed`).\n",
         "operationId": "post_delayed_order",
         "parameters": [
           {
@@ -13212,6 +13210,9 @@
                           },
                           "appointmentId": {
                             "$ref": "#/components/schemas/appointmentId"
+                          },
+                          "ntdType": {
+                            "$ref": "#/components/schemas/ntdType"
                           },
                           "fibreUplift": {
                             "type": "boolean",
@@ -14260,7 +14261,7 @@
     "/nbn/orders/products/nfas": {
       "post": {
         "summary": "Submit an Order to NBN for a NFAS Product",
-        "description": "Places an order with nbn for an NFAS product. NFAS products include Fibre\nand FTTP.\n\nLimit: 30 per minute for the account (carrier write).\n\nRun the Service Qualification API first. The Service Class, the NTDs at\nthe premises and the UNI-D port status decide which fields the order\nneeds.\n\nA successful submission answers \"Acknowledged\". Check the order's status\non the Order Details.\n\nIf nbn cannot accept the order as we sent it, the answer is still a\nsuccess. The `state` is \"PendingReview\" and the order's PND is its `id`.\nThe fault is ours, and we correct and resubmit the order. Poll the PND on\nthe Order Details. A genuine refusal from nbn, such as informed consent not\nevidenced or no NTD capacity, is a 422 instead.\n\nTo hear when the order is \"Accepted\", \"Complete\" or \"Rejected\", register a\ncallback URL with the Callbacks API.\n\n## Validation\n\nAn order is one of four things.\n\n- A new install: `ntdId` \"NEW\" with a \"Standard Install\" `appointmentId`.\n- A spare port on an installed NTD: send `ntdId`, and optionally\n  `unidPortId`.\n- A Service Transfer: add `transferType`, `serviceRef` and\n  `customerAuthorityDate`.\n- A Connect Outstanding: as a transfer, but without `serviceRef`, as the\n  previous occupant's AVC is unknown.\n\nA transfer that moves to a different UNI-D Port without downtime adds\n`overlapPeriod` \"4\" and `fromPortId`.\n\nWe check the order against the Service Qualification for the Location\nbefore we send it to nbn. A mistake comes straight back as a 422 with the\nreason, and no order is created at nbn. The reasons are:\n\n - `location_not_serviceable` the Location cannot take a service\n - `wrong_access_technology` the Location is not FTTP — use the order endpoint for its access technology\n - `ntd_id_required` supply an NTD ID or \"NEW\"\n - `ntd_must_be_new` Service Class 1 or 2 has no NTD installed yet, so `ntdId` must be \"NEW\"\n - `unknown_ntd` no such NTD at this Location\n - `appointment_required` a new NTD needs a \"Standard Install\" appointment\n - `appointment_not_allowed` an installed NTD needs no technician\n - `unknown_port` no such UNI-D Port on that NTD\n - `port_not_free` the Port carries a service — transfer it, or choose a free Port\n - `port_not_in_use` a transfer needs the Port the existing service is on\n - `no_free_port` the NTD is full — order an additional NTD with `ntdId` \"NEW\"\n - `transfer_type_invalid` / `transfer_type_unsupported` see the `transferType` field for the accepted values\n - `unid_port_required_for_transfer` a transfer must name the Port\n - `service_ref_required` / `service_ref_not_allowed` only a Service Transfer names the AVC being taken over\n - `avc_mismatch` nbn does not report that AVC on that Port — check both\n - `authority_date_required` / `authority_date_invalid` / `authority_date_in_future` / `authority_date_expired` the Customer Authority must be dated within the last 45 calendar days\n - `overlap_requires_service_transfer` / `overlap_period_invalid` / `overlap_period_required` the overlap applies only to a Service Transfer\n - `from_port_required` / `from_port_same_as_target` / `unknown_from_port` / `from_port_not_in_use` an overlap moves the service between two different Ports\n - `bandwidth_sku_required` / `bandwidth_sku_not_eligible` / `sla_sku_not_eligible` use the Product Qualification APIs for the selectable options\n - `order_reference_required` / `order_reference_invalid` up to 35 characters of letters, numbers, underscores, hyphens and periods\n - `informed_consent_required` confirm the End User has given Informed Consent\n - `vlan_mode_invalid` / `uni_vlan_id_required` / `uni_vlan_id_invalid` / `uni_vlan_id_not_allowed` `uniVlanId` applies only when `vlanMode` is \"Tagged\"\n",
+        "description": "Places an order with nbn for an NFAS product. NFAS products include Fibre\nand FTTP.\n\nLimit: 30 per minute for the account (carrier write).\n\nRun the Service Qualification API first. The Service Class, the NTDs at\nthe premises and the UNI-D port status decide which fields the order\nneeds.\n\nA successful submission answers \"Acknowledged\". Check the order's status\non the Order Details.\n\nIf nbn cannot accept the order as we sent it, the answer is still a\nsuccess. The `state` is \"PendingReview\" and the order's PND is its `id`.\nThe fault is ours, and we correct and resubmit the order. Poll the PND on\nthe Order Details. A genuine refusal from nbn, such as informed consent not\nevidenced or no NTD capacity, is a 422 instead.\n\nTo hear when the order is \"Accepted\", \"Complete\" or \"Rejected\", register a\ncallback URL with the Callbacks API.\n\n## Validation\n\nAn order is one of four things.\n\n- A new install: `ntdId` \"NEW\" with a \"Standard Install\" `appointmentId`.\n- A spare port on an installed NTD: send `ntdId`, and optionally\n  `unidPortId`.\n- A Service Transfer: add `transferType`, `serviceRef` and\n  `customerAuthorityDate`.\n- A Connect Outstanding: as a transfer, but without `serviceRef`, as the\n  previous occupant's AVC is unknown.\n\nA transfer that moves to a different UNI-D Port without downtime adds\n`overlapPeriod` \"4\" and `fromPortId`.\n\nWe check the order against the Service Qualification for the Location\nbefore we send it to nbn. A mistake comes straight back as a 422 with the\nreason, and no order is created at nbn. The reasons are:\n\n - `location_not_serviceable` the Location cannot take a service\n - `wrong_access_technology` the Location is not FTTP — use the order endpoint for its access technology\n - `ntd_id_required` supply an NTD ID or \"NEW\"\n - `ntd_must_be_new` Service Class 1 or 2 has no NTD installed yet, so `ntdId` must be \"NEW\"\n - `unknown_ntd` no such NTD at this Location\n - `appointment_required` a new NTD needs a \"Standard Install\" appointment\n - `appointment_not_allowed` an installed NTD needs no technician\n - `unknown_port` no such UNI-D Port on that NTD\n - `port_not_free` the Port carries a service — transfer it, or choose a free Port\n - `port_not_in_use` a transfer needs the Port the existing service is on\n - `no_free_port` the NTD is full — order an additional NTD with `ntdId` \"NEW\"\n - `ntd_type_needs_new_ntd` `ntdType` is for a new NTD only: send `ntdId` \"NEW\", or leave it out\n - `transfer_type_invalid` / `transfer_type_unsupported` see the `transferType` field for the accepted values\n - `unid_port_required_for_transfer` a transfer must name the Port\n - `service_ref_required` / `service_ref_not_allowed` only a Service Transfer names the AVC being taken over\n - `avc_mismatch` nbn does not report that AVC on that Port — check both\n - `authority_date_required` / `authority_date_invalid` / `authority_date_in_future` / `authority_date_expired` the Customer Authority must be dated within the last 45 calendar days\n - `overlap_requires_service_transfer` / `overlap_period_invalid` / `overlap_period_required` the overlap applies only to a Service Transfer\n - `from_port_required` / `from_port_same_as_target` / `unknown_from_port` / `from_port_not_in_use` an overlap moves the service between two different Ports\n - `bandwidth_sku_required` / `bandwidth_sku_not_eligible` / `sla_sku_not_eligible` use the Product Qualification APIs for the selectable options\n - `order_reference_required` / `order_reference_invalid` up to 35 characters of letters, numbers, underscores, hyphens and periods\n - `informed_consent_required` confirm the End User has given Informed Consent\n - `vlan_mode_invalid` / `uni_vlan_id_required` / `uni_vlan_id_invalid` / `uni_vlan_id_not_allowed` `uniVlanId` applies only when `vlanMode` is \"Tagged\"\n",
         "operationId": "post_product_orders_nfas",
         "parameters": [
           {
@@ -14498,18 +14499,12 @@
         }
       ],
       "patch": {
-        "x-badges": [
-          {
-            "name": "Coming Soon",
-            "color": "#f59e0b"
-          }
-        ],
-        "summary": "Submit a Modify Order to change an active NBN Product",
-        "description": "**🚧 Coming Soon — not yet available.**\n",
+        "summary": "Submit a Modify Order to change the speed of an active NBN Product",
+        "description": "Submits a Modify order that changes the speed of one of your active NBN\nservices. It is the same change as POST /data/services/{ref}/speed-change,\nunder the same rules, answered as the carrier's ProductOrder.\n\nLimit: 30 per minute for the account (carrier write).\n\nSend as `productSku` one of the `bandwidthProductSku` values\nGET /data/services/{ref}/speed-change lists for the service. Any other\nvalue is `422`, and so is a service that offers no speed change, with the\nreason.\n\nThe speed is the only attribute a Modify order changes today. The other\nModify attributes are listed below as the carrier has them, each marked\n**Coming Soon**. One sent with a value is `422`, and nothing is changed.\nAn empty, null or false one is ignored.\n\nWe accept the order at once and it completes in the background. The\nservice stays live meanwhile, and the `order.statusChanged` webhook says\nwhen it completes. Billing moves to the new price from the day it\ncompletes, pro-rated. A lower plan inside the contract term has an early\ntermination charge when the change completes.\n",
         "operationId": "patch_modify_product",
         "parameters": [
           {
-            "$ref": "#/components/parameters/IdempotencyKeyOptional"
+            "$ref": "#/components/parameters/IdempotencyKeyRequired"
           }
         ],
         "security": [
@@ -14525,14 +14520,18 @@
             "application/json": {
               "schema": {
                 "type": "object",
+                "required": [
+                  "productSku"
+                ],
                 "properties": {
                   "productSku": {
                     "type": "string",
-                    "description": "(Optional) The SKU of the Bandwidth Product to change to. We\nignore it if empty.\nFor Example: \"NBN-BW-TC4-100_20-FTN\""
+                    "maxLength": 64,
+                    "description": "The SKU of the Bandwidth Product to change to, from\nGET /data/services/{ref}/speed-change.\nFor Example: \"NBN-BW-TC4-L2-100_40-FTP\""
                   },
                   "serviceRestorationSla": {
                     "type": "string",
-                    "description": "(Optional) The SKU of the Service Restoration SLA to change to. We ignore it if empty.\nA Premium or Enhanced SLA costs extra.\nYou cannot set an Enhanced SLA for a (NWAS) Fixed Wireless service, or for a residential-grade bandwidth.\nFor Example: \"NBN-SLA-TC4-STD\""
+                    "description": "**🚧 Coming Soon — not yet available.** A value is `422`.\n(Optional) The SKU of the Service Restoration SLA to change to. We ignore it if empty.\nA Premium or Enhanced SLA costs extra.\nYou cannot set an Enhanced SLA for a (NWAS) Fixed Wireless service, or for a residential-grade bandwidth.\nFor Example: \"NBN-SLA-TC4-STD\""
                   },
                   "stabilityProfile": {
                     "type": "string",
@@ -14542,34 +14541,34 @@
                       "Stable",
                       "Repair"
                     ],
-                    "description": "(Optional, NCAS (FTTN/FTTB) only) The stability profile to use. We ignore it if empty.\nFor Example: \"Stable\""
+                    "description": "**🚧 Coming Soon — not yet available.** A value is `422`.\n(Optional, NCAS (FTTN/FTTB) only) The stability profile to use. We ignore it if empty.\nFor Example: \"Stable\""
                   },
                   "vlanId": {
                     "type": "integer",
-                    "description": "(Optional) Changes the VLAN ID the CPE must supply to the UNI\nPort. It applies to Tagged services only. We ignore it if\nempty.\nFor Example: \"100\""
+                    "description": "**🚧 Coming Soon — not yet available.** A value is `422`.\n\n(Optional) Changes the VLAN ID the CPE must supply to the UNI\nPort. It applies to Tagged services only. We ignore it if\nempty.\nFor Example: \"100\""
                   },
                   "wiringIsolation": {
                     "type": "boolean",
                     "default": false,
-                    "description": "(Optional, NCAS (FTTC) only) Requests Wiring Isolation.\nYou cannot modify any other attribute in this order. You must send a Standard Install `appointmentRef`."
+                    "description": "**🚧 Coming Soon — not yet available.** `true` is `422`.\n(Optional, NCAS (FTTC) only) Requests Wiring Isolation.\nYou cannot modify any other attribute in this order. You must send a Standard Install `appointmentRef`."
                   },
                   "appointmentRef": {
                     "type": "string",
-                    "description": "(Optional) The nbn Appointment Ref # of an appointment this modification needs.\nYou must send it for the following:\n -  FTTC where `wiringIsolation` is true\n -  FTTP for Hyperfast NTD replacement via NBN Co Install\n -  HFC for Hyperfast NTD replacement via NBN Co Install\n -  FW for FW HST NTD replacement via NBN Co Install\n"
+                    "description": "**🚧 Coming Soon — not yet available.** A value is `422`.\n(Optional) The nbn Appointment Ref # of an appointment this modification needs.\nYou must send it for the following:\n -  FTTC where `wiringIsolation` is true\n -  FTTP for Hyperfast NTD replacement via NBN Co Install\n -  HFC for Hyperfast NTD replacement via NBN Co Install\n -  FW for FW HST NTD replacement via NBN Co Install\n"
                   },
                   "endUserRef": {
                     "type": "string",
-                    "description": "(Optional, NFAS/NCAS only) Changes the End User for this service.\nFor example, \"EUP000000000001\"\n"
+                    "description": "**🚧 Coming Soon — not yet available.** A value is `422`.\n\n(Optional, NFAS/NCAS only) Changes the End User for this service.\nFor example, \"EUP000000000001\"\n"
                   },
                   "customerRequiredDate": {
                     "type": "string",
                     "format": "date",
-                    "description": "(Optional) Changes the Customer Required Date for this order.\nDate format: \"YYYY-MM-DD\"\nIt applies to NTD replacement orders with delivery details only."
+                    "description": "**🚧 Coming Soon — not yet available.** A value is `422`.\n\n(Optional) Changes the Customer Required Date for this order.\nDate format: \"YYYY-MM-DD\"\nIt applies to NTD replacement orders with delivery details only."
                   },
                   "removeBatteryBackup": {
                     "type": "boolean",
                     "default": false,
-                    "description": "(Optional, NFAS only) Send \"true\" to disable the Battery Backup for this Product Instance. We ignore \"false\".\nYou need Informed Consent from the End User first.\n"
+                    "description": "**🚧 Coming Soon — not yet available.** `true` is `422`.\n(Optional, NFAS only) Send \"true\" to disable the Battery Backup for this Product Instance. We ignore \"false\".\nYou need Informed Consent from the End User first.\n"
                   },
                   "installationWorkforce": {
                     "type": "string",
@@ -14579,15 +14578,15 @@
                       "RSP Install",
                       "RSP Install End User"
                     ],
-                    "description": "(Conditional, NHAS only) The Installation Workforce for the network shortfall and missing devices.\nDo not send it for HFC SC24 orders against an existing NTD.\nIf a device needs installing, we prefer \"NBN Co Install\".\n"
+                    "description": "**🚧 Coming Soon — not yet available.** A value is `422`.\n(Conditional, NHAS only) The Installation Workforce for the network shortfall and missing devices.\nDo not send it for HFC SC24 orders against an existing NTD.\nIf a device needs installing, we prefer \"NBN Co Install\".\n"
                   },
                   "ntdMacAddress": {
                     "type": "string",
-                    "description": "(Conditional, NHAS only) The MAC Address of the existing NTD.\nSend it if `installationWorkforce` is \"RSP Install\" or \"RSP Install End User\". Do not send it if `installationWorkforce` is \"NBN Co Install\" or \"NBN Co Install End User\".\n"
+                    "description": "**🚧 Coming Soon — not yet available.** A value is `422`.\n(Conditional, NHAS only) The MAC Address of the existing NTD.\nSend it if `installationWorkforce` is \"RSP Install\" or \"RSP Install End User\". Do not send it if `installationWorkforce` is \"NBN Co Install\" or \"NBN Co Install End User\".\n"
                   },
                   "ntdSerialNumber": {
                     "type": "string",
-                    "description": "(Conditional, NHAS only) The Serial Number of the existing NTD.\nSend it if `installationWorkforce` is \"RSP Install\" or \"RSP Install End User\". Do not send it if `installationWorkforce` is \"NBN Co Install\" or \"NBN Co Install End User\".\n"
+                    "description": "**🚧 Coming Soon — not yet available.** A value is `422`.\n(Conditional, NHAS only) The Serial Number of the existing NTD.\nSend it if `installationWorkforce` is \"RSP Install\" or \"RSP Install End User\". Do not send it if `installationWorkforce` is \"NBN Co Install\" or \"NBN Co Install End User\".\n"
                   },
                   "ntdType": {
                     "type": "string",
@@ -14595,7 +14594,7 @@
                       "1_PORT",
                       "4_PORT"
                     ],
-                    "description": "(Optional, NFAS Residential Hyperfast Uplift only) The type of new Hyperfast NTD to upgrade to.\n - \"1_PORT\" - default option\n - \"4_PORT\" - additional upgrade fee may apply\n"
+                    "description": "**🚧 Coming Soon — not yet available.** A value is `422`.\n(Optional, NFAS Residential Hyperfast Uplift only) The type of new Hyperfast NTD to upgrade to.\n - \"1_PORT\" - default option\n - \"4_PORT\" - additional upgrade fee may apply\n"
                   },
                   "portId": {
                     "type": "integer",
@@ -14605,7 +14604,7 @@
                       3,
                       4
                     ],
-                    "description": "(Optional, NFAS only) Moves the service to a different UNI\nPort on the NTD. It does not apply to a V3 (1_PORT) NTD.\nThe new Port cannot be zero (0), \"Used\" or reserved.\n"
+                    "description": "**🚧 Coming Soon — not yet available.** A value is `422`.\n\n(Optional, NFAS only) Moves the service to a different UNI\nPort on the NTD. It does not apply to a V3 (1_PORT) NTD.\nThe new Port cannot be zero (0), \"Used\" or reserved.\n"
                   },
                   "speedAndDuplex": {
                     "type": "string",
@@ -14613,12 +14612,12 @@
                       "Auto Negotiation (10/100/1000Mbps, Half/Full Duplex)",
                       "100Mbps, Auto Duplex (Half/Full)"
                     ],
-                    "description": "(Optional, older NFAS only) It does not apply to services with V13, V14 or newer Product Templates.\n"
+                    "description": "**🚧 Coming Soon — not yet available.** A value is `422`.\n(Optional, older NFAS only) It does not apply to services with V13, V14 or newer Product Templates.\n"
                   },
                   "afterHours": {
                     "type": "boolean",
                     "default": false,
-                    "description": "For EEAS (Enterprise Ethernet) products only. Asks for this Modify Order to be processed after standard business hours.\n"
+                    "description": "**🚧 Coming Soon — not yet available.** `true` is `422`.\nFor EEAS (Enterprise Ethernet) products only. Asks for this Modify Order to be processed after standard business hours.\n"
                   }
                 }
               }
@@ -14627,7 +14626,8 @@
         },
         "responses": {
           "200": {
-            "description": "Success",
+            "x-summary": "Accepted",
+            "description": "We accepted the Modify order, as the carrier's ProductOrder. The speed has not changed yet. The order completes in the background.\n",
             "content": {
               "application/json": {
                 "schema": {
@@ -14665,8 +14665,8 @@
           "500": {
             "$ref": "#/components/responses/InternalServerError"
           },
-          "501": {
-            "$ref": "#/components/responses/NotImplemented"
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
           },
           "503": {
             "$ref": "#/components/responses/ServiceUnavailable"
@@ -24936,7 +24936,7 @@
             ]
           }
         ],
-        "description": ">**Required Scope(s):** transit:create\n\nOrders an IP transit service, as the portal's Order IP Transit page\ndoes. We record the order and start building it at once: we check it,\nassign the addressing and set up our side. Follow it with `GET\n/transit/orders/{orderId}` or the `transit.orderStatusChanged` event.\nThe service it becomes goes live on `service.provisioned`.\n\nChoose a delivery option from `GET /transit/offerings` and a commit in\nMbps. The commit is at most the offering's capacity and 10,000 Mbps; for\nmore, contact us. `burstPolicy: burst_95th` lets the service burst above\nits commit, on an offering that may burst.\n\n`mode: static` routes an assignment of our IPv4 addresses to you, of\nthe size in `requestedPrefixV4`. `mode: bgp` peers with your network:\n  - Give `peerAsn`, your public AS number, proved first with `GET\n    /transit/asn-contacts`, `POST /transit/asn-proofs` and its check.\n    Send the proof's id as `asnProofId`. We check the proof again when\n    we validate the order, and an order on a proof that did not pass\n    goes to our staff (`exception`).\n  - Give either `asSet`, the AS-SET we filter your routes on, or\n    `prefixes`, up to 50 prefixes you will announce. Not both. IPv4\n    prefixes are no longer than /24 and IPv6 no longer than /48. A\n    prefix that is ours or another customer's is refused.\n\nGive `externalRef` and `metadata` to keep your own reference on it. We\nhold them on the order and set them on the service when we set it up.\nA reference another of your transit services holds, or another open\ntransit order holds for its service, is a `422` before anything is\nrecorded.\n\nAn account that may not place orders is refused with `403 - forbidden`\nand the reason. That covers its credit or an onboarding check.\n",
+        "description": ">**Required Scope(s):** transit:create\n\nOrders an IP transit service, as the portal's Order IP Transit page\ndoes. We record the order and start building it at once: we check it,\nassign the addressing and set up our side. Follow it with `GET\n/transit/orders/{orderId}` or the `transit.orderStatusChanged` event.\nThe service it becomes goes live on `service.provisioned`.\n\nChoose a delivery option from `GET /transit/offerings`, a port speed\nand a commit in Mbps. The port is 10G unless you name a faster one in\n`portSpeedMbps`; the offering's `ports` gives each port's monthly price.\nAn order for a faster port with no price for your account is recorded\n`awaiting_approval` and nothing is built until we approve it (it is then\n`placed`) or decline it (`cancelled`, with `declinedReason`). The commit\nis at most the offering's capacity and the port's speed. `burstPolicy: burst_95th` lets the service burst above\nits commit, on an offering that may burst.\n\n`mode: static` routes an assignment of our IPv4 addresses to you, of\nthe size in `requestedPrefixV4`. `mode: bgp` peers with your network:\n  - Give `peerAsn`, your public AS number, proved first with `GET\n    /transit/asn-contacts`, `POST /transit/asn-proofs` and its check.\n    Send the proof's id as `asnProofId`. We check the proof again when\n    we validate the order, and an order on a proof that did not pass\n    goes to our staff (`exception`).\n  - Give either `asSet`, the AS-SET we filter your routes on, or\n    `prefixes`, up to 50 prefixes you will announce. Not both. IPv4\n    prefixes are no longer than /24 and IPv6 no longer than /48. A\n    prefix that is ours or another customer's is refused.\n\nGive `externalRef` and `metadata` to keep your own reference on it. We\nhold them on the order and set them on the service when we set it up.\nA reference another of your transit services holds, or another open\ntransit order holds for its service, is a `422` before anything is\nrecorded.\n\nAn account that may not place orders is refused with `403 - forbidden`\nand the reason. That covers its credit or an onboarding check.\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyRequired"
@@ -24969,8 +24969,18 @@
                   "commitMbps": {
                     "type": "integer",
                     "minimum": 1,
-                    "maximum": 10000,
+                    "maximum": 100000,
                     "example": 500
+                  },
+                  "portSpeedMbps": {
+                    "type": "integer",
+                    "enum": [
+                      10000,
+                      25000,
+                      100000
+                    ],
+                    "default": 10000,
+                    "description": "The port to hand the service over on. 10G is included; a faster one is billed monthly."
                   },
                   "burstPolicy": {
                     "type": "string",
@@ -25056,7 +25066,7 @@
         "responses": {
           "201": {
             "x-summary": "Created",
-            "description": "The order, placed and building.",
+            "description": "The order, placed and building, or `awaiting_approval` for a faster port with no price.",
             "content": {
               "application/json": {
                 "schema": {
@@ -35055,6 +35065,115 @@
         }
       }
     },
+    "/integrations/psa/companies/end-users": {
+      "post": {
+        "tags": [
+          "PSA"
+        ],
+        "summary": "Create End Users from PSA Companies",
+        "operationId": "create_end_users_from_psa_companies",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyOptional"
+          }
+        ],
+        "security": [
+          {
+            "OAuth2": [
+              "integrations:update",
+              "end-users:create"
+            ]
+          }
+        ],
+        "description": ">**Required Scope(s):** integrations:update, end-users:create\n\nMakes an end user from each company you name, linked to it. As the\nportal does, an end user you already have is matched first and linked\ninstead: the one whose external reference is the company's reference,\nelse the only one with the company's name. A company your PSA does not\nhave, or one already linked, is listed in `skipped`. Up to 50 companies\na call.\n\nIt answers `409` while no PSA is connected.\n",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "companyIds"
+                ],
+                "properties": {
+                  "companyIds": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 64
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "x-summary": "Created",
+            "description": "What was made and matched.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": {
+                      "type": "object",
+                      "properties": {
+                        "created": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/EndUserFromPsaCompany"
+                          }
+                        },
+                        "matched": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/EndUserFromPsaCompany"
+                          }
+                        },
+                        "skipped": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotInSandbox"
+          }
+        }
+      }
+    },
     "/search": {
       "get": {
         "tags": [
@@ -35213,6 +35332,212 @@
                   "properties": {
                     "result": {
                       "$ref": "#/components/schemas/NetworkOutage"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Network Outages"
+        ]
+      }
+    },
+    "/degradations": {
+      "get": {
+        "summary": "List Degradations at your POIs",
+        "description": ">**Required Scope(s):** data:read\n\nThe Potential Service Degradations at the points of interconnect where\nyou have a live data service. Our link at the POI is near capacity and\nthe extra capacity is delayed, so services there may be slower at peak.\nThey are not down, and it is not an outage. This is the same matching\nthat decides who is sent the notice emails and the `degradation.*`\nwebhook events, so you can read the current state after a missed event\nor a restart without walking every service.\n\nA resolved one is listed for 30 days after it closed, to you if we told\nyou of it or you have a live data service at its POIs, so you see one\nclose even after your services there have gone.\n\nOpen ones only by default, newest first. The list is paged like every\nlist, with `total`, `page`, `perPage` and `results`. Every time is UTC.\n`q` searches the reference and title.\n\nTo see them at one service, use `GET /data/services/{ref}/incidents`.\n",
+        "operationId": "list_degradations",
+        "security": [
+          {
+            "OAuth2": [
+              "data:read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "resolved",
+                  "all"
+                ]
+              }
+            },
+            "description": "`open` (the default) returns those still in place, `resolved` those whose capacity was added in the last 30 days, and `all` both. Send several comma-separated. Case does not matter. Any other value answers `422`."
+          },
+          {
+            "name": "poi",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "example": "4BRI"
+              }
+            },
+            "description": "Only those at these points of interconnect, by code, comma-separated. Case does not matter. A code that is not a POI where you have a live data service answers `422`, not an empty list."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "`startedAt` or `updatedAt`, `-` in front for descending. An unknown field is `422`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "startedAt",
+                "-startedAt",
+                "updatedAt",
+                "-updatedAt"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Q"
+          },
+          {
+            "$ref": "#/components/parameters/UpdatedSince"
+          },
+          {
+            "$ref": "#/components/parameters/CreatedFrom"
+          },
+          {
+            "$ref": "#/components/parameters/CreatedTo"
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/PerPage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of degradations.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "queryDateTime",
+                    "total",
+                    "page",
+                    "perPage",
+                    "results"
+                  ],
+                  "properties": {
+                    "queryDateTime": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When this query was received, in UTC"
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "perPage": {
+                      "type": "integer"
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AccountServiceDegradation"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "tags": [
+          "Network Outages"
+        ]
+      }
+    },
+    "/degradations/{reference}": {
+      "parameters": [
+        {
+          "name": "reference",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "example": "SD-3KQ7ZP"
+          },
+          "description": "The degradation's reference, as `GET /degradations` and the `degradation.*` events give it."
+        }
+      ],
+      "get": {
+        "summary": "Get a Degradation at your POIs",
+        "description": ">**Required Scope(s):** data:read\n\nOne Potential Service Degradation, open or resolved, in the same shape\nas each item of `GET /degradations`, with `updates`, each notice as we\nsent it. The `url` of every `degradation.*` webhook event points here.\nOne `GET /degradations` would not list you, such as one at no point of\ninterconnect where you have a live data service or one resolved more\nthan 30 days ago, answers `404`, as an unknown reference does.\n",
+        "operationId": "get_degradation",
+        "security": [
+          {
+            "OAuth2": [
+              "data:read"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "result"
+                  ],
+                  "properties": {
+                    "result": {
+                      "$ref": "#/components/schemas/AccountServiceDegradation"
                     }
                   }
                 }
@@ -40726,7 +41051,7 @@
             ]
           }
         ],
-        "description": ">**Required Scope(s):** retail:create\n\nBills the end user for everything since their last invoice, up to the\nend of their last service or charge. It issues the invoice and emails\nit now. The monthly bill run skips them from then on. You cannot undo\nit. Correct it with a credit note.\n\nIt answers 201 with the invoice. The invoice `status` is `held` when\npart of it had no price. Release or rerun a held invoice under\n`/end-users/invoice-approvals`.\n\nThe call answers 422 when the invoice cannot be issued yet. The error\ncarries `reasons`, as the check above does, and `earliestIssueDate`. 503\nmeans billing could not be reached, so retry. It is the API key's own\ndecision, and the audit log names the key.\n\nWhen the last invoice already billed everything through the last end\ndate, we make no invoice. We mark the end user finally invoiced through\nthat date, and we refuse usage after it from then on. The answer is a\n200 with `code` `already_billed_through_end` and a `message` saying so.\n",
+        "description": ">**Required Scope(s):** retail:create\n\nBills the end user for everything since their last invoice, up to the\nend of their last service or charge. It issues the invoice and emails\nit now. The monthly bill run skips them from then on. You cannot undo\nit. Correct it with a credit note.\n\nIt answers 201 with the invoice. The invoice `status` is `held` when\npart of it had no price. Release or rerun a held invoice under\n`/end-users/invoice-approvals`.\n\nThe call answers 422 when the invoice cannot be issued yet. The error\ncarries `reasons`, as the check above does, and `earliestIssueDate`. 503\nmeans billing could not be reached, so retry. It is the API key's own\ndecision, and the audit log names the key.\n\nWhen the last invoice already billed everything through the last end\ndate, we make no invoice. We mark the end user finally invoiced through\nthat date, and we refuse usage after it from then on. The answer is a\n200 with `code` `already_billed_through_end` and a `message` saying so.\n\nWhen your PSA bills the end user, we make no invoice either. The final\ncharges go to your PSA for it to invoice. The answer is a 200 with\n`code` `sent_to_psa` and a `message` naming the reference they were sent\nunder.\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyOptional"
@@ -40735,7 +41060,7 @@
         "responses": {
           "200": {
             "x-summary": "OK",
-            "description": "Nothing was left to bill. The end user is marked finally invoiced, with no new invoice.",
+            "description": "No invoice of ours was made. Nothing was left to bill, or the final charges went to your PSA to invoice. The end user is marked finally invoiced.",
             "content": {
               "application/json": {
                 "schema": {
@@ -40758,7 +41083,8 @@
                         "code": {
                           "type": "string",
                           "enum": [
-                            "already_billed_through_end"
+                            "already_billed_through_end",
+                            "sent_to_psa"
                           ]
                         },
                         "message": {
@@ -47414,6 +47740,925 @@
         }
       }
     },
+    "/integrations/psa": {
+      "get": {
+        "tags": [
+          "PSA"
+        ],
+        "summary": "Get PSA Status",
+        "operationId": "get_psa_status",
+        "security": [
+          {
+            "OAuth2": [
+              "integrations:read"
+            ]
+          }
+        ],
+        "description": ">**Required Scope(s):** integrations:read\n\nYour PSA connection: which PSA, whether it still accepts the connection,\nwho bills your linked end users, how many end users are linked, and how\nmany pushes (charges, invoices and credit notes) are in each state. `providers` lists the\nPSAs you can connect, one at a time, from Company Settings →\nIntegrations in the portal.\n\nIt answers `200` with `connected: false` while no PSA is connected.\n",
+        "responses": {
+          "200": {
+            "x-summary": "OK",
+            "description": "The connection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": {
+                      "type": "object",
+                      "properties": {
+                        "connected": {
+                          "type": "boolean"
+                        },
+                        "provider": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "The PSA's key, as `providers` lists it.",
+                          "example": "halopsa"
+                        },
+                        "providerName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "HaloPSA"
+                        },
+                        "status": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "connected",
+                            "failed",
+                            null
+                          ],
+                          "description": "`failed` once the PSA refused a call; `lastError` says why."
+                        },
+                        "lastError": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "whoBills": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "psa",
+                            "us",
+                            null
+                          ],
+                          "description": "`psa`: your PSA invoices your linked end users. Each bill run\nsends it their charges, and we issue them no invoice of ours.\n`us`: we invoice them as usual and your PSA gets a copy.\n"
+                        },
+                        "pushFrom": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time",
+                          "description": "Only what is billed from this time on is sent."
+                        },
+                        "linkedEndUsers": {
+                          "type": "integer"
+                        },
+                        "counts": {
+                          "type": "object",
+                          "properties": {
+                            "pending": {
+                              "type": "integer"
+                            },
+                            "sent": {
+                              "type": "integer"
+                            },
+                            "failed": {
+                              "type": "integer"
+                            },
+                            "skipped": {
+                              "type": "integer"
+                            }
+                          }
+                        },
+                        "providers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotInSandbox"
+          }
+        }
+      }
+    },
+    "/integrations/psa/test": {
+      "post": {
+        "tags": [
+          "PSA"
+        ],
+        "summary": "Test PSA Connection",
+        "operationId": "test_psa_connection",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyOptional"
+          }
+        ],
+        "security": [
+          {
+            "OAuth2": [
+              "integrations:update"
+            ]
+          }
+        ],
+        "description": ">**Required Scope(s):** integrations:update\n\nAsks your PSA whether it still accepts the connection, and records the\nanswer as Get PSA Status shows it.\n\nIt answers `409` while no PSA is connected.\n",
+        "responses": {
+          "200": {
+            "x-summary": "OK",
+            "description": "What the PSA answered.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "connected",
+                            "failed"
+                          ]
+                        },
+                        "lastError": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotInSandbox"
+          }
+        }
+      }
+    },
+    "/integrations/psa/who-bills": {
+      "put": {
+        "tags": [
+          "PSA"
+        ],
+        "summary": "Set Who Bills",
+        "operationId": "set_psa_who_bills",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyOptional"
+          }
+        ],
+        "security": [
+          {
+            "OAuth2": [
+              "integrations:update"
+            ]
+          }
+        ],
+        "description": ">**Required Scope(s):** integrations:update\n\nChooses who invoices your end users linked to a company in your PSA.\nEnd users not linked are billed by us either way.\n\n  - `psa`: your PSA invoices them. Each bill run sends their charges to\n    your PSA for it to put on its own invoice, and we issue them no\n    invoice of ours. Nothing of ours is delivered to them, and no\n    reminder or autopay chases them; payments, disputes and any partner\n    commission are handled in your PSA. A credit, such as for a service\n    stopped part way through a month already charged, goes as a negative\n    line on the next charges. Their invoice delivery is turned off, and\n    put back when you choose `us` again or unlink them.\n  - `us`: we invoice and deliver as usual, and your PSA gets a copy.\n\nThe choice applies from the next bill run. Charges already sent, and\ninvoices already issued, stay as they were: nothing is billed twice.\n\nSwitching from `psa` to `us` answers `422` on `whoBills` while your PSA\nhas charges to bill that we haven't sent it: a charges push waiting or\nfailed (see List PSA Pushes), or an end user's bill held for your\napproval, which still goes to your PSA when released. The message says\nwhat is outstanding. Retry the failed pushes and release or re-run the\nheld bills, then switch.\n\nIt answers `409` while no PSA is connected.\n",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "whoBills"
+                ],
+                "properties": {
+                  "whoBills": {
+                    "type": "string",
+                    "enum": [
+                      "psa",
+                      "us"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "x-summary": "OK",
+            "description": "The choice.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": {
+                      "type": "object",
+                      "properties": {
+                        "whoBills": {
+                          "type": "string",
+                          "enum": [
+                            "psa",
+                            "us"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotInSandbox"
+          }
+        }
+      }
+    },
+    "/integrations/psa/mapping": {
+      "get": {
+        "tags": [
+          "PSA"
+        ],
+        "summary": "Get PSA Mapping",
+        "operationId": "get_psa_mapping",
+        "security": [
+          {
+            "OAuth2": [
+              "integrations:read"
+            ]
+          }
+        ],
+        "description": ">**Required Scope(s):** integrations:read\n\nWhich item in your PSA each product and own charge is sent as, the\ndefault for the rest, and the items your PSA has to choose from.\n\nIt answers `409` while no PSA is connected, and `422` when your PSA\nrefuses the call for its items.\n",
+        "responses": {
+          "200": {
+            "x-summary": "OK",
+            "description": "The mapping.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": {
+                      "$ref": "#/components/schemas/PsaMapping"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotInSandbox"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "PSA"
+        ],
+        "summary": "Save PSA Mapping",
+        "operationId": "save_psa_mapping",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyOptional"
+          }
+        ],
+        "security": [
+          {
+            "OAuth2": [
+              "integrations:update"
+            ]
+          }
+        ],
+        "description": ">**Required Scope(s):** integrations:update\n\nChooses the items. A field you leave out keeps what is chosen now. In\n`products` and `charges`, a null or empty item clears that one's choice,\nso it takes the default. An item your PSA does not have answers `422`.\n\nIt answers `409` while no PSA is connected.\n",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "default": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 64,
+                    "example": "I-MISC"
+                  },
+                  "products": {
+                    "type": "object",
+                    "description": "An item by product ID.",
+                    "additionalProperties": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "charges": {
+                    "type": "object",
+                    "description": "An item by your own charge's ID.",
+                    "additionalProperties": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "x-summary": "OK",
+            "description": "The mapping, as saved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": {
+                      "$ref": "#/components/schemas/PsaMapping"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotInSandbox"
+          }
+        }
+      }
+    },
+    "/integrations/psa/companies": {
+      "get": {
+        "tags": [
+          "PSA"
+        ],
+        "summary": "Search PSA Companies",
+        "operationId": "search_psa_companies",
+        "security": [
+          {
+            "OAuth2": [
+              "integrations:read"
+            ]
+          }
+        ],
+        "description": ">**Required Scope(s):** integrations:read\n\nCompanies in your PSA, to link an end user to or make end users from.\nWith `search`, you get the companies whose name matches. `endUser` names\nthe end user already linked to a company.\n\nIt answers `409` while no PSA is connected, and `422` when your PSA\nrefuses the call.\n",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "A name, or part of one.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "x-summary": "OK",
+            "description": "The companies.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "The company's ID in your PSA.",
+                            "example": "1042"
+                          },
+                          "name": {
+                            "type": "string",
+                            "example": "Acme Pty Ltd"
+                          },
+                          "reference": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Your PSA's own reference for the company, if it has one."
+                          },
+                          "endUser": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "The number of your end user already linked to this company."
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotInSandbox"
+          }
+        }
+      }
+    },
+    "/integrations/psa/pushes": {
+      "get": {
+        "tags": [
+          "PSA"
+        ],
+        "summary": "List PSA Pushes",
+        "operationId": "list_psa_pushes",
+        "security": [
+          {
+            "OAuth2": [
+              "integrations:read"
+            ]
+          }
+        ],
+        "description": ">**Required Scope(s):** integrations:read\n\nThe charges, invoices and credit notes sent to your PSA, newest first, each with\nwhat became of it. Only end users linked to a company in your PSA have\ntheirs sent, each once. Pick a list with `state`; without it, you get\nthem all. A failed one shows your PSA's reason, or the mapping's, in\n`reason`: fix it, then Retry PSA Push. Failed pushes are also in the\ndaily email to your account's contact.\n",
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "Which list.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "sent",
+                "failed",
+                "skipped"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number to retrieve. Defaults to `1`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "perPage",
+            "in": "query",
+            "required": false,
+            "description": "Number of pushes per page. Defaults to `50`, maximum `200`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "x-summary": "OK",
+            "description": "A paginated list of pushes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "integer"
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "perPage": {
+                      "type": "integer"
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PsaPush"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotInSandbox"
+          }
+        }
+      }
+    },
+    "/integrations/psa/pushes/{pushId}/retry": {
+      "parameters": [
+        {
+          "name": "pushId",
+          "in": "path",
+          "required": true,
+          "description": "The push's ID, as List PSA Pushes gives it.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "example": "3f0c2a8e-7b1d-4c5e-9a2f-6d8b1e0c4a77"
+        }
+      ],
+      "post": {
+        "tags": [
+          "PSA"
+        ],
+        "summary": "Retry PSA Push",
+        "operationId": "retry_psa_push",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyOptional"
+          }
+        ],
+        "security": [
+          {
+            "OAuth2": [
+              "integrations:update"
+            ]
+          }
+        ],
+        "description": ">**Required Scope(s):** integrations:update\n\nSends failed charges, a failed invoice or a failed credit note to your PSA again. It is queued\nand answers `202` with the push, now `pending`; List PSA Pushes shows\nwhat became of it. Your PSA is given a new idempotency key for each\nattempt.\n\nOnly a failed push can be retried: any other answers `422`. It answers\n`409` while no PSA is connected.\n",
+        "responses": {
+          "202": {
+            "x-summary": "Accepted",
+            "description": "The push, queued.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": {
+                      "$ref": "#/components/schemas/PsaPush"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotInSandbox"
+          }
+        }
+      }
+    },
+    "/end-users/{endUser}/psa-company": {
+      "parameters": [
+        {
+          "name": "endUser",
+          "in": "path",
+          "required": true,
+          "description": "The end user's number.",
+          "schema": {
+            "type": "string"
+          },
+          "example": "SA123456"
+        }
+      ],
+      "put": {
+        "tags": [
+          "PSA"
+        ],
+        "summary": "Link PSA Company",
+        "operationId": "link_psa_company",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyOptional"
+          }
+        ],
+        "security": [
+          {
+            "OAuth2": [
+              "integrations:update"
+            ]
+          }
+        ],
+        "description": ">**Required Scope(s):** integrations:update\n\nLinks an end user to a company in your PSA. From the next bill run, what\nwe bill them goes to it. While your PSA bills (see Set Who Bills), the\nbill run's charges are sent for your PSA to invoice, and we issue them\nno invoice of ours. While we bill, your PSA gets a copy of each invoice\nand credit note we issue.\n\nA company your PSA does not have, or one linked to another end user,\nanswers `422`. It answers `409` while no PSA is connected.\n",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "companyId"
+                ],
+                "properties": {
+                  "companyId": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "The company's ID in your PSA. See Search PSA Companies."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "x-summary": "OK",
+            "description": "The end user's company.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": {
+                      "$ref": "#/components/schemas/EndUserPsaCompany"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotInSandbox"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "PSA"
+        ],
+        "summary": "Unlink PSA Company",
+        "operationId": "unlink_psa_company",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyOptional"
+          }
+        ],
+        "security": [
+          {
+            "OAuth2": [
+              "integrations:update"
+            ]
+          }
+        ],
+        "description": ">**Required Scope(s):** integrations:update\n\nRemoves an end user's link to their PSA company. Nothing more of theirs\nis sent, we bill them as before, and the invoice delivery the link\nturned off is put back. Nothing already in your PSA changes.\n\nIt answers `422` on `endUser` while your PSA has charges of theirs to\nbill that we haven't sent it: a charges push waiting or failed, or a\nbill of theirs held for your approval, which still goes to your PSA\nwhen released. The message says what is outstanding. Retry the failed\npushes and release or re-run the held bills, then unlink. It answers\n`409` while no PSA is connected.\n",
+        "responses": {
+          "200": {
+            "x-summary": "OK",
+            "description": "The end user, now with no company.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": {
+                      "$ref": "#/components/schemas/EndUserPsaCompany"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "501": {
+            "$ref": "#/components/responses/NotInSandbox"
+          }
+        }
+      }
+    },
     "/trunks/{username}/suspend": {
       "parameters": [
         {
@@ -52871,7 +54116,7 @@
             ]
           }
         ],
-        "description": ">**Required Scope(s):** voice:read\n\nReturns the line's call forwarding, Do Not Disturb, anonymous call\nreject and call waiting, and the kinds of number it may call.\n",
+        "description": ">**Required Scope(s):** voice:read\n\nReturns the line's call forwarding, Do Not Disturb, anonymous call\nreject and call waiting, and the kinds of number it may call. It also\nreturns the line's calling limits and any hold on its calls: its\ninternational call limit and hold, the countries it may call, and its\ndaily spend cap with today's spend.\n",
         "responses": {
           "200": {
             "x-summary": "OK",
@@ -52927,7 +54172,7 @@
             ]
           }
         ],
-        "description": ">**Required Scope(s):** voice:update\n\nChanges any of the line's call settings. A setting you leave out keeps its\nvalue. Turning forwarding on needs a `destination` of 6 to 15 digits.\nThe change reaches the line within a minute. The portal and the end\nuser's star codes see the same settings. You cannot change\n`callingPermissions` here.\n",
+        "description": ">**Required Scope(s):** voice:update\n\nChanges any of the line's call settings. A setting you leave out keeps its\nvalue. Turning forwarding on needs a `destination` of 6 to 15 digits.\nThe change reaches the line within a minute. The portal and the end\nuser's star codes see the same settings.\n\n`callingPermissions` is the line's call barring. Send it to replace the\nline's list, with any class, as on a trunk. Leave it out to keep the\nbarring as it is.\n\nThe line's calling limits are set here too, as on a trunk:\n`maxInternational`, `allowedCountries` and `dailySpendCapExGst`. Send\n`maxInternational` in the same request that adds `International`. A\nrequest with only these and `callingPermissions` changes nothing else.\n\nEverything is checked before anything is saved, so a `422` changes\nnothing.\n",
         "requestBody": {
           "required": true,
           "content": {
@@ -52960,6 +54205,47 @@
                   },
                   "callWaiting": {
                     "type": "boolean"
+                  },
+                  "callingPermissions": {
+                    "type": "array",
+                    "description": "The line's call barring. It is the calling-permission classes the line may dial, and it replaces the current list. Add `International` to let the line call overseas, or remove it to cut international calling in one call. 000 and freecall are never barred. `AUEmergency` and `AUFreecall` stay on whether you send them or not. The answer's `callingPermissionsKept` names any this list left out.",
+                    "items": {
+                      "$ref": "#/components/schemas/CallingPermission"
+                    }
+                  },
+                  "maxInternational": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 9999,
+                    "description": "Maximum concurrent international calls. Send null to remove the line's own limit. It applies only to a line that may call internationally. A limit sent while `International` is not among the calling permissions, after this request's change, is refused with a 422. Removing `International` clears the limit."
+                  },
+                  "allowedCountries": {
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z]{2}$"
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "This line's own list of countries it may call, as ISO 3166 alpha-2 codes. The United Kingdom is `GB`. `null` drops the override, so the line follows your account's list again, which Get Allowed Countries returns. The list applies when `International` is in `callingPermissions`. Calls to Australia and New Zealand follow their own permissions. High-risk destinations stay blocked, and 000 always connects."
+                  },
+                  "dailySpendCapExGst": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^\\d{1,7}(\\.\\d{1,2})?$",
+                    "example": "50.00",
+                    "description": "The most this line's outbound calls may cost in a day, ex GST, as a dollar string. At the cap, its new outbound calls stop until midnight Brisbane time. Calls already up carry on. Spend counts a call when it ends. A cap at or below `spendTodayExGst` holds the line at once, and `\"0.00\"` does too. The answer then reads `spendCapHeld: true`. Raising the cap above `spendTodayExGst` resumes calls at once. `null` removes the cap. 000 always connects."
                   }
                 }
               }
@@ -52977,6 +54263,17 @@
                   "properties": {
                     "result": {
                       "$ref": "#/components/schemas/ResidentialLineSettings"
+                    },
+                    "callingPermissionsKept": {
+                      "type": "array",
+                      "description": "Present only when `callingPermissions` left out a class that is always on. The line keeps it, because 000 and freecall are never barred.",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "AUEmergency",
+                          "AUFreecall"
+                        ]
+                      }
                     }
                   }
                 }
@@ -53003,6 +54300,78 @@
           },
           "503": {
             "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/residential-lines/{username}/spend-cap/release": {
+      "parameters": [
+        {
+          "name": "username",
+          "in": "path",
+          "required": true,
+          "description": "The line's SIP username. A SIP trunk's username is a 404.",
+          "schema": {
+            "type": "string"
+          },
+          "example": "r800321-3fa9c1"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Residential Lines"
+        ],
+        "summary": "Release a Residential Line's Spend Cap Hold",
+        "operationId": "post_residential_line_spend_cap_release",
+        "description": ">**Required Scope(s):** voice:update\n\nLifts the hold on a line that reached its daily spend cap. Its outbound\ncalls then connect again now, rather than at midnight Brisbane time. The\nline runs for the rest of the day at the same cap. Changing the cap arms\nit again. Raising `dailySpendCapExGst` above `spendTodayExGst` also lifts\nthe hold. A line that is not held is a 422. The hold never stopped 000\nor inbound calls.\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyOptional"
+          }
+        ],
+        "security": [
+          {
+            "OAuth2": [
+              "voice:update"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The line's call settings, no longer held.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "result"
+                  ],
+                  "properties": {
+                    "result": {
+                      "$ref": "#/components/schemas/ResidentialLineSettings"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
           }
         }
       }
@@ -57665,7 +59034,7 @@
             ]
           }
         ],
-        "description": ">**Required Scope(s):** billing:read\n\nReturns the business reports you can run. They are the ones on the Reports\npage of the Wholesale Portal. Run one with\n[Get Report](#tag/Account/operation/get_account_report). A report that\n`takesPeriod` is worked out over a date window. The others are as at now.\n",
+        "description": ">**Required Scope(s):** billing:read\n\nReturns the business reports you can run. They are the ones on the Reports\npage of the Wholesale Portal. Run one with\n[Get Report](#tag/Account/operation/get_account_report). A report that\n`takesPeriod` is worked out over a date window. The others are as at now.\n\n`gst_summary` is not listed while your PSA bills your end users (see Set\nWho Bills): your PSA holds your GST records then.\n",
         "responses": {
           "200": {
             "x-summary": "OK",
@@ -57741,7 +59110,7 @@
             ]
           }
         ],
-        "description": ">**Required Scope(s):** billing:read\n\nRuns one business report for your account. It is the same document the\nReports page downloads, as JSON, CSV or PDF. A key that is not on\n[List Reports](#tag/Account/operation/list_account_reports) returns\n`404`.\n\nIn JSON the report is a table. `columns` are its headings. Each of\n`rows` is one row of cells, formatted as the download shows them, with\ndollars as decimal strings such as `\"1234.50\"`. `moneyColumns` lists\nthe indexes of the dollar columns. `kpis` are the headline figures.\n`sections` are any small tables shown ahead of the main one.\n\nOnly a report that `takesPeriod` reads `from` and `to`. Without them it\nruns from the first of this month to today. They are calendar dates in\nyour account's time zone, whatever `CN-Time-Zone` says. The zone is\nBrisbane until you set one. A day runs from midnight to midnight there,\nso the end-user bill run at 04:00 on the 1st is in that month. `from` and\n`to` come back as the dates you asked for.\n\nOnly `aged_receivables` reads `asAt`. The report is as at the end of that\nday in your account's time zone. It leaves out invoices, payments and\ncredits dated after it. Without `asAt` the report is as at now.\n\n`estimateRows` lists the indexes into `rows` of the rows that are an\nestimate, not invoiced figures. In the margin report they are the \"Usage\nso far (not yet billed)\" rows and the \"Total with usage so far\" row, which\nadds them. It is empty when no row is an estimate.\n",
+        "description": ">**Required Scope(s):** billing:read\n\nRuns one business report for your account. It is the same document the\nReports page downloads, as JSON, CSV or PDF. A key that is not on\n[List Reports](#tag/Account/operation/list_account_reports) returns\n`404`. While your PSA bills your end users, `gst_summary` returns `404`\nwith the reason \"Your PSA bills your end users, so it holds your GST\nrecords. We don't provide the GST summary while it does.\"\n\nIn JSON the report is a table. `columns` are its headings. Each of\n`rows` is one row of cells, formatted as the download shows them, with\ndollars as decimal strings such as `\"1234.50\"`. `moneyColumns` lists\nthe indexes of the dollar columns. `kpis` are the headline figures.\n`sections` are any small tables shown ahead of the main one.\n\nOnly a report that `takesPeriod` reads `from` and `to`. Without them it\nruns from the first of this month to today. They are calendar dates in\nyour account's time zone, whatever `CN-Time-Zone` says. The zone is\nBrisbane until you set one. A day runs from midnight to midnight there,\nso the end-user bill run at 04:00 on the 1st is in that month. `from` and\n`to` come back as the dates you asked for.\n\nOnly `aged_receivables` reads `asAt`. The report is as at the end of that\nday in your account's time zone. It leaves out invoices, payments and\ncredits dated after it. Without `asAt` the report is as at now.\n\n`estimateRows` lists the indexes into `rows` of the rows that are an\nestimate, not invoiced figures. In the margin report they are the \"Usage\nso far (not yet billed)\" rows and the \"Total with usage so far\" row, which\nadds them. It is empty when no row is an estimate.\n",
         "parameters": [
           {
             "name": "key",
@@ -63863,7 +65232,7 @@
         ],
         "operationId": "webhook_degradation_opened",
         "summary": "Degradation Opened",
-        "description": "Sent when we raise a potential service degradation at a POI where you have a live data service: our interconnect there is busy and the extra capacity is delayed, so services may be slower at peak. They are not down, and it is not an outage. `data.expectedResolutionAt` is when we expect the capacity, and `data.yourAffectedServiceCount` how many of your services are there.\n",
+        "description": "Sent when we raise a potential service degradation at a POI where you have a live data service: our interconnect there is busy and the extra capacity is delayed, so services may be slower at peak. They are not down, and it is not an outage. `data.expectedResolutionAt` is when we expect the capacity, and `data.yourAffectedServiceCount` how many of your services are there. `data.url` is its read, `GET /degradations/{reference}`.\n",
         "requestBody": {
           "required": true,
           "content": {
@@ -67651,6 +69020,19 @@
             "default": "existing",
             "description": "Optional. How the service reaches the premises.\n\n- `existing` is a port or pair already there. Name it in `resourceId`, or we choose.\n- `new` is a new NTD, OTD or copper pair, where the Service Qualification offers a new install.\n- `additional` is another NTD, OTD or pair beside the ones in use, where the Service Qualification offers an additional install.\n- `fibreUplift` is NBN only. It is a Fibre Uplift, where the Service Qualification says `upliftAvailable`. nbn replaces the premises' copper access (FTTN, FTTB or FTTC) with fibre, on a new NTD. A 12-month term applies.\n\nA `new` or `additional` install takes no `resourceId`. It needs a\ntechnician appointment, on NBN and Opticomm alike. Without an\n`appointmentId` the order waits for one (`order.appointmentRequired`).\nIt is a 422 where the location does not offer it.\n\nA `fibreUplift` takes no `resourceId`, `transferType` or `serviceRef`.\nYou order it on an uplift plan, which is a `bandwidthProductSku` ending\n`-UPL`. Any other plan is a 422. An uplift plan on any other order is\na 422 too. We read nbn's own uplift qualification\n(`GET /nbn/service_qualification/fibre_uplift`) again before we draft\nthe order. A location it no longer offers is a 422. A technician\ninstalls the NTD. Without an `appointmentId` the order waits for one\n(`order.appointmentRequired`). The timeslots from\n`GET /data/orders/{orderId}/timeslots` are the uplift's own. Reserve\none with `alternativeTechnology` `Fibre` on\n`POST /nbn/appointments/reserve`.\n"
           },
+          "ntdType": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "1_PORT",
+              "4_PORT",
+              null
+            ],
+            "description": "Optional. NBN fibre only. The type of the new NTD nbn installs, with `install` `new`, `additional` or `fibreUplift`. Leave it out for nbn's default. Anywhere else it is a 422. A 4-port NTD adds a once-off charge when the order completes, unless the premises' existing NTDs already carry two or more services.",
+            "example": "4_PORT"
+          },
           "transferType": {
             "type": [
               "string",
@@ -67866,6 +69248,19 @@
             ],
             "description": "What the carrier was told the premises is.",
             "example": "Residential"
+          },
+          "ntdType": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "1_PORT",
+              "4_PORT",
+              null
+            ],
+            "description": "The type of the new NTD the order asks nbn to install, or null for nbn's default or an order that installs none.",
+            "example": "4_PORT"
           },
           "address": {
             "type": [
@@ -68918,6 +70313,8 @@
           "uploadBytes",
           "totalBytes",
           "allowanceBytes",
+          "percentUsed",
+          "notices",
           "days"
         ],
         "properties": {
@@ -68964,6 +70361,52 @@
               "null"
             ],
             "description": "The plan's included data, if it has a figure. Null for unlimited."
+          },
+          "percentUsed": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The total as a percentage of the allowance, as a whole number rounded\ndown. This is how your portal's usage card and our usage notices\nmeasure it, so 84.9% is 84 and has not reached the 85% notice. Null\nwith no allowance.\n",
+            "example": 86
+          },
+          "notices": {
+            "type": "array",
+            "description": "The usage notices we sent your end user for the month, at 50, 85 and\n100% of the allowance, lowest first. Empty with no allowance, or when\nnone was reached.\n",
+            "items": {
+              "type": "object",
+              "required": [
+                "tier",
+                "method",
+                "sentAt"
+              ],
+              "properties": {
+                "tier": {
+                  "type": "integer",
+                  "enum": [
+                    50,
+                    85,
+                    100
+                  ],
+                  "description": "The percentage reached."
+                },
+                "method": {
+                  "type": "string",
+                  "enum": [
+                    "email",
+                    "sms"
+                  ],
+                  "description": "How it was sent."
+                },
+                "sentAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              }
+            }
           },
           "days": {
             "type": "array",
@@ -69910,15 +71353,54 @@
           },
           "percentUsed": {
             "type": [
-              "number",
+              "integer",
               "null"
             ],
-            "description": "The total as a percentage of the allowance, to one decimal place. Null with no allowance.",
-            "example": 42.5
+            "description": "The total as a percentage of the allowance, as a whole number rounded\ndown, as your portal and our usage notices measure it. Null with no\nallowance.\n",
+            "example": 42
           },
           "complete": {
             "type": "boolean",
             "description": "False for the current month, which is counted up to now."
+          }
+        }
+      },
+      "PlanPromotion": {
+        "type": "object",
+        "description": "A promotion on the price, and the price you would pay with it.",
+        "required": [
+          "name",
+          "endsOn",
+          "priceExGst",
+          "priceGst",
+          "priceIncGst"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Free connection in May"
+          },
+          "endsOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "The promotion's last day.",
+            "example": "2026-05-31"
+          },
+          "priceExGst": {
+            "type": "string",
+            "description": "The price with the promotion, without GST.",
+            "example": "0.00"
+          },
+          "priceGst": {
+            "type": "string",
+            "example": "0.00"
+          },
+          "priceIncGst": {
+            "type": "string",
+            "example": "0.00"
           }
         }
       },
@@ -70120,7 +71602,7 @@
           },
           "availablePlans": {
             "type": "array",
-            "description": "The bandwidth products the carrier sells at the premises. These are the SKUs the order endpoints accept. Empty when the lookup is unavailable.",
+            "description": "The bandwidth products the carrier sells at the premises. These are the SKUs the order endpoints accept. Empty when the lookup is unavailable.\n\nA key that also holds `billing:read` gets each plan's price: `currency`, `monthly*`, `setup*`, `termMonths` and `discount`. They are your prices, from your own price books as we bill them, the same as the plan's row on `GET /account/pricing`. A key without `billing:read` gets the plans with none of those fields, as the portal hides prices from users without billing access.",
             "items": {
               "type": "object",
               "required": [
@@ -70163,6 +71645,104 @@
                   ],
                   "description": "The product the plan sells as. Your price for it is the row with this `productSku` on `GET /account/pricing`. Null for a plan we have not yet linked to a product.",
                   "example": "NBN_ONNET_RES_HOME_FAST"
+                },
+                "currency": {
+                  "type": "string",
+                  "description": "Only with `billing:read`.",
+                  "example": "AUD"
+                },
+                "monthlyExGst": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The monthly price without GST. Only with `billing:read`. Null when none of your price books prices the plan, or `productSku` is null.",
+                  "example": "49.95"
+                },
+                "monthlyGst": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Only with `billing:read`.",
+                  "example": "5.00"
+                },
+                "monthlyIncGst": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Only with `billing:read`.",
+                  "example": "54.95"
+                },
+                "setupExGst": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The setup fee without GST. Only with `billing:read`. Null when the plan is not priced.",
+                  "example": "0.00"
+                },
+                "setupGst": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Only with `billing:read`.",
+                  "example": "0.00"
+                },
+                "setupIncGst": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Only with `billing:read`.",
+                  "example": "0.00"
+                },
+                "termMonths": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "The minimum contract term in months, or null when the plan has none. Only with `billing:read`.",
+                  "example": 12
+                },
+                "discount": {
+                  "description": "The promotion your bill would apply to a service of this plan starting today, on the monthly price and on the setup fee. Each is the price you would pay with it, beside its name and its last day. The full price above is what the invoice charges; the saving shows as its own line. Only with `billing:read`. Null when no promotion applies or the plan is not priced.",
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "monthly",
+                        "setup"
+                      ],
+                      "properties": {
+                        "monthly": {
+                          "oneOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "$ref": "#/components/schemas/PlanPromotion"
+                            }
+                          ]
+                        },
+                        "setup": {
+                          "oneOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "$ref": "#/components/schemas/PlanPromotion"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -71014,9 +72594,9 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "The network service ID (e.g. AVC ID) on which to perform the diagnostic test.",
+            "description": "The network service ID (e.g. AVC ID) on which to perform the diagnostic test. For an Enterprise Ethernet service it is the OVC ID.",
             "example": "AVC000000000000",
-            "pattern": "(AVC|NNL)[0-9]{12}"
+            "pattern": "(AVC|NNL|OVC)[0-9]{12}"
           },
           "type": {
             "type": "string",
@@ -71024,7 +72604,8 @@
             "example": "AVC",
             "enum": [
               "AVC",
-              "NNL"
+              "NNL",
+              "OVC"
             ]
           }
         },
@@ -72486,6 +74067,15 @@
             "maxLength": 32,
             "description": "The reference number of the Network Termination Device (NTD) to place the order against.\nSend \"NEW\" to order a new NTD. Do that only when no existing NTD at the premises has a free port.\n"
           },
+          "ntdType": {
+            "type": "string",
+            "enum": [
+              "1_PORT",
+              "4_PORT"
+            ],
+            "description": "Optional, with `ntdId` \"NEW\" only. The type of the new NTD: a 1-port (V3) or a 4-port (V4) one. Leave it out for nbn's default. With any other `ntdId` it is a 422 (`ntd_type_needs_new_ntd`).\nA 4-port NTD adds a once-off charge when the order completes, unless the premises' existing NTDs already carry two or more services.\n",
+            "example": "4_PORT"
+          },
           "appointmentId": {
             "type": "string",
             "maxLength": 48,
@@ -73382,6 +74972,15 @@
         "type": "string",
         "maxLength": 48,
         "description": "The NBN Appointment ID to attach to this order. Required when `ntdId`\nis \"NEW\", because a technician attends to install the NTD. It must be\nan Appointment with Demand Type \"Standard Install\". Taking a port on\nan NTD that is already installed needs no appointment.\n"
+      },
+      "ntdType": {
+        "type": "string",
+        "enum": [
+          "1_PORT",
+          "4_PORT"
+        ],
+        "description": "Optional, with `ntdId` \"NEW\" only. The type of the new NTD: a 1-port (V3) or a 4-port (V4) one. Leave it out for nbn's default. With any other `ntdId` it is a 422 (`ntd_type_needs_new_ntd`).\nA 4-port NTD adds a once-off charge when the order completes, unless the premises' existing NTDs already carry two or more services.\n",
+        "example": "4_PORT"
       },
       "endUserType": {
         "type": [
@@ -80535,7 +82134,7 @@
       },
       "CallingPermission": {
         "type": "string",
-        "description": "A calling-permission class you can apply to a trunk. `AUEmergency` and `AUFreecall` are always enabled and cannot be removed. You opt each trunk in to the other classes, up to the ceiling the wholesaler has set.",
+        "description": "A calling-permission class you can apply to a trunk or a Residential Line. `AUEmergency` and `AUFreecall` are always enabled and cannot be removed. You opt each trunk or line in to any of the other classes.",
         "enum": [
           "AUEmergency",
           "AUFreecall",
@@ -81075,7 +82674,8 @@
           "commitRatePerMbpsIncGst",
           "burstRatePerMbpsExGst",
           "burstRatePerMbpsGst",
-          "burstRatePerMbpsIncGst"
+          "burstRatePerMbpsIncGst",
+          "ports"
         ],
         "properties": {
           "id": {
@@ -81109,7 +82709,7 @@
               "integer",
               "null"
             ],
-            "description": "The most this offering can commit to, in Mbps, or null for no limit below the 10 Gbps port."
+            "description": "The most this offering can commit to, in Mbps, or null for no limit below the port's speed."
           },
           "bursts": {
             "type": "boolean",
@@ -81173,6 +82773,61 @@
               "null"
             ],
             "example": "0.66"
+          },
+          "ports": {
+            "type": "array",
+            "description": "The ports you may order on, as `portSpeedMbps` on `POST /transit/orders` takes them. 10G is included. A faster port is billed monthly; while it has no price for your account, an order on it waits for us to approve it (`awaiting_approval`).",
+            "items": {
+              "type": "object",
+              "required": [
+                "portSpeedMbps",
+                "included",
+                "needsApproval",
+                "monthlyExGst",
+                "monthlyGst",
+                "monthlyIncGst"
+              ],
+              "properties": {
+                "portSpeedMbps": {
+                  "type": "integer",
+                  "enum": [
+                    10000,
+                    25000,
+                    100000
+                  ]
+                },
+                "included": {
+                  "type": "boolean",
+                  "description": "True for the 10G port, which costs nothing more."
+                },
+                "needsApproval": {
+                  "type": "boolean",
+                  "description": "True when the port has no price for your account, so an order on it waits for us to approve it."
+                },
+                "monthlyExGst": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The port's monthly price in dollars ex GST. `0.00` when included; null when it has no price.",
+                  "example": "450.00"
+                },
+                "monthlyGst": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "example": "45.00"
+                },
+                "monthlyIncGst": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "example": "495.00"
+                }
+              }
+            }
           }
         }
       },
@@ -81214,8 +82869,9 @@
       },
       "TransitOrderStatus": {
         "type": "string",
-        "description": "Where an IP transit order is. `placed`, then `validating` while we check it, `staging` while we set up our side, `awaiting_connection` until you connect, `connected` once we see your side, and `completed` once the service is live. `exception` means our staff are looking at it, and `cancelled` that it will not go ahead.",
+        "description": "Where an IP transit order is. `awaiting_approval` is an order for a port faster than 10G that has no price for your account yet: nothing is built until we approve it, which places it, or decline it, which cancels it with `declinedReason`. `placed`, then `validating` while we check it, `staging` while we set up our side, `awaiting_connection` until you connect, `connected` once we see your side, and `completed` once the service is live. `exception` means our staff are looking at it, and `cancelled` that it will not go ahead.",
         "enum": [
+          "awaiting_approval",
           "placed",
           "validating",
           "staging",
@@ -81237,6 +82893,7 @@
           "handoff",
           "offering",
           "commitMbps",
+          "portSpeedMbps",
           "burstPolicy",
           "requestedPrefixV4",
           "peerAsn",
@@ -81249,6 +82906,7 @@
           "placedAt",
           "completedAt",
           "cancelledAt",
+          "declinedReason",
           "createdAt",
           "updatedAt"
         ],
@@ -81306,6 +82964,15 @@
           },
           "commitMbps": {
             "type": "integer"
+          },
+          "portSpeedMbps": {
+            "type": "integer",
+            "enum": [
+              10000,
+              25000,
+              100000
+            ],
+            "description": "The port the service is handed over on. 10G is included; a faster port is billed monthly."
           },
           "burstPolicy": {
             "type": "string",
@@ -81416,6 +83083,14 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "declinedReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why we declined an order held for approval. Null on any other order.",
+            "example": "We cannot hand off 100G at that facility."
           },
           "createdAt": {
             "type": "string",
@@ -82267,7 +83942,7 @@
       },
       "TicketCategory": {
         "type": "string",
-        "description": "The ticket's category. It says what kind of work the ticket is. We use it\nfor routing, and you can filter the list by it.\n\nThe same values apply everywhere a category appears, which is the filter,\ncreate and the ticket body. The values you may send are exactly the values\nyou can be returned.\n\n`security_incident` is its own category. It is not a technical ticket with a\nnote.\n\n`remote_hands` is on-site hands-and-eyes work at a facility.\n`scam_traceback` is a scam-call traceback handed to a wholesale client to\ncontinue tracing their own end customer. We raise both of these, and they\nappear on your tickets. An integration that filters the list must expect\nthem. `scam_report` is yours to raise. Use it for a scam call or SMS, or a\nspoofed number, reported by you or your customer.\n",
+        "description": "The ticket's category. It says what kind of work the ticket is. We use it\nfor routing, and you can filter the list by it.\n\nThe same values apply everywhere a category appears, which is the filter,\ncreate and the ticket body. The values you may send are exactly the values\nyou can be returned.\n\n`security_incident` is its own category. It is not a technical ticket with a\nnote.\n\n`remote_hands` is on-site hands-and-eyes work at a facility.\n`scam_traceback` is a scam-call traceback handed to a wholesale client to\ncontinue tracing their own end customer. We raise both of these, and they\nappear on your tickets. An integration that filters the list must expect\nthem. `scam_report` is yours to raise. Use it for a scam call or SMS, or a\nspoofed number, reported by you or your customer. `feedback` is feedback\nor a complaint about us. The category does not by itself make the ticket a\ncomplaint: we flag one that is.\n",
         "enum": [
           "billing",
           "technical",
@@ -82276,7 +83951,8 @@
           "remote_hands",
           "general",
           "scam_traceback",
-          "scam_report"
+          "scam_report",
+          "feedback"
         ]
       },
       "TicketComplaint": {
@@ -84962,6 +86638,150 @@
                         "null"
                       ],
                       "description": "Why it was skipped or failed, or what went wrong after we made it, such as an invite we could not send."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "EndUserFromPsaCompany": {
+        "type": "object",
+        "description": "An end user made from, or matched to, a company in your PSA.",
+        "properties": {
+          "companyId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "1042"
+          },
+          "endUser": {
+            "type": "string",
+            "description": "The end user's number.",
+            "example": "SA123456"
+          },
+          "name": {
+            "type": "string",
+            "example": "Acme Pty Ltd"
+          }
+        }
+      },
+      "AccountServiceDegradation": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ServiceDegradation"
+          },
+          {
+            "type": "object",
+            "required": [
+              "pois",
+              "updatedAt",
+              "yourAffectedServiceCount",
+              "updates"
+            ],
+            "properties": {
+              "pois": {
+                "type": "array",
+                "description": "Every point of interconnect it covers, by code. Some may be POIs where you have no service.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "name"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "4BRI"
+                    },
+                    "name": {
+                      "type": "string",
+                      "example": "Brisbane"
+                    }
+                  }
+                }
+              },
+              "updatedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "When it last changed, in UTC: the expected date, the POIs, what we tell customers, or its closing. `additionalInfo` and `estimatedRestorationAt` hold what is current; `updates` keeps each notice as it was sent."
+              },
+              "yourAffectedServiceCount": {
+                "type": "integer",
+                "description": "Your live data services at its POIs now, the count its `degradation.*` events carry. 0 on a resolved one at POIs where you no longer have a service.",
+                "example": 3
+              },
+              "updates": {
+                "type": "array",
+                "description": "Each notice as we sent it, oldest first, from opening to closing.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "title",
+                    "impact",
+                    "expectedResolutionAt",
+                    "pois",
+                    "postedAt"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "opened",
+                        "updated",
+                        "resolved"
+                      ]
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "impact": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "What we told customers they would experience.",
+                      "example": "Slower in the evening peak."
+                    },
+                    "expectedResolutionAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time",
+                      "description": "The date we expected it fixed by, in UTC, as at this notice."
+                    },
+                    "pois": {
+                      "type": "array",
+                      "description": "The POIs it covered as at this notice.",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "code",
+                          "name"
+                        ],
+                        "properties": {
+                          "code": {
+                            "type": "string",
+                            "example": "4BRI"
+                          },
+                          "name": {
+                            "type": "string",
+                            "example": "Brisbane"
+                          }
+                        }
+                      }
+                    },
+                    "postedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When the notice was sent, in UTC."
                     }
                   }
                 }
@@ -88671,6 +90491,169 @@
           }
         }
       },
+      "PsaMapping": {
+        "type": "object",
+        "description": "Which item in your PSA each product and own charge is sent as.",
+        "properties": {
+          "default": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The item for any line with no item of its own. With none, such a line fails its push.",
+            "example": "I-MISC"
+          },
+          "products": {
+            "type": "object",
+            "description": "An item by product ID.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "charges": {
+            "type": "object",
+            "description": "An item by your own charge's ID.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "items": {
+            "type": "array",
+            "description": "The items in your PSA to choose from.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "example": "I-NBN"
+                },
+                "name": {
+                  "type": "string",
+                  "example": "NBN Service"
+                }
+              }
+            }
+          }
+        }
+      },
+      "PsaPush": {
+        "type": "object",
+        "description": "One set of charges, invoice or credit note sent to your PSA, and what became of it.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The push's ID. Retry a failed one with Retry PSA Push.",
+            "example": "3f0c2a8e-7b1d-4c5e-9a2f-6d8b1e0c4a77"
+          },
+          "endUser": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The end user's number.",
+            "example": "SA123456"
+          },
+          "endUserName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Acme Pty Ltd"
+          },
+          "documentType": {
+            "type": "string",
+            "enum": [
+              "charges",
+              "invoice",
+              "creditNote"
+            ],
+            "description": "`charges`: a bill run's charges for an end user your PSA bills, for\nyour PSA to put on its own invoice. We issue no invoice of ours for\nthem. A credit, such as for a service stopped part way through a month\nalready charged, is a negative line on the next month's charges.\n`invoice`: a copy of an invoice we sent the end user. `creditNote`: a\ncopy of a credit note against one, as negative lines.\n"
+          },
+          "documentNumber": {
+            "type": "string",
+            "description": "Our invoice's or credit note's number. For `charges`, our reference\nfor them, which starts `PSA-`. Your PSA keeps it as an external\nreference; it is not an invoice number.\n",
+            "example": "ACME-0001"
+          },
+          "whoBills": {
+            "type": "string",
+            "enum": [
+              "psa",
+              "us"
+            ],
+            "description": "The choice it was sent under. `psa`: your PSA invoices the end user,\nand we issue them no invoice of ours. `us`: we invoice them and your\nPSA gets a copy.\n"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "sent",
+              "failed",
+              "skipped"
+            ],
+            "description": "`pending`: waiting to be sent. `sent`: your PSA has it. `failed`:\nyour PSA or the mapping refused it, and `reason` says why.\n`skipped`: not sent, as the PSA was disconnected first.\n"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why it failed or was not sent.",
+            "example": "No PSA item is chosen for \"NBN 100\", and there is no default."
+          },
+          "attempts": {
+            "type": "integer",
+            "description": "How many times it was sent to your PSA."
+          },
+          "remoteIds": {
+            "type": "array",
+            "description": "Your PSA's own IDs for what it made.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sentAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "EndUserPsaCompany": {
+        "type": "object",
+        "description": "An end user's company in your PSA.",
+        "properties": {
+          "endUser": {
+            "type": "string",
+            "description": "The end user's number.",
+            "example": "SA123456"
+          },
+          "companyId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The company's ID in your PSA. Null once unlinked.",
+            "example": "1042"
+          },
+          "companyName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Acme Pty Ltd"
+          }
+        }
+      },
       "VoicePlanChangePreview": {
         "type": "object",
         "description": "What a SIP trunk or residential line plan change bills, and when it takes effect. A change that takes effect today is billed pro rata on your next invoice: a charge for the new plan's days left in the month, and a credit for the unused days of a plan already charged for the month. A trunk downgrade takes effect on the 1st and bills nothing before then. Amounts are in dollars. A credit is negative.",
@@ -90491,12 +92474,134 @@
           },
           "callingPermissions": {
             "type": "array",
-            "readOnly": true,
-            "description": "The kinds of number the line may call. It is shown for reference. We set it, and you cannot change it here.",
+            "description": "The calling-permission classes applied to this line, which is its call barring. `AUEmergency` and `AUFreecall` are always listed. We never bar 000 or freecall numbers.",
             "items": {
-              "type": "string",
-              "example": "AUMobile"
+              "$ref": "#/components/schemas/CallingPermission"
             }
+          },
+          "maxInternational": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Maximum concurrent international calls. **Null means no line-level limit.** It is not capped at zero. Setting it to `0` is different, and blocks international calling on this line. A limit applies only while `International` is among `callingPermissions`. Without it this is null."
+          },
+          "internationalHold": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "An international-cap hold on the line, or null. While it is in force we refuse the line's international calls. Calls within Australia, and 000, still go. Raise a support ticket to have it released.",
+            "required": [
+              "since",
+              "capMinutes",
+              "trippedMinutes"
+            ],
+            "properties": {
+              "since": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "When the hold was placed."
+              },
+              "capMinutes": {
+                "type": "integer",
+                "description": "The line's international minutes cap for the period."
+              },
+              "trippedMinutes": {
+                "type": "integer",
+                "description": "The international minutes the line had made when the hold was placed."
+              }
+            }
+          },
+          "allowedCountries": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "This line's own list of countries it may call (ISO 3166 alpha-2), or null when it follows your account's list.",
+            "example": [
+              "GB"
+            ]
+          },
+          "effectiveAllowedCountries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The countries this line's international calls may reach. It is the line's own list, else your account's. We refuse a call to any other country. Calls to Australia and New Zealand follow `callingPermissions`. New Zealand is `NZMobile` and `NZNational`, and is never in a list. High-risk destinations stay blocked whatever the list says. 000 always connects.",
+            "example": [
+              "GB",
+              "US"
+            ]
+          },
+          "followsAccountList": {
+            "type": "boolean",
+            "description": "True when the line has no list of its own and follows your account's."
+          },
+          "dailySpendCapExGst": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The line's daily spend cap, ex GST, as a dollar string. Null is no cap. We measure the cap on our rated cost to you for the line's outbound calls since midnight Brisbane time.",
+            "example": "50.00"
+          },
+          "dailySpendCapGst": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The GST on the cap.",
+            "example": "5.00"
+          },
+          "dailySpendCapIncGst": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The cap with GST.",
+            "example": "55.00"
+          },
+          "spendTodayExGst": {
+            "type": "string",
+            "description": "The line's outbound calls today, ex GST, since midnight Brisbane time. A call counts when it ends, so calls still up are not in it yet.",
+            "example": "12.40"
+          },
+          "spendTodayGst": {
+            "type": "string",
+            "example": "1.24"
+          },
+          "spendTodayIncGst": {
+            "type": "string",
+            "example": "13.64"
+          },
+          "spendCapHeld": {
+            "type": "boolean",
+            "description": "True while the line is held for reaching its daily spend cap. We refuse its outbound calls, all but 000 and 1800. Inbound calls are not affected."
+          },
+          "spendCapReleasesAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the hold lifts by itself, the next midnight Brisbane time. Null when the line is not held. Release a Residential Line's Spend Cap Hold lifts it sooner."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "AUD"
+            ]
           }
         }
       },
@@ -96883,7 +98988,7 @@
                   "Failed",
                   null
                 ],
-                "description": "Whether the test passed. Null when there is no pass or fail, which means a cancelled or rejected test, an inconclusive one, or a result the carrier has not yet given us. Read the test for its measurements."
+                "description": "Whether the test passed. Null when there is no pass or fail, which means a cancelled or rejected test, an inconclusive one, or one whose result never arrived. When we cannot read the carrier's result at once, the event waits for it, for up to 7 days. Read the test for its measurements."
               },
               "reason": {
                 "type": [
@@ -97786,7 +99891,7 @@
       },
       "WebhookDegradationData": {
         "type": "object",
-        "description": "A potential service degradation, as the public status page shows it, plus how many of your data services are at its POIs.",
+        "description": "A potential service degradation, as the public status page shows it, plus how many of your data services are at its POIs and where to read it over the API.",
         "required": [
           "reference",
           "title",
@@ -97842,7 +99947,9 @@
           },
           "url": {
             "type": "string",
-            "description": "The degradation on the public status page."
+            "format": "uri",
+            "description": "Where to read the degradation over the API, `GET /degradations/{reference}`. It answers its current state, so you can catch up after a missed event.",
+            "example": "https://api.checknetworks.tools/v2/degradations/SD-3KQ7ZP"
           },
           "yourAffectedServiceCount": {
             "type": "integer",
@@ -98012,6 +100119,7 @@
               "orderReference",
               "status",
               "previousStatus",
+              "declinedReason",
               "serviceNumber",
               "externalRef",
               "metadata",
@@ -98036,6 +100144,7 @@
                   "null"
                 ],
                 "enum": [
+                  "awaiting_approval",
                   "placed",
                   "validating",
                   "staging",
@@ -98047,6 +100156,13 @@
                   null
                 ],
                 "description": "Where it was before, as `status` reads. Null when the order was just placed."
+              },
+              "declinedReason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Why we declined an order held for approval, when we did. Null otherwise."
               },
               "serviceNumber": {
                 "type": [
@@ -100475,7 +102591,8 @@
     {
       "name": "Integrations",
       "tags": [
-        "Xero"
+        "Xero",
+        "PSA"
       ]
     },
     {

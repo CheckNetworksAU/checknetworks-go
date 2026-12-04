@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.8
+API version: 2.0.0-pre.9
 Contact: support@checknetworks.com.au
 */
 
@@ -60,6 +60,8 @@ type DataOrder struct {
 	EndUserName NullableString `json:"endUserName,omitempty"`
 	// What the carrier was told the premises is.
 	EndUserType NullableString `json:"endUserType,omitempty"`
+	// The type of the new NTD the order asks nbn to install, or null for nbn's default or an order that installs none.
+	NtdType NullableString `json:"ntdType,omitempty"`
 	// The premises as qualified, or null where we hold no address for the location.
 	Address NullableString `json:"address,omitempty"`
 	// The Point of Interconnect the service is delivered through.
@@ -878,6 +880,49 @@ func (o *DataOrder) UnsetEndUserType() {
 	o.EndUserType.Unset()
 }
 
+// GetNtdType returns the NtdType field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *DataOrder) GetNtdType() string {
+	if o == nil || IsNil(o.NtdType.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.NtdType.Get()
+}
+
+// GetNtdTypeOk returns a tuple with the NtdType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *DataOrder) GetNtdTypeOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.NtdType.Get(), o.NtdType.IsSet()
+}
+
+// HasNtdType returns a boolean if a field has been set.
+func (o *DataOrder) HasNtdType() bool {
+	if o != nil && o.NtdType.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetNtdType gets a reference to the given NullableString and assigns it to the NtdType field.
+func (o *DataOrder) SetNtdType(v string) {
+	o.NtdType.Set(&v)
+}
+
+// SetNtdTypeNil sets the value for NtdType to be an explicit nil
+func (o *DataOrder) SetNtdTypeNil() {
+	o.NtdType.Set(nil)
+}
+
+// UnsetNtdType ensures that no value is present for NtdType, not even an explicit nil
+func (o *DataOrder) UnsetNtdType() {
+	o.NtdType.Unset()
+}
+
 // GetAddress returns the Address field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *DataOrder) GetAddress() string {
 	if o == nil || IsNil(o.Address.Get()) {
@@ -1464,6 +1509,9 @@ func (o DataOrder) ToMap() (map[string]interface{}, error) {
 	if o.EndUserType.IsSet() {
 		toSerialize["endUserType"] = o.EndUserType.Get()
 	}
+	if o.NtdType.IsSet() {
+		toSerialize["ntdType"] = o.NtdType.Get()
+	}
 	if o.Address.IsSet() {
 		toSerialize["address"] = o.Address.Get()
 	}
@@ -1545,6 +1593,7 @@ func (o *DataOrder) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "endUser")
 		delete(additionalProperties, "endUserName")
 		delete(additionalProperties, "endUserType")
+		delete(additionalProperties, "ntdType")
 		delete(additionalProperties, "address")
 		delete(additionalProperties, "poi")
 		delete(additionalProperties, "plan")

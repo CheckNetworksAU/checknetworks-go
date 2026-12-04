@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.8
+API version: 2.0.0-pre.9
 Contact: support@checknetworks.com.au
 */
 
@@ -862,7 +862,7 @@ func (r ApiPatchModifyProductRequest) PatchModifyProductRequest(patchModifyProdu
 	return r
 }
 
-// Optional. Send a unique value for this operation, such as a UUID. A retry then never does the work twice. Send the same key and the same request again and you get the stored response, with &#x60;Idempotent-Replayed: true&#x60;. See Idempotency, above.
+// **Required.** Send a unique value for this operation, such as a UUID. A retry then never does the work twice. Without it the request answers &#x60;400&#x60;. Send the same key and the same request again and you get the stored response, with &#x60;Idempotent-Replayed: true&#x60;. See Idempotency, above.
 func (r ApiPatchModifyProductRequest) IdempotencyKey(idempotencyKey string) ApiPatchModifyProductRequest {
 	r.idempotencyKey = &idempotencyKey
 	return r
@@ -873,9 +873,29 @@ func (r ApiPatchModifyProductRequest) Execute() (*PatchAddAppointment200Response
 }
 
 /*
-PatchModifyProduct Submit a Modify Order to change an active NBN Product
+PatchModifyProduct Submit a Modify Order to change the speed of an active NBN Product
 
-**🚧 Coming Soon — not yet available.**
+Submits a Modify order that changes the speed of one of your active NBN
+services. It is the same change as POST /data/services/{ref}/speed-change,
+under the same rules, answered as the carrier's ProductOrder.
+
+Limit: 30 per minute for the account (carrier write).
+
+Send as `productSku` one of the `bandwidthProductSku` values
+GET /data/services/{ref}/speed-change lists for the service. Any other
+value is `422`, and so is a service that offers no speed change, with the
+reason.
+
+The speed is the only attribute a Modify order changes today. The other
+Modify attributes are listed below as the carrier has them, each marked
+**Coming Soon**. One sent with a value is `422`, and nothing is changed.
+An empty, null or false one is ignored.
+
+We accept the order at once and it completes in the background. The
+service stays live meanwhile, and the `order.statusChanged` webhook says
+when it completes. Billing moves to the new price from the day it
+completes, pro-rated. A lower plan inside the contract term has an early
+termination charge when the change completes.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param productInstanceRef The NBN Product Instance Reference of the active product to modify. For Example: \"PRI000000000000\"
@@ -1036,7 +1056,7 @@ func (a *OrdersAPIService) PatchModifyProductExecute(r ApiPatchModifyProductRequ
 			newErr.model = v
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
-		if localVarHTTPResponse.StatusCode == 501 {
+		if localVarHTTPResponse.StatusCode == 502 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -2112,6 +2132,8 @@ reason, and no order is created at nbn. The reasons are:
   - `port_not_in_use` a transfer needs the Port the existing service is on
 
   - `no_free_port` the NTD is full — order an additional NTD with `ntdId` "NEW"
+
+  - `ntd_type_needs_new_ntd` `ntdType` is for a new NTD only: send `ntdId` "NEW", or leave it out
 
   - `transfer_type_invalid` / `transfer_type_unsupported` see the `transferType` field for the accepted values
 

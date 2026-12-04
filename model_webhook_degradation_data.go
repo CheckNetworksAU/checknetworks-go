@@ -3,7 +3,7 @@ Check Networks API
 
 The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.8
+API version: 2.0.0-pre.9
 Contact: support@checknetworks.com.au
 */
 
@@ -20,7 +20,7 @@ import (
 // checks if the WebhookDegradationData type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &WebhookDegradationData{}
 
-// WebhookDegradationData A potential service degradation, as the public status page shows it, plus how many of your data services are at its POIs.
+// WebhookDegradationData A potential service degradation, as the public status page shows it, plus how many of your data services are at its POIs and where to read it over the API.
 type WebhookDegradationData struct {
 	Reference string `json:"reference"`
 	Title     string `json:"title"`
@@ -33,7 +33,7 @@ type WebhookDegradationData struct {
 	// When we expect the extra capacity to be in place. Null until we have a date.
 	ExpectedResolutionAt NullableTime `json:"expectedResolutionAt,omitempty"`
 	ResolvedAt           NullableTime `json:"resolvedAt,omitempty"`
-	// The degradation on the public status page.
+	// Where to read the degradation over the API, `GET /degradations/{reference}`. It answers its current state, so you can catch up after a missed event.
 	Url string `json:"url"`
 	// Your live data services at the affected POIs.
 	YourAffectedServiceCount int32 `json:"yourAffectedServiceCount"`
