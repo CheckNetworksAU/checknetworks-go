@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -22,9 +22,10 @@ var _ MappedNullable = &EmergencyAddressCustomer{}
 type EmergencyAddressCustomer struct {
 	// The customer's surname or business name.
 	Name1 *string `json:"name1,omitempty"`
-	// The customer's given names.
-	Name2                NullableString `json:"name2,omitempty"`
-	LongName             NullableString `json:"longName,omitempty"`
+	// The customer's given names. Required when `listing.usageCode` is `R` (residential).
+	Name2    NullableString `json:"name2,omitempty"`
+	LongName NullableString `json:"longName,omitempty"`
+	// The customer's title, such as `Ms`. Required when `listing.usageCode` is `R` (residential).
 	Title                NullableString `json:"title,omitempty"`
 	ContactName1         *string        `json:"contactName1,omitempty"`
 	ContactName2         NullableString `json:"contactName2,omitempty"`

@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -34,7 +34,9 @@ type SmsSender struct {
 	RevokedAt   NullableTime   `json:"revokedAt"`
 	// Why our team declined the request, written for you. `sms.senderDeclined` carries the same reason. Null unless `status` is `rejected`.
 	DeclineReason NullableString `json:"declineReason"`
-	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks and residential lines count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
+	// Why the sender cannot be used, written for you: on a `rejected` request the same as `declineReason`, on a sender our team `revoked` on a notice from the ACMA \"Withdrawn on a notice from the ACMA\", and on a `blocked` sender the reason our team gave. `sms.senderDeclined`, `sms.senderRevoked` and `sms.senderBlocked` carry it. Null otherwise, including a sender revoked because you stopped holding its number.
+	Reason NullableString `json:"reason"`
+	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks, residential lines and Teams Direct Routing services count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
 	ExternalRef NullableString `json:"externalRef" validate:"regexp=^[A-Za-z0-9_.\\-]+$"`
 	// Your own key-value pairs on this object. You can set at most 20 keys. Each key can be up to 40 letters, digits, `_`, `.` or `-`. Each value is text of up to 255 characters. We store them and send them back on reads and webhooks. We never act on them. A map you send replaces the one we hold. Send `{}` or null to clear it. An empty object when none is set.
 	Metadata             map[string]string `json:"metadata"`
@@ -47,7 +49,7 @@ type _SmsSender SmsSender
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewSmsSender(id string, sender string, status string, endUser NullableString, requestedAt NullableTime, approvedAt NullableTime, revokedAt NullableTime, declineReason NullableString, externalRef NullableString, metadata map[string]string) *SmsSender {
+func NewSmsSender(id string, sender string, status string, endUser NullableString, requestedAt NullableTime, approvedAt NullableTime, revokedAt NullableTime, declineReason NullableString, reason NullableString, externalRef NullableString, metadata map[string]string) *SmsSender {
 	this := SmsSender{}
 	this.Id = id
 	this.Sender = sender
@@ -57,6 +59,7 @@ func NewSmsSender(id string, sender string, status string, endUser NullableStrin
 	this.ApprovedAt = approvedAt
 	this.RevokedAt = revokedAt
 	this.DeclineReason = declineReason
+	this.Reason = reason
 	this.ExternalRef = externalRef
 	this.Metadata = metadata
 	return &this
@@ -272,6 +275,32 @@ func (o *SmsSender) SetDeclineReason(v string) {
 	o.DeclineReason.Set(&v)
 }
 
+// GetReason returns the Reason field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *SmsSender) GetReason() string {
+	if o == nil || o.Reason.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.Reason.Get()
+}
+
+// GetReasonOk returns a tuple with the Reason field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *SmsSender) GetReasonOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Reason.Get(), o.Reason.IsSet()
+}
+
+// SetReason sets field value
+func (o *SmsSender) SetReason(v string) {
+	o.Reason.Set(&v)
+}
+
 // GetExternalRef returns the ExternalRef field value
 // If the value is explicit nil, the zero value for string will be returned
 func (o *SmsSender) GetExternalRef() string {
@@ -340,6 +369,7 @@ func (o SmsSender) ToMap() (map[string]interface{}, error) {
 	toSerialize["approvedAt"] = o.ApprovedAt.Get()
 	toSerialize["revokedAt"] = o.RevokedAt.Get()
 	toSerialize["declineReason"] = o.DeclineReason.Get()
+	toSerialize["reason"] = o.Reason.Get()
 	toSerialize["externalRef"] = o.ExternalRef.Get()
 	toSerialize["metadata"] = o.Metadata
 
@@ -363,6 +393,7 @@ func (o *SmsSender) UnmarshalJSON(data []byte) (err error) {
 		"approvedAt",
 		"revokedAt",
 		"declineReason",
+		"reason",
 		"externalRef",
 		"metadata",
 	}
@@ -402,6 +433,7 @@ func (o *SmsSender) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "approvedAt")
 		delete(additionalProperties, "revokedAt")
 		delete(additionalProperties, "declineReason")
+		delete(additionalProperties, "reason")
 		delete(additionalProperties, "externalRef")
 		delete(additionalProperties, "metadata")
 		o.AdditionalProperties = additionalProperties

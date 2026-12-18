@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -2703,12 +2703,20 @@ PostEndUserLedgerAdjustment Post an Adjustment to an End User's Account
 
 >**Required Scope(s):** retail:create
 
-Changes what the end user owes without an invoice or credit note. Use
-it, for example, to write off a small balance. A positive `amount` adds
-to what they owe. A negative one takes off it and pays their oldest
-unpaid invoice first. The amount includes GST. It shows on their
-statement with your `reason`. Send an `Idempotency-Key`. It names the
-adjustment, so a retry with the same key posts it once and answers 200.
+Adjusts what the end user owes, and issues the document behind it in
+your name. A positive `amount` is a charge: it issues an invoice to the
+end user with one line, "Adjustment — " and your `reason`, numbered,
+taxed and due as your other invoices to them, and sends it as they get
+their invoices. A negative `amount` is a credit: it issues a credit note
+against the end user's invoice you name in `invoice`, or else their
+oldest invoice with an amount still uncredited, and comes off what they
+owe. The amount includes GST.
+
+A credit is refused with a 422 when the end user has no invoice to
+credit, or when it is more than the invoice has left to credit.
+
+Send an `Idempotency-Key`. It names the adjustment, so a retry with the
+same key returns the same document and answers 200.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param endUser The end user's number.
@@ -2856,6 +2864,17 @@ func (a *EndUserBillingAPIService) PostEndUserLedgerAdjustmentExecute(r ApiPostE
 			}
 			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
 			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}
@@ -2894,8 +2913,9 @@ runs to `usageTo`, so the figures can change before the invoice issues.
 is `unpriced`.
 
 A `status` other than `preview` says why there is nothing to show. The
-month is already invoiced, there is nothing to bill, the end user is
-suspended, or their final invoice has issued.
+month is already invoiced, there is nothing to bill, or their final
+invoice has issued. A suspended end user is invoiced as usual, so is
+previewed as usual.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param endUser The end user's number.

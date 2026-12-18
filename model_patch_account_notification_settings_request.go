@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -20,9 +20,10 @@ var _ MappedNullable = &PatchAccountNotificationSettingsRequest{}
 
 // PatchAccountNotificationSettingsRequest struct for PatchAccountNotificationSettingsRequest
 type PatchAccountNotificationSettingsRequest struct {
-	NotificationEmail    NullableString                                             `json:"notificationEmail,omitempty"`
-	UsageNotifications   *PatchAccountNotificationSettingsRequestUsageNotifications `json:"usageNotifications,omitempty"`
-	AdditionalProperties map[string]interface{}
+	NotificationEmail       NullableString                                                  `json:"notificationEmail,omitempty"`
+	OfflineAlerts           *PatchAccountNotificationSettingsRequestOfflineAlerts           `json:"offlineAlerts,omitempty"`
+	ConnectionProblemAlerts *PatchAccountNotificationSettingsRequestConnectionProblemAlerts `json:"connectionProblemAlerts,omitempty"`
+	AdditionalProperties    map[string]interface{}
 }
 
 type _PatchAccountNotificationSettingsRequest PatchAccountNotificationSettingsRequest
@@ -87,36 +88,68 @@ func (o *PatchAccountNotificationSettingsRequest) UnsetNotificationEmail() {
 	o.NotificationEmail.Unset()
 }
 
-// GetUsageNotifications returns the UsageNotifications field value if set, zero value otherwise.
-func (o *PatchAccountNotificationSettingsRequest) GetUsageNotifications() PatchAccountNotificationSettingsRequestUsageNotifications {
-	if o == nil || IsNil(o.UsageNotifications) {
-		var ret PatchAccountNotificationSettingsRequestUsageNotifications
+// GetOfflineAlerts returns the OfflineAlerts field value if set, zero value otherwise.
+func (o *PatchAccountNotificationSettingsRequest) GetOfflineAlerts() PatchAccountNotificationSettingsRequestOfflineAlerts {
+	if o == nil || IsNil(o.OfflineAlerts) {
+		var ret PatchAccountNotificationSettingsRequestOfflineAlerts
 		return ret
 	}
-	return *o.UsageNotifications
+	return *o.OfflineAlerts
 }
 
-// GetUsageNotificationsOk returns a tuple with the UsageNotifications field value if set, nil otherwise
+// GetOfflineAlertsOk returns a tuple with the OfflineAlerts field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *PatchAccountNotificationSettingsRequest) GetUsageNotificationsOk() (*PatchAccountNotificationSettingsRequestUsageNotifications, bool) {
-	if o == nil || IsNil(o.UsageNotifications) {
+func (o *PatchAccountNotificationSettingsRequest) GetOfflineAlertsOk() (*PatchAccountNotificationSettingsRequestOfflineAlerts, bool) {
+	if o == nil || IsNil(o.OfflineAlerts) {
 		return nil, false
 	}
-	return o.UsageNotifications, true
+	return o.OfflineAlerts, true
 }
 
-// HasUsageNotifications returns a boolean if a field has been set.
-func (o *PatchAccountNotificationSettingsRequest) HasUsageNotifications() bool {
-	if o != nil && !IsNil(o.UsageNotifications) {
+// HasOfflineAlerts returns a boolean if a field has been set.
+func (o *PatchAccountNotificationSettingsRequest) HasOfflineAlerts() bool {
+	if o != nil && !IsNil(o.OfflineAlerts) {
 		return true
 	}
 
 	return false
 }
 
-// SetUsageNotifications gets a reference to the given PatchAccountNotificationSettingsRequestUsageNotifications and assigns it to the UsageNotifications field.
-func (o *PatchAccountNotificationSettingsRequest) SetUsageNotifications(v PatchAccountNotificationSettingsRequestUsageNotifications) {
-	o.UsageNotifications = &v
+// SetOfflineAlerts gets a reference to the given PatchAccountNotificationSettingsRequestOfflineAlerts and assigns it to the OfflineAlerts field.
+func (o *PatchAccountNotificationSettingsRequest) SetOfflineAlerts(v PatchAccountNotificationSettingsRequestOfflineAlerts) {
+	o.OfflineAlerts = &v
+}
+
+// GetConnectionProblemAlerts returns the ConnectionProblemAlerts field value if set, zero value otherwise.
+func (o *PatchAccountNotificationSettingsRequest) GetConnectionProblemAlerts() PatchAccountNotificationSettingsRequestConnectionProblemAlerts {
+	if o == nil || IsNil(o.ConnectionProblemAlerts) {
+		var ret PatchAccountNotificationSettingsRequestConnectionProblemAlerts
+		return ret
+	}
+	return *o.ConnectionProblemAlerts
+}
+
+// GetConnectionProblemAlertsOk returns a tuple with the ConnectionProblemAlerts field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PatchAccountNotificationSettingsRequest) GetConnectionProblemAlertsOk() (*PatchAccountNotificationSettingsRequestConnectionProblemAlerts, bool) {
+	if o == nil || IsNil(o.ConnectionProblemAlerts) {
+		return nil, false
+	}
+	return o.ConnectionProblemAlerts, true
+}
+
+// HasConnectionProblemAlerts returns a boolean if a field has been set.
+func (o *PatchAccountNotificationSettingsRequest) HasConnectionProblemAlerts() bool {
+	if o != nil && !IsNil(o.ConnectionProblemAlerts) {
+		return true
+	}
+
+	return false
+}
+
+// SetConnectionProblemAlerts gets a reference to the given PatchAccountNotificationSettingsRequestConnectionProblemAlerts and assigns it to the ConnectionProblemAlerts field.
+func (o *PatchAccountNotificationSettingsRequest) SetConnectionProblemAlerts(v PatchAccountNotificationSettingsRequestConnectionProblemAlerts) {
+	o.ConnectionProblemAlerts = &v
 }
 
 func (o PatchAccountNotificationSettingsRequest) MarshalJSON() ([]byte, error) {
@@ -132,8 +165,11 @@ func (o PatchAccountNotificationSettingsRequest) ToMap() (map[string]interface{}
 	if o.NotificationEmail.IsSet() {
 		toSerialize["notificationEmail"] = o.NotificationEmail.Get()
 	}
-	if !IsNil(o.UsageNotifications) {
-		toSerialize["usageNotifications"] = o.UsageNotifications
+	if !IsNil(o.OfflineAlerts) {
+		toSerialize["offlineAlerts"] = o.OfflineAlerts
+	}
+	if !IsNil(o.ConnectionProblemAlerts) {
+		toSerialize["connectionProblemAlerts"] = o.ConnectionProblemAlerts
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -158,7 +194,8 @@ func (o *PatchAccountNotificationSettingsRequest) UnmarshalJSON(data []byte) (er
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "notificationEmail")
-		delete(additionalProperties, "usageNotifications")
+		delete(additionalProperties, "offlineAlerts")
+		delete(additionalProperties, "connectionProblemAlerts")
 		o.AdditionalProperties = additionalProperties
 	}
 

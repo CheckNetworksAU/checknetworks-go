@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -21,7 +21,9 @@ var _ MappedNullable = &PostTicketMessage201Response{}
 
 // PostTicketMessage201Response struct for PostTicketMessage201Response
 type PostTicketMessage201Response struct {
-	Result               TicketMessage `json:"result"`
+	Result TicketMessage `json:"result"`
+	// Only when the ticket was closed: the reference of the new ticket your reply opened, which holds `result`.
+	NewTicket            *string `json:"newTicket,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -69,6 +71,38 @@ func (o *PostTicketMessage201Response) SetResult(v TicketMessage) {
 	o.Result = v
 }
 
+// GetNewTicket returns the NewTicket field value if set, zero value otherwise.
+func (o *PostTicketMessage201Response) GetNewTicket() string {
+	if o == nil || IsNil(o.NewTicket) {
+		var ret string
+		return ret
+	}
+	return *o.NewTicket
+}
+
+// GetNewTicketOk returns a tuple with the NewTicket field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PostTicketMessage201Response) GetNewTicketOk() (*string, bool) {
+	if o == nil || IsNil(o.NewTicket) {
+		return nil, false
+	}
+	return o.NewTicket, true
+}
+
+// HasNewTicket returns a boolean if a field has been set.
+func (o *PostTicketMessage201Response) HasNewTicket() bool {
+	if o != nil && !IsNil(o.NewTicket) {
+		return true
+	}
+
+	return false
+}
+
+// SetNewTicket gets a reference to the given string and assigns it to the NewTicket field.
+func (o *PostTicketMessage201Response) SetNewTicket(v string) {
+	o.NewTicket = &v
+}
+
 func (o PostTicketMessage201Response) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -80,6 +114,9 @@ func (o PostTicketMessage201Response) MarshalJSON() ([]byte, error) {
 func (o PostTicketMessage201Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["result"] = o.Result
+	if !IsNil(o.NewTicket) {
+		toSerialize["newTicket"] = o.NewTicket
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -124,6 +161,7 @@ func (o *PostTicketMessage201Response) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "result")
+		delete(additionalProperties, "newTicket")
 		o.AdditionalProperties = additionalProperties
 	}
 

@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -61,6 +61,10 @@ type PortOrder struct {
 	StatusReason NullableString `json:"statusReason,omitempty"`
 	// On a port-out, the industry response code we gave the gaining carrier. `000` means approved. Any other code is the reason it was refused. Null on a port-in.
 	PortOutResponseCode NullableString `json:"portOutResponseCode,omitempty"`
+	// The group reference of the bulk mobile port-in (`POST /ports/bulk`) that made this port, shared by every port it made. Filter on it with `GET /ports?portGroup=`. Null on every other port.
+	PortGroup NullableString `json:"portGroup,omitempty"`
+	// On a port-out to another Check Networks client, until when you may object to it with `POST /ports/{reference}/object`. Without an objection the number moves at `scheduledFor`. Null on every other port, and once the time has passed. You are never told who the other client is, and they are never told who you are.
+	RespondBy NullableTime `json:"respondBy,omitempty"`
 	// The provider the numbers are leaving, on a port-in.
 	LosingProvider NullableString `json:"losingProvider,omitempty"`
 	// The losing carrier's reference for the port, once it has one.
@@ -71,7 +75,7 @@ type PortOrder struct {
 	EndUser NullableString `json:"endUser,omitempty"`
 	// The `sipUsername` of the trunk the numbers land on.
 	Trunk NullableString `json:"trunk,omitempty"`
-	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks and residential lines count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
+	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks, residential lines and Teams Direct Routing services count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
 	ExternalRef NullableString `json:"externalRef,omitempty" validate:"regexp=^[A-Za-z0-9_.\\-]+$"`
 	// Your own key-value pairs on this object. You can set at most 20 keys. Each key can be up to 40 letters, digits, `_`, `.` or `-`. Each value is text of up to 255 characters. We store them and send them back on reads and webhooks. We never act on them. A map you send replaces the one we hold. Send `{}` or null to clear it. An empty object when none is set.
 	Metadata *map[string]string `json:"metadata,omitempty"`
@@ -840,6 +844,92 @@ func (o *PortOrder) UnsetPortOutResponseCode() {
 	o.PortOutResponseCode.Unset()
 }
 
+// GetPortGroup returns the PortGroup field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *PortOrder) GetPortGroup() string {
+	if o == nil || IsNil(o.PortGroup.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.PortGroup.Get()
+}
+
+// GetPortGroupOk returns a tuple with the PortGroup field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PortOrder) GetPortGroupOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.PortGroup.Get(), o.PortGroup.IsSet()
+}
+
+// HasPortGroup returns a boolean if a field has been set.
+func (o *PortOrder) HasPortGroup() bool {
+	if o != nil && o.PortGroup.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetPortGroup gets a reference to the given NullableString and assigns it to the PortGroup field.
+func (o *PortOrder) SetPortGroup(v string) {
+	o.PortGroup.Set(&v)
+}
+
+// SetPortGroupNil sets the value for PortGroup to be an explicit nil
+func (o *PortOrder) SetPortGroupNil() {
+	o.PortGroup.Set(nil)
+}
+
+// UnsetPortGroup ensures that no value is present for PortGroup, not even an explicit nil
+func (o *PortOrder) UnsetPortGroup() {
+	o.PortGroup.Unset()
+}
+
+// GetRespondBy returns the RespondBy field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *PortOrder) GetRespondBy() time.Time {
+	if o == nil || IsNil(o.RespondBy.Get()) {
+		var ret time.Time
+		return ret
+	}
+	return *o.RespondBy.Get()
+}
+
+// GetRespondByOk returns a tuple with the RespondBy field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PortOrder) GetRespondByOk() (*time.Time, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.RespondBy.Get(), o.RespondBy.IsSet()
+}
+
+// HasRespondBy returns a boolean if a field has been set.
+func (o *PortOrder) HasRespondBy() bool {
+	if o != nil && o.RespondBy.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetRespondBy gets a reference to the given NullableTime and assigns it to the RespondBy field.
+func (o *PortOrder) SetRespondBy(v time.Time) {
+	o.RespondBy.Set(&v)
+}
+
+// SetRespondByNil sets the value for RespondBy to be an explicit nil
+func (o *PortOrder) SetRespondByNil() {
+	o.RespondBy.Set(nil)
+}
+
+// UnsetRespondBy ensures that no value is present for RespondBy, not even an explicit nil
+func (o *PortOrder) UnsetRespondBy() {
+	o.RespondBy.Unset()
+}
+
 // GetLosingProvider returns the LosingProvider field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *PortOrder) GetLosingProvider() string {
 	if o == nil || IsNil(o.LosingProvider.Get()) {
@@ -1339,6 +1429,12 @@ func (o PortOrder) ToMap() (map[string]interface{}, error) {
 	if o.PortOutResponseCode.IsSet() {
 		toSerialize["portOutResponseCode"] = o.PortOutResponseCode.Get()
 	}
+	if o.PortGroup.IsSet() {
+		toSerialize["portGroup"] = o.PortGroup.Get()
+	}
+	if o.RespondBy.IsSet() {
+		toSerialize["respondBy"] = o.RespondBy.Get()
+	}
 	if o.LosingProvider.IsSet() {
 		toSerialize["losingProvider"] = o.LosingProvider.Get()
 	}
@@ -1440,6 +1536,8 @@ func (o *PortOrder) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "completedAt")
 		delete(additionalProperties, "statusReason")
 		delete(additionalProperties, "portOutResponseCode")
+		delete(additionalProperties, "portGroup")
+		delete(additionalProperties, "respondBy")
 		delete(additionalProperties, "losingProvider")
 		delete(additionalProperties, "carrierReference")
 		delete(additionalProperties, "endUserName")

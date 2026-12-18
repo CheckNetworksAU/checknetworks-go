@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -23,6 +23,265 @@ import (
 
 // CallerIDAuthorisationsAPIService CallerIDAuthorisationsAPI service
 type CallerIDAuthorisationsAPIService service
+
+type ApiBulkCreateCallerIdAuthorisationsRequest struct {
+	ctx            context.Context
+	ApiService     *CallerIDAuthorisationsAPIService
+	reason         *string
+	evidence       *os.File
+	idempotencyKey *string
+	numbers        *[]string
+	ranges         *[]BulkCreateCallerIdAuthorisationsRequestRangesInner
+}
+
+// Why you need to present these numbers.
+func (r ApiBulkCreateCallerIdAuthorisationsRequest) Reason(reason string) ApiBulkCreateCallerIdAuthorisationsRequest {
+	r.reason = &reason
+	return r
+}
+
+// Proof you may use every number. PDF, PNG or JPEG, up to 8 MB.
+func (r ApiBulkCreateCallerIdAuthorisationsRequest) Evidence(evidence *os.File) ApiBulkCreateCallerIdAuthorisationsRequest {
+	r.evidence = evidence
+	return r
+}
+
+// Optional. Send a unique value for this operation, such as a UUID. A retry then never does the work twice. Send the same key and the same request again and you get the stored response, with &#x60;Idempotent-Replayed: true&#x60;. See Idempotency, above.
+func (r ApiBulkCreateCallerIdAuthorisationsRequest) IdempotencyKey(idempotencyKey string) ApiBulkCreateCallerIdAuthorisationsRequest {
+	r.idempotencyKey = &idempotencyKey
+	return r
+}
+
+// Numbers, each as &#x60;POST /caller-id-authorisations&#x60; takes &#x60;number&#x60;.
+func (r ApiBulkCreateCallerIdAuthorisationsRequest) Numbers(numbers []string) ApiBulkCreateCallerIdAuthorisationsRequest {
+	r.numbers = &numbers
+	return r
+}
+
+// Runs of numbers, from the first to the last, both included.
+func (r ApiBulkCreateCallerIdAuthorisationsRequest) Ranges(ranges []BulkCreateCallerIdAuthorisationsRequestRangesInner) ApiBulkCreateCallerIdAuthorisationsRequest {
+	r.ranges = &ranges
+	return r
+}
+
+func (r ApiBulkCreateCallerIdAuthorisationsRequest) Execute() (*BulkCreateCallerIdAuthorisations201Response, *http.Response, error) {
+	return r.ApiService.BulkCreateCallerIdAuthorisationsExecute(r)
+}
+
+/*
+BulkCreateCallerIdAuthorisations Request Caller ID Authorisations for Many Numbers
+
+>**Required Scope(s):** voice:create
+
+Asks for up to 100 numbers at once, with one reason and one proof that
+covers them all. Send `multipart/form-data` with `numbers`, `ranges` or
+both. A range is every number from `from` to `to`, both the same length.
+We drop a number you send twice.
+
+Each number becomes its own request, as if sent to
+`POST /caller-id-authorisations`. We review and decide each one on its
+own, and each decision sends `callerId.statusChanged`. We email the
+account's technical contact, or its notification address, once for the
+whole call.
+
+We check every number first. One refused number refuses the call and
+makes no request. Its 422 names each refused number on `numbers.N`, where
+N counts your `numbers` first and then each range's numbers in order. A
+number is refused when it is not a phone number, or is a 13, 1300, 1800
+or 1900 number, which can never be presented. It is also refused when
+your account can already present it, or a request for it is already
+pending.
+
+A 422 on `numbers` or `ranges` means more than 100 numbers in all, none
+at all, or a range that is not one. A 422 on `evidence` means the proof
+is missing, too large or of the wrong type. It also means the proof failed
+the virus scan, or our scanner can't be reached just now: send it again in
+a few minutes.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiBulkCreateCallerIdAuthorisationsRequest
+*/
+func (a *CallerIDAuthorisationsAPIService) BulkCreateCallerIdAuthorisations(ctx context.Context) ApiBulkCreateCallerIdAuthorisationsRequest {
+	return ApiBulkCreateCallerIdAuthorisationsRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return BulkCreateCallerIdAuthorisations201Response
+func (a *CallerIDAuthorisationsAPIService) BulkCreateCallerIdAuthorisationsExecute(r ApiBulkCreateCallerIdAuthorisationsRequest) (*BulkCreateCallerIdAuthorisations201Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPost
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *BulkCreateCallerIdAuthorisations201Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "CallerIDAuthorisationsAPIService.BulkCreateCallerIdAuthorisations")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/caller-id-authorisations/bulk"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.reason == nil {
+		return localVarReturnValue, nil, reportError("reason is required and must be specified")
+	}
+	if strlen(*r.reason) > 2000 {
+		return localVarReturnValue, nil, reportError("reason must have less than 2000 elements")
+	}
+	if r.evidence == nil {
+		return localVarReturnValue, nil, reportError("evidence is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"multipart/form-data"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.idempotencyKey != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "Idempotency-Key", r.idempotencyKey, "simple", "")
+	}
+	if r.numbers != nil {
+		parameterAddToHeaderOrQuery(localVarFormParams, "numbers", r.numbers, "", "csv")
+	}
+	if r.ranges != nil {
+		parameterAddToHeaderOrQuery(localVarFormParams, "ranges", r.ranges, "", "csv")
+	}
+	parameterAddToHeaderOrQuery(localVarFormParams, "reason", r.reason, "", "")
+	var evidenceLocalVarFormFileName string
+	var evidenceLocalVarFileName string
+	var evidenceLocalVarFileBytes []byte
+
+	evidenceLocalVarFormFileName = "evidence"
+	evidenceLocalVarFile := r.evidence
+
+	if evidenceLocalVarFile != nil {
+		fbs, _ := io.ReadAll(evidenceLocalVarFile)
+
+		evidenceLocalVarFileBytes = fbs
+		evidenceLocalVarFileName = evidenceLocalVarFile.Name()
+		evidenceLocalVarFile.Close()
+		formFiles = append(formFiles, formFile{fileBytes: evidenceLocalVarFileBytes, fileName: evidenceLocalVarFileName, formFileName: evidenceLocalVarFormFileName})
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
 
 type ApiCancelCallerIdAuthorisationRequest struct {
 	ctx            context.Context
@@ -263,11 +522,17 @@ ID. Send `multipart/form-data` with the number, why you need it, and
 proof that you may use it. The proof is a PDF, PNG or JPEG up to 8 MB,
 such as a recent bill for the number. We review it and email the
 account's technical contact, or its notification address, with the
-outcome. The decision also sends `callerId.statusChanged`.
+outcome. The decision also sends `callerId.statusChanged`. To ask for
+many numbers or a range in one call, use
+`POST /caller-id-authorisations/bulk`.
 
 A 422 on `number` means one of three things. The number is a 13, 1300,
 1800 or 1900 number, which can never be presented. Or your account can
 already present it. Or a request for it is already pending.
+
+The proof is virus-scanned. A 422 on `evidence` also means it failed the
+scan, or our scanner can't be reached just now: send it again in a few
+minutes.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiCreateCallerIdAuthorisationRequest

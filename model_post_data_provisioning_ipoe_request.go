@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -23,8 +23,12 @@ var _ MappedNullable = &PostDataProvisioningIpoeRequest{}
 type PostDataProvisioningIpoeRequest struct {
 	// The Order to provision (your PND reference or the carrier order number).
 	OrderNumber string `json:"orderNumber"`
-	// Hold the service's IPv4 address stable. This also allows custom reverse DNS.
+	// Give the service a static public IPv4 address of its own. This also allows custom reverse DNS. The same as `ipv4Type: static`.
 	StaticIp *bool `json:"staticIp,omitempty"`
+	// The IPv4 address type. `cgnat` is a shared address behind carrier-grade NAT, free, and what a service gets when you send neither this nor `staticIp`. `dynamic` is a free public address of its own that can change on reconnect; we approve it first, and the service is built on CGNAT until we do. `static` is a public address that stays, with a monthly charge. With `staticIp`, the two must agree.
+	Ipv4Type NullableString `json:"ipv4Type,omitempty"`
+	// Add a routed IPv4 /29, routed to the static address, so send `staticIp: true` with it. It is added once the service is live, and a monthly charge applies from then. Refused with `422` `routed_subnet_not_offered` without a static address, or where the carrier holds the address.
+	RoutedSubnet *bool `json:"routedSubnet,omitempty"`
 	// Provision IPv6, which is a /64 on-link prefix and a delegated prefix. The delegated prefix size depends on the plan. It is /56 by default, or /48 where your plan or service is configured for it. Send false for an IPv4-only service.
 	Ipv6                 *bool `json:"ipv6,omitempty"`
 	AdditionalProperties map[string]interface{}
@@ -41,6 +45,8 @@ func NewPostDataProvisioningIpoeRequest(orderNumber string) *PostDataProvisionin
 	this.OrderNumber = orderNumber
 	var staticIp bool = false
 	this.StaticIp = &staticIp
+	var routedSubnet bool = false
+	this.RoutedSubnet = &routedSubnet
 	var ipv6 bool = true
 	this.Ipv6 = &ipv6
 	return &this
@@ -53,6 +59,8 @@ func NewPostDataProvisioningIpoeRequestWithDefaults() *PostDataProvisioningIpoeR
 	this := PostDataProvisioningIpoeRequest{}
 	var staticIp bool = false
 	this.StaticIp = &staticIp
+	var routedSubnet bool = false
+	this.RoutedSubnet = &routedSubnet
 	var ipv6 bool = true
 	this.Ipv6 = &ipv6
 	return &this
@@ -114,6 +122,81 @@ func (o *PostDataProvisioningIpoeRequest) SetStaticIp(v bool) {
 	o.StaticIp = &v
 }
 
+// GetIpv4Type returns the Ipv4Type field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *PostDataProvisioningIpoeRequest) GetIpv4Type() string {
+	if o == nil || IsNil(o.Ipv4Type.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Ipv4Type.Get()
+}
+
+// GetIpv4TypeOk returns a tuple with the Ipv4Type field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PostDataProvisioningIpoeRequest) GetIpv4TypeOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Ipv4Type.Get(), o.Ipv4Type.IsSet()
+}
+
+// HasIpv4Type returns a boolean if a field has been set.
+func (o *PostDataProvisioningIpoeRequest) HasIpv4Type() bool {
+	if o != nil && o.Ipv4Type.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetIpv4Type gets a reference to the given NullableString and assigns it to the Ipv4Type field.
+func (o *PostDataProvisioningIpoeRequest) SetIpv4Type(v string) {
+	o.Ipv4Type.Set(&v)
+}
+
+// SetIpv4TypeNil sets the value for Ipv4Type to be an explicit nil
+func (o *PostDataProvisioningIpoeRequest) SetIpv4TypeNil() {
+	o.Ipv4Type.Set(nil)
+}
+
+// UnsetIpv4Type ensures that no value is present for Ipv4Type, not even an explicit nil
+func (o *PostDataProvisioningIpoeRequest) UnsetIpv4Type() {
+	o.Ipv4Type.Unset()
+}
+
+// GetRoutedSubnet returns the RoutedSubnet field value if set, zero value otherwise.
+func (o *PostDataProvisioningIpoeRequest) GetRoutedSubnet() bool {
+	if o == nil || IsNil(o.RoutedSubnet) {
+		var ret bool
+		return ret
+	}
+	return *o.RoutedSubnet
+}
+
+// GetRoutedSubnetOk returns a tuple with the RoutedSubnet field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PostDataProvisioningIpoeRequest) GetRoutedSubnetOk() (*bool, bool) {
+	if o == nil || IsNil(o.RoutedSubnet) {
+		return nil, false
+	}
+	return o.RoutedSubnet, true
+}
+
+// HasRoutedSubnet returns a boolean if a field has been set.
+func (o *PostDataProvisioningIpoeRequest) HasRoutedSubnet() bool {
+	if o != nil && !IsNil(o.RoutedSubnet) {
+		return true
+	}
+
+	return false
+}
+
+// SetRoutedSubnet gets a reference to the given bool and assigns it to the RoutedSubnet field.
+func (o *PostDataProvisioningIpoeRequest) SetRoutedSubnet(v bool) {
+	o.RoutedSubnet = &v
+}
+
 // GetIpv6 returns the Ipv6 field value if set, zero value otherwise.
 func (o *PostDataProvisioningIpoeRequest) GetIpv6() bool {
 	if o == nil || IsNil(o.Ipv6) {
@@ -159,6 +242,12 @@ func (o PostDataProvisioningIpoeRequest) ToMap() (map[string]interface{}, error)
 	toSerialize["orderNumber"] = o.OrderNumber
 	if !IsNil(o.StaticIp) {
 		toSerialize["staticIp"] = o.StaticIp
+	}
+	if o.Ipv4Type.IsSet() {
+		toSerialize["ipv4Type"] = o.Ipv4Type.Get()
+	}
+	if !IsNil(o.RoutedSubnet) {
+		toSerialize["routedSubnet"] = o.RoutedSubnet
 	}
 	if !IsNil(o.Ipv6) {
 		toSerialize["ipv6"] = o.Ipv6
@@ -208,6 +297,8 @@ func (o *PostDataProvisioningIpoeRequest) UnmarshalJSON(data []byte) (err error)
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "orderNumber")
 		delete(additionalProperties, "staticIp")
+		delete(additionalProperties, "ipv4Type")
+		delete(additionalProperties, "routedSubnet")
 		delete(additionalProperties, "ipv6")
 		o.AdditionalProperties = additionalProperties
 	}

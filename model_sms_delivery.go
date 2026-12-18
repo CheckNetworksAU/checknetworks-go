@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -21,14 +21,16 @@ var _ MappedNullable = &SmsDelivery{}
 
 // SmsDelivery Where a mobile number's inbound SMS are delivered. A number with no method still receives and stores its messages (`GET /sms/{number}`). We just do not forward them.  We sign every webhook request. The `X-Signature-256` header is `sha256=` followed by the hex HMAC-SHA256 of the raw request body, keyed with the number's secret. Compare it in constant time and reject a request that does not match.
 type SmsDelivery struct {
-	// How messages are forwarded. Null when they are not.
+	// How messages are forwarded. `teams` sends each one to the number's Microsoft Teams links (`GET /numbers/{number}/teams-links`). Null when they are not forwarded.
 	Method NullableString `json:"method"`
 	// The payload shape of a webhook. It is `generic`, which is our own, or `3cx` or `yeastar`. Null unless `method` is `webhook`.
 	Vendor NullableString `json:"vendor"`
-	// The webhook URL, which is a public HTTPS address, or the email address. Null when `method` is null.
+	// The webhook URL, which is a public HTTPS address, or the email address. Null when `method` is `teams` or null.
 	Destination NullableString `json:"destination"`
 	// Whether a signing secret is stored. We never return the secret itself on a read.
 	SecretSet bool `json:"secretSet"`
+	// For `teams`, who the number serves. `single` is one Teams user. A second user is refused until the first is unlinked. `shared` is any number of users, and each gets every SMS. Team channels can be linked in both. Null unless `method` is `teams`.
+	TeamsMode NullableString `json:"teamsMode"`
 	// The new signing secret. It appears only in the answer to the `PATCH` or `PUT` that generated it. Store it now. We do not return it again.
 	Secret               *string `json:"secret,omitempty"`
 	AdditionalProperties map[string]interface{}
@@ -40,12 +42,13 @@ type _SmsDelivery SmsDelivery
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewSmsDelivery(method NullableString, vendor NullableString, destination NullableString, secretSet bool) *SmsDelivery {
+func NewSmsDelivery(method NullableString, vendor NullableString, destination NullableString, secretSet bool, teamsMode NullableString) *SmsDelivery {
 	this := SmsDelivery{}
 	this.Method = method
 	this.Vendor = vendor
 	this.Destination = destination
 	this.SecretSet = secretSet
+	this.TeamsMode = teamsMode
 	return &this
 }
 
@@ -159,6 +162,32 @@ func (o *SmsDelivery) SetSecretSet(v bool) {
 	o.SecretSet = v
 }
 
+// GetTeamsMode returns the TeamsMode field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *SmsDelivery) GetTeamsMode() string {
+	if o == nil || o.TeamsMode.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.TeamsMode.Get()
+}
+
+// GetTeamsModeOk returns a tuple with the TeamsMode field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *SmsDelivery) GetTeamsModeOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.TeamsMode.Get(), o.TeamsMode.IsSet()
+}
+
+// SetTeamsMode sets field value
+func (o *SmsDelivery) SetTeamsMode(v string) {
+	o.TeamsMode.Set(&v)
+}
+
 // GetSecret returns the Secret field value if set, zero value otherwise.
 func (o *SmsDelivery) GetSecret() string {
 	if o == nil || IsNil(o.Secret) {
@@ -205,6 +234,7 @@ func (o SmsDelivery) ToMap() (map[string]interface{}, error) {
 	toSerialize["vendor"] = o.Vendor.Get()
 	toSerialize["destination"] = o.Destination.Get()
 	toSerialize["secretSet"] = o.SecretSet
+	toSerialize["teamsMode"] = o.TeamsMode.Get()
 	if !IsNil(o.Secret) {
 		toSerialize["secret"] = o.Secret
 	}
@@ -225,6 +255,7 @@ func (o *SmsDelivery) UnmarshalJSON(data []byte) (err error) {
 		"vendor",
 		"destination",
 		"secretSet",
+		"teamsMode",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -258,6 +289,7 @@ func (o *SmsDelivery) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "vendor")
 		delete(additionalProperties, "destination")
 		delete(additionalProperties, "secretSet")
+		delete(additionalProperties, "teamsMode")
 		delete(additionalProperties, "secret")
 		o.AdditionalProperties = additionalProperties
 	}

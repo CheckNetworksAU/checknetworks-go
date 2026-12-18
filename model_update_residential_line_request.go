@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -18,10 +18,22 @@ import (
 // checks if the UpdateResidentialLineRequest type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &UpdateResidentialLineRequest{}
 
-// UpdateResidentialLineRequest `plan` is required unless the request sends `externalRef`, `metadata` or `endUser`.
+// UpdateResidentialLineRequest `plan` is required unless the request sends another of these fields.
 type UpdateResidentialLineRequest struct {
 	Plan *string `json:"plan,omitempty"`
-	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks and residential lines count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
+	// The line's name. Null clears it, and the line then shows by its handle.
+	Name NullableString `json:"name,omitempty"`
+	// One of your numbers, as E.164 digits, to be the line's number and its caller ID.
+	Number *string `json:"number,omitempty" validate:"regexp=^[0-9+\\s]*[0-9][0-9+\\s]*$"`
+	// Present every outbound call as Private, whatever the phone sends.
+	ForcePrivateCli *bool `json:"forcePrivateCli,omitempty"`
+	// The line's default state, for 8-digit local dialling. Null clears it.
+	DefaultState NullableString `json:"defaultState,omitempty"`
+	// `true` orders call recording, for a monthly charge, as on a trunk. `false` cancels it, and recordings already made are kept. Every call on the line is recorded, with no announcement. You are responsible for telling the people who use the line, and their callers, that calls may be recorded. Turning it on needs `acknowledgeRecording: true` and an account that may place orders.
+	RecordingEnabled *bool `json:"recordingEnabled,omitempty"`
+	// With `recordingEnabled: true` on a line without recording, this confirms that you accept the monthly recording charge and are responsible for telling the line's users and callers. Without it the request answers `422` `charge_acknowledgement_required`, with `error.consent` and `error.charge`. You do not need it to turn recording off.
+	AcknowledgeRecording *bool `json:"acknowledgeRecording,omitempty"`
+	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks, residential lines and Teams Direct Routing services count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
 	ExternalRef NullableString        `json:"externalRef,omitempty" validate:"regexp=^[A-Za-z0-9_.\\-]+$"`
 	Metadata    NullableMetadataInput `json:"metadata,omitempty"`
 	// The end user to give the line to, by its public number. Null takes the line back from its end user.
@@ -37,6 +49,8 @@ type _UpdateResidentialLineRequest UpdateResidentialLineRequest
 // will change when the set of required properties is changed
 func NewUpdateResidentialLineRequest() *UpdateResidentialLineRequest {
 	this := UpdateResidentialLineRequest{}
+	var acknowledgeRecording bool = false
+	this.AcknowledgeRecording = &acknowledgeRecording
 	return &this
 }
 
@@ -45,6 +59,8 @@ func NewUpdateResidentialLineRequest() *UpdateResidentialLineRequest {
 // but it doesn't guarantee that properties required by API are set
 func NewUpdateResidentialLineRequestWithDefaults() *UpdateResidentialLineRequest {
 	this := UpdateResidentialLineRequest{}
+	var acknowledgeRecording bool = false
+	this.AcknowledgeRecording = &acknowledgeRecording
 	return &this
 }
 
@@ -78,6 +94,220 @@ func (o *UpdateResidentialLineRequest) HasPlan() bool {
 // SetPlan gets a reference to the given string and assigns it to the Plan field.
 func (o *UpdateResidentialLineRequest) SetPlan(v string) {
 	o.Plan = &v
+}
+
+// GetName returns the Name field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *UpdateResidentialLineRequest) GetName() string {
+	if o == nil || IsNil(o.Name.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Name.Get()
+}
+
+// GetNameOk returns a tuple with the Name field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *UpdateResidentialLineRequest) GetNameOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Name.Get(), o.Name.IsSet()
+}
+
+// HasName returns a boolean if a field has been set.
+func (o *UpdateResidentialLineRequest) HasName() bool {
+	if o != nil && o.Name.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetName gets a reference to the given NullableString and assigns it to the Name field.
+func (o *UpdateResidentialLineRequest) SetName(v string) {
+	o.Name.Set(&v)
+}
+
+// SetNameNil sets the value for Name to be an explicit nil
+func (o *UpdateResidentialLineRequest) SetNameNil() {
+	o.Name.Set(nil)
+}
+
+// UnsetName ensures that no value is present for Name, not even an explicit nil
+func (o *UpdateResidentialLineRequest) UnsetName() {
+	o.Name.Unset()
+}
+
+// GetNumber returns the Number field value if set, zero value otherwise.
+func (o *UpdateResidentialLineRequest) GetNumber() string {
+	if o == nil || IsNil(o.Number) {
+		var ret string
+		return ret
+	}
+	return *o.Number
+}
+
+// GetNumberOk returns a tuple with the Number field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateResidentialLineRequest) GetNumberOk() (*string, bool) {
+	if o == nil || IsNil(o.Number) {
+		return nil, false
+	}
+	return o.Number, true
+}
+
+// HasNumber returns a boolean if a field has been set.
+func (o *UpdateResidentialLineRequest) HasNumber() bool {
+	if o != nil && !IsNil(o.Number) {
+		return true
+	}
+
+	return false
+}
+
+// SetNumber gets a reference to the given string and assigns it to the Number field.
+func (o *UpdateResidentialLineRequest) SetNumber(v string) {
+	o.Number = &v
+}
+
+// GetForcePrivateCli returns the ForcePrivateCli field value if set, zero value otherwise.
+func (o *UpdateResidentialLineRequest) GetForcePrivateCli() bool {
+	if o == nil || IsNil(o.ForcePrivateCli) {
+		var ret bool
+		return ret
+	}
+	return *o.ForcePrivateCli
+}
+
+// GetForcePrivateCliOk returns a tuple with the ForcePrivateCli field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateResidentialLineRequest) GetForcePrivateCliOk() (*bool, bool) {
+	if o == nil || IsNil(o.ForcePrivateCli) {
+		return nil, false
+	}
+	return o.ForcePrivateCli, true
+}
+
+// HasForcePrivateCli returns a boolean if a field has been set.
+func (o *UpdateResidentialLineRequest) HasForcePrivateCli() bool {
+	if o != nil && !IsNil(o.ForcePrivateCli) {
+		return true
+	}
+
+	return false
+}
+
+// SetForcePrivateCli gets a reference to the given bool and assigns it to the ForcePrivateCli field.
+func (o *UpdateResidentialLineRequest) SetForcePrivateCli(v bool) {
+	o.ForcePrivateCli = &v
+}
+
+// GetDefaultState returns the DefaultState field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *UpdateResidentialLineRequest) GetDefaultState() string {
+	if o == nil || IsNil(o.DefaultState.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.DefaultState.Get()
+}
+
+// GetDefaultStateOk returns a tuple with the DefaultState field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *UpdateResidentialLineRequest) GetDefaultStateOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.DefaultState.Get(), o.DefaultState.IsSet()
+}
+
+// HasDefaultState returns a boolean if a field has been set.
+func (o *UpdateResidentialLineRequest) HasDefaultState() bool {
+	if o != nil && o.DefaultState.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetDefaultState gets a reference to the given NullableString and assigns it to the DefaultState field.
+func (o *UpdateResidentialLineRequest) SetDefaultState(v string) {
+	o.DefaultState.Set(&v)
+}
+
+// SetDefaultStateNil sets the value for DefaultState to be an explicit nil
+func (o *UpdateResidentialLineRequest) SetDefaultStateNil() {
+	o.DefaultState.Set(nil)
+}
+
+// UnsetDefaultState ensures that no value is present for DefaultState, not even an explicit nil
+func (o *UpdateResidentialLineRequest) UnsetDefaultState() {
+	o.DefaultState.Unset()
+}
+
+// GetRecordingEnabled returns the RecordingEnabled field value if set, zero value otherwise.
+func (o *UpdateResidentialLineRequest) GetRecordingEnabled() bool {
+	if o == nil || IsNil(o.RecordingEnabled) {
+		var ret bool
+		return ret
+	}
+	return *o.RecordingEnabled
+}
+
+// GetRecordingEnabledOk returns a tuple with the RecordingEnabled field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateResidentialLineRequest) GetRecordingEnabledOk() (*bool, bool) {
+	if o == nil || IsNil(o.RecordingEnabled) {
+		return nil, false
+	}
+	return o.RecordingEnabled, true
+}
+
+// HasRecordingEnabled returns a boolean if a field has been set.
+func (o *UpdateResidentialLineRequest) HasRecordingEnabled() bool {
+	if o != nil && !IsNil(o.RecordingEnabled) {
+		return true
+	}
+
+	return false
+}
+
+// SetRecordingEnabled gets a reference to the given bool and assigns it to the RecordingEnabled field.
+func (o *UpdateResidentialLineRequest) SetRecordingEnabled(v bool) {
+	o.RecordingEnabled = &v
+}
+
+// GetAcknowledgeRecording returns the AcknowledgeRecording field value if set, zero value otherwise.
+func (o *UpdateResidentialLineRequest) GetAcknowledgeRecording() bool {
+	if o == nil || IsNil(o.AcknowledgeRecording) {
+		var ret bool
+		return ret
+	}
+	return *o.AcknowledgeRecording
+}
+
+// GetAcknowledgeRecordingOk returns a tuple with the AcknowledgeRecording field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateResidentialLineRequest) GetAcknowledgeRecordingOk() (*bool, bool) {
+	if o == nil || IsNil(o.AcknowledgeRecording) {
+		return nil, false
+	}
+	return o.AcknowledgeRecording, true
+}
+
+// HasAcknowledgeRecording returns a boolean if a field has been set.
+func (o *UpdateResidentialLineRequest) HasAcknowledgeRecording() bool {
+	if o != nil && !IsNil(o.AcknowledgeRecording) {
+		return true
+	}
+
+	return false
+}
+
+// SetAcknowledgeRecording gets a reference to the given bool and assigns it to the AcknowledgeRecording field.
+func (o *UpdateResidentialLineRequest) SetAcknowledgeRecording(v bool) {
+	o.AcknowledgeRecording = &v
 }
 
 // GetExternalRef returns the ExternalRef field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -222,6 +452,24 @@ func (o UpdateResidentialLineRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Plan) {
 		toSerialize["plan"] = o.Plan
 	}
+	if o.Name.IsSet() {
+		toSerialize["name"] = o.Name.Get()
+	}
+	if !IsNil(o.Number) {
+		toSerialize["number"] = o.Number
+	}
+	if !IsNil(o.ForcePrivateCli) {
+		toSerialize["forcePrivateCli"] = o.ForcePrivateCli
+	}
+	if o.DefaultState.IsSet() {
+		toSerialize["defaultState"] = o.DefaultState.Get()
+	}
+	if !IsNil(o.RecordingEnabled) {
+		toSerialize["recordingEnabled"] = o.RecordingEnabled
+	}
+	if !IsNil(o.AcknowledgeRecording) {
+		toSerialize["acknowledgeRecording"] = o.AcknowledgeRecording
+	}
 	if o.ExternalRef.IsSet() {
 		toSerialize["externalRef"] = o.ExternalRef.Get()
 	}
@@ -254,6 +502,12 @@ func (o *UpdateResidentialLineRequest) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "plan")
+		delete(additionalProperties, "name")
+		delete(additionalProperties, "number")
+		delete(additionalProperties, "forcePrivateCli")
+		delete(additionalProperties, "defaultState")
+		delete(additionalProperties, "recordingEnabled")
+		delete(additionalProperties, "acknowledgeRecording")
 		delete(additionalProperties, "externalRef")
 		delete(additionalProperties, "metadata")
 		delete(additionalProperties, "endUser")

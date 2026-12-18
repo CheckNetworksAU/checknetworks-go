@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -56,8 +56,6 @@ type GetEndUser200ResponseResult struct {
 	// The billing address. Null when it is the service address.
 	BillingAddress  NullableEndUserAddress `json:"billingAddress,omitempty"`
 	InvoiceDelivery string                 `json:"invoiceDelivery"`
-	// How the end user is told about their data usage.
-	UsageNotificationMethod string `json:"usageNotificationMethod"`
 	// Days to pay their bills. Null uses your default.
 	PaymentTermsDays NullableInt32 `json:"paymentTermsDays,omitempty"`
 	// Summary or detailed bills. Null uses your default.
@@ -88,7 +86,7 @@ type _GetEndUser200ResponseResult GetEndUser200ResponseResult
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewGetEndUser200ResponseResult(endUser string, type_ string, name string, status string, contactsMasked bool, invoiceDelivery string, usageNotificationMethod string, currency string, finalInvoiceAllowed bool, finalInvoiceEarliestDate NullableString, finalInvoiceReasons []GetEndUser200ResponseResultAllOfFinalInvoiceReasonsInner) *GetEndUser200ResponseResult {
+func NewGetEndUser200ResponseResult(endUser string, type_ string, name string, status string, contactsMasked bool, invoiceDelivery string, currency string, finalInvoiceAllowed bool, finalInvoiceEarliestDate NullableString, finalInvoiceReasons []GetEndUser200ResponseResultAllOfFinalInvoiceReasonsInner) *GetEndUser200ResponseResult {
 	this := GetEndUser200ResponseResult{}
 	this.EndUser = endUser
 	this.Type = type_
@@ -96,7 +94,6 @@ func NewGetEndUser200ResponseResult(endUser string, type_ string, name string, s
 	this.Status = status
 	this.ContactsMasked = contactsMasked
 	this.InvoiceDelivery = invoiceDelivery
-	this.UsageNotificationMethod = usageNotificationMethod
 	this.Currency = currency
 	this.FinalInvoiceAllowed = finalInvoiceAllowed
 	this.FinalInvoiceEarliestDate = finalInvoiceEarliestDate
@@ -901,30 +898,6 @@ func (o *GetEndUser200ResponseResult) SetInvoiceDelivery(v string) {
 	o.InvoiceDelivery = v
 }
 
-// GetUsageNotificationMethod returns the UsageNotificationMethod field value
-func (o *GetEndUser200ResponseResult) GetUsageNotificationMethod() string {
-	if o == nil {
-		var ret string
-		return ret
-	}
-
-	return o.UsageNotificationMethod
-}
-
-// GetUsageNotificationMethodOk returns a tuple with the UsageNotificationMethod field value
-// and a boolean to check if the value has been set.
-func (o *GetEndUser200ResponseResult) GetUsageNotificationMethodOk() (*string, bool) {
-	if o == nil {
-		return nil, false
-	}
-	return &o.UsageNotificationMethod, true
-}
-
-// SetUsageNotificationMethod sets field value
-func (o *GetEndUser200ResponseResult) SetUsageNotificationMethod(v string) {
-	o.UsageNotificationMethod = v
-}
-
 // GetPaymentTermsDays returns the PaymentTermsDays field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *GetEndUser200ResponseResult) GetPaymentTermsDays() int32 {
 	if o == nil || IsNil(o.PaymentTermsDays.Get()) {
@@ -1428,7 +1401,6 @@ func (o GetEndUser200ResponseResult) ToMap() (map[string]interface{}, error) {
 		toSerialize["billingAddress"] = o.BillingAddress.Get()
 	}
 	toSerialize["invoiceDelivery"] = o.InvoiceDelivery
-	toSerialize["usageNotificationMethod"] = o.UsageNotificationMethod
 	if o.PaymentTermsDays.IsSet() {
 		toSerialize["paymentTermsDays"] = o.PaymentTermsDays.Get()
 	}
@@ -1476,7 +1448,6 @@ func (o *GetEndUser200ResponseResult) UnmarshalJSON(data []byte) (err error) {
 		"status",
 		"contactsMasked",
 		"invoiceDelivery",
-		"usageNotificationMethod",
 		"currency",
 		"finalInvoiceAllowed",
 		"finalInvoiceEarliestDate",
@@ -1531,7 +1502,6 @@ func (o *GetEndUser200ResponseResult) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "billingSameAsService")
 		delete(additionalProperties, "billingAddress")
 		delete(additionalProperties, "invoiceDelivery")
-		delete(additionalProperties, "usageNotificationMethod")
 		delete(additionalProperties, "paymentTermsDays")
 		delete(additionalProperties, "invoiceFormat")
 		delete(additionalProperties, "timezone")

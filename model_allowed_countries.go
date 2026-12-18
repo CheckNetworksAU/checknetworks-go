@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -22,8 +22,9 @@ var _ MappedNullable = &AllowedCountries{}
 // AllowedCountries Your account's list of countries its trunks may call.
 type AllowedCountries struct {
 	// ISO 3166 alpha-2 codes, sorted. Every country until you set a list.
-	AllowedCountries []string `json:"allowedCountries"`
-	// Every country a list can name, by name. Australia and New Zealand are not among them. Calls to either are never international. Calls to New Zealand follow each trunk's `NZMobile` and `NZNational` permissions.
+	AllowedCountries []string                       `json:"allowedCountries"`
+	CallingCeiling   AllowedCountriesCallingCeiling `json:"callingCeiling"`
+	// Every country a list can name, by name, within `callingCeiling.countries`. Australia and New Zealand are not among them. Calls to either are never international. Calls to New Zealand follow each trunk's `NZMobile` and `NZNational` permissions.
 	AvailableCountries   []AllowedCountriesAvailableCountriesInner `json:"availableCountries"`
 	AdditionalProperties map[string]interface{}
 }
@@ -34,9 +35,10 @@ type _AllowedCountries AllowedCountries
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewAllowedCountries(allowedCountries []string, availableCountries []AllowedCountriesAvailableCountriesInner) *AllowedCountries {
+func NewAllowedCountries(allowedCountries []string, callingCeiling AllowedCountriesCallingCeiling, availableCountries []AllowedCountriesAvailableCountriesInner) *AllowedCountries {
 	this := AllowedCountries{}
 	this.AllowedCountries = allowedCountries
+	this.CallingCeiling = callingCeiling
 	this.AvailableCountries = availableCountries
 	return &this
 }
@@ -71,6 +73,30 @@ func (o *AllowedCountries) GetAllowedCountriesOk() ([]string, bool) {
 // SetAllowedCountries sets field value
 func (o *AllowedCountries) SetAllowedCountries(v []string) {
 	o.AllowedCountries = v
+}
+
+// GetCallingCeiling returns the CallingCeiling field value
+func (o *AllowedCountries) GetCallingCeiling() AllowedCountriesCallingCeiling {
+	if o == nil {
+		var ret AllowedCountriesCallingCeiling
+		return ret
+	}
+
+	return o.CallingCeiling
+}
+
+// GetCallingCeilingOk returns a tuple with the CallingCeiling field value
+// and a boolean to check if the value has been set.
+func (o *AllowedCountries) GetCallingCeilingOk() (*AllowedCountriesCallingCeiling, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.CallingCeiling, true
+}
+
+// SetCallingCeiling sets field value
+func (o *AllowedCountries) SetCallingCeiling(v AllowedCountriesCallingCeiling) {
+	o.CallingCeiling = v
 }
 
 // GetAvailableCountries returns the AvailableCountries field value
@@ -108,6 +134,7 @@ func (o AllowedCountries) MarshalJSON() ([]byte, error) {
 func (o AllowedCountries) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["allowedCountries"] = o.AllowedCountries
+	toSerialize["callingCeiling"] = o.CallingCeiling
 	toSerialize["availableCountries"] = o.AvailableCountries
 
 	for key, value := range o.AdditionalProperties {
@@ -123,6 +150,7 @@ func (o *AllowedCountries) UnmarshalJSON(data []byte) (err error) {
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
 		"allowedCountries",
+		"callingCeiling",
 		"availableCountries",
 	}
 
@@ -154,6 +182,7 @@ func (o *AllowedCountries) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "allowedCountries")
+		delete(additionalProperties, "callingCeiling")
 		delete(additionalProperties, "availableCountries")
 		o.AdditionalProperties = additionalProperties
 	}

@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -50,12 +50,15 @@ func (r ApiListTransitBlackholesRequest) Execute() (*ListTransitBlackholes200Res
 /*
 ListTransitBlackholes List Blackholes
 
->**Required Scope(s):** transit:read
+>**Required Scope(s):** transit-blackholes:read
 
 Returns the blackholes in force on an IP transit service, oldest first,
 paged like every list. It includes any that Check Networks placed on the
 service's addresses (`placedBy` is `staff`). Those count toward the
 service's limit, and only Check Networks can release them.
+
+Beside the page, `limit` is the most the service may hold at once and
+`maxExpiresInHours` the longest expiry a blackhole may ask for.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param serviceNumber The IP transit service's number.
@@ -211,17 +214,6 @@ func (a *IPTransitBlackholesAPIService) ListTransitBlackholesExecute(r ApiListTr
 			newErr.model = v
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
-		if localVarHTTPResponse.StatusCode == 501 {
-			var v Error
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-			newErr.model = v
-			return localVarReturnValue, localVarHTTPResponse, newErr
-		}
 		if localVarHTTPResponse.StatusCode == 503 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
@@ -273,7 +265,7 @@ func (r ApiPlaceTransitBlackholeRequest) Execute() (*PlaceTransitBlackhole201Res
 /*
 PlaceTransitBlackhole Blackhole an Address
 
->**Required Scope(s):** transit:create
+>**Required Scope(s):** transit-blackholes:write
 
 Drops all traffic to one of the service's addresses, to stop an attack on
 it reaching your service. We drop the traffic at our border within a
@@ -292,7 +284,25 @@ The blackhole must be:
     Place it again if the attack is still running.
 
 A service holds at most 10 blackholes at once. Release one, or wait for
-one to expire, to place another.
+one to expire, to place another. The blackhole list gives the service's
+`limit` and `maxExpiresInHours`.
+
+A refusal names why in the error's `code`, and the input it concerns in
+`fields`. None of these pass on a retry:
+
+| Code | Status | Field | Why |
+|---|---|---|---|
+| `not_an_address` | 422 | `address` | Not one IP address. |
+| `outside_prefixes` | 422 | `address` | Outside the service's prefixes and its AS-SET's routes. |
+| `gateway_address` | 422 | `address` | Our gateway or our side of your link. |
+| `already_blackholed` | 422 | `address` | Already blackholed. |
+| `expiry_too_long` | 422 | `expiresInHours` | Longer than the service allows. |
+| `limit_reached` | 422 | none | The service holds as many as it may. |
+| `not_live` | 422 | none | The service is not live. |
+
+`registry_unavailable` answers `503` with `Retry-After`: we could not
+reach the routing registry to check the address. Try again after the
+`Retry-After` seconds, or signal the blackhole over BGP.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param serviceNumber The IP transit service's number.
@@ -442,17 +452,6 @@ func (a *IPTransitBlackholesAPIService) PlaceTransitBlackholeExecute(r ApiPlaceT
 			newErr.model = v
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
-		if localVarHTTPResponse.StatusCode == 501 {
-			var v Error
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-			newErr.model = v
-			return localVarReturnValue, localVarHTTPResponse, newErr
-		}
 		if localVarHTTPResponse.StatusCode == 503 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
@@ -499,14 +498,15 @@ func (r ApiReleaseTransitBlackholeRequest) Execute() (*http.Response, error) {
 /*
 ReleaseTransitBlackhole Release a Blackhole
 
->**Required Scope(s):** transit:delete
+>**Required Scope(s):** transit-blackholes:write
 
 Releases a blackhole now, before it expires. Traffic to the address
 resumes within a minute or two. A blackhole that has already been
 released or has expired answers `404`.
 
 You can release a blackhole you placed (`placedBy` is `customer`). One
-Check Networks placed answers `422`. Contact support to have it lifted.
+Check Networks placed answers `422` with the code `placed_by_us`.
+Contact support to have it lifted.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param serviceNumber The IP transit service's number.
@@ -641,17 +641,6 @@ func (a *IPTransitBlackholesAPIService) ReleaseTransitBlackholeExecute(r ApiRele
 			return localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 500 {
-			var v Error
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarHTTPResponse, newErr
-			}
-			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-			newErr.model = v
-			return localVarHTTPResponse, newErr
-		}
-		if localVarHTTPResponse.StatusCode == 501 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

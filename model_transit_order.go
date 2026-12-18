@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -28,7 +28,7 @@ type TransitOrder struct {
 	Status string `json:"status"`
 	// `static` routes an assignment of our addresses to you. `bgp` peers with your network.
 	Mode       string                       `json:"mode"`
-	Handoff    NullableString               `json:"handoff"`
+	Handoff    string                       `json:"handoff"`
 	Offering   NullableTransitOrderOffering `json:"offering"`
 	CommitMbps int32                        `json:"commitMbps"`
 	// The port the service is handed over on. 10G is included; a faster port is billed monthly.
@@ -37,10 +37,15 @@ type TransitOrder struct {
 	BurstPolicy string `json:"burstPolicy"`
 	// For a static order, the size of the IPv4 assignment asked for, such as `/29`.
 	RequestedPrefixV4 NullableString `json:"requestedPrefixV4"`
+	// The IPv6 the service includes at no charge: a `/127` link to us for a BGP order's IPv6 session, a `/48` routed to you for a static order.
+	IncludedPrefixV6 string `json:"includedPrefixV6"`
 	// For a BGP order, your AS number.
 	PeerAsn NullableInt32 `json:"peerAsn"`
 	// For a BGP order, the AS-SET we filter your routes on, when you gave one.
 	AsSet NullableString `json:"asSet"`
+	// For a BGP order, the prefixes you listed for us to accept, as you gave them. Empty when you gave an AS-SET instead, and on a static order.
+	Prefixes         []string                             `json:"prefixes"`
+	AcceptedPrefixes NullableTransitOrderAcceptedPrefixes `json:"acceptedPrefixes"`
 	// For a BGP order, the routes we send you. `full` is the full table, `default` a default route only, `partial` our customers' and peering routes.
 	ExportPolicy NullableString `json:"exportPolicy"`
 	// Your own reference. Until the service is set up, the one the order was placed with. After, the service's. Null when none is set.
@@ -66,7 +71,7 @@ type _TransitOrder TransitOrder
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewTransitOrder(id string, orderReference string, status string, mode string, handoff NullableString, offering NullableTransitOrderOffering, commitMbps int32, portSpeedMbps int32, burstPolicy string, requestedPrefixV4 NullableString, peerAsn NullableInt32, asSet NullableString, exportPolicy NullableString, externalRef NullableString, metadata map[string]string, service NullableTransitOrderService, placedVia string, placedAt NullableTime, completedAt NullableTime, cancelledAt NullableTime, declinedReason NullableString, createdAt time.Time, updatedAt time.Time) *TransitOrder {
+func NewTransitOrder(id string, orderReference string, status string, mode string, handoff string, offering NullableTransitOrderOffering, commitMbps int32, portSpeedMbps int32, burstPolicy string, requestedPrefixV4 NullableString, includedPrefixV6 string, peerAsn NullableInt32, asSet NullableString, prefixes []string, acceptedPrefixes NullableTransitOrderAcceptedPrefixes, exportPolicy NullableString, externalRef NullableString, metadata map[string]string, service NullableTransitOrderService, placedVia string, placedAt NullableTime, completedAt NullableTime, cancelledAt NullableTime, declinedReason NullableString, createdAt time.Time, updatedAt time.Time) *TransitOrder {
 	this := TransitOrder{}
 	this.Id = id
 	this.OrderReference = orderReference
@@ -78,8 +83,11 @@ func NewTransitOrder(id string, orderReference string, status string, mode strin
 	this.PortSpeedMbps = portSpeedMbps
 	this.BurstPolicy = burstPolicy
 	this.RequestedPrefixV4 = requestedPrefixV4
+	this.IncludedPrefixV6 = includedPrefixV6
 	this.PeerAsn = peerAsn
 	this.AsSet = asSet
+	this.Prefixes = prefixes
+	this.AcceptedPrefixes = acceptedPrefixes
 	this.ExportPolicy = exportPolicy
 	this.ExternalRef = externalRef
 	this.Metadata = metadata
@@ -199,29 +207,27 @@ func (o *TransitOrder) SetMode(v string) {
 }
 
 // GetHandoff returns the Handoff field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *TransitOrder) GetHandoff() string {
-	if o == nil || o.Handoff.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.Handoff.Get()
+	return o.Handoff
 }
 
 // GetHandoffOk returns a tuple with the Handoff field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *TransitOrder) GetHandoffOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.Handoff.Get(), o.Handoff.IsSet()
+	return &o.Handoff, true
 }
 
 // SetHandoff sets field value
 func (o *TransitOrder) SetHandoff(v string) {
-	o.Handoff.Set(&v)
+	o.Handoff = v
 }
 
 // GetOffering returns the Offering field value
@@ -348,6 +354,30 @@ func (o *TransitOrder) SetRequestedPrefixV4(v string) {
 	o.RequestedPrefixV4.Set(&v)
 }
 
+// GetIncludedPrefixV6 returns the IncludedPrefixV6 field value
+func (o *TransitOrder) GetIncludedPrefixV6() string {
+	if o == nil {
+		var ret string
+		return ret
+	}
+
+	return o.IncludedPrefixV6
+}
+
+// GetIncludedPrefixV6Ok returns a tuple with the IncludedPrefixV6 field value
+// and a boolean to check if the value has been set.
+func (o *TransitOrder) GetIncludedPrefixV6Ok() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.IncludedPrefixV6, true
+}
+
+// SetIncludedPrefixV6 sets field value
+func (o *TransitOrder) SetIncludedPrefixV6(v string) {
+	o.IncludedPrefixV6 = v
+}
+
 // GetPeerAsn returns the PeerAsn field value
 // If the value is explicit nil, the zero value for int32 will be returned
 func (o *TransitOrder) GetPeerAsn() int32 {
@@ -398,6 +428,56 @@ func (o *TransitOrder) GetAsSetOk() (*string, bool) {
 // SetAsSet sets field value
 func (o *TransitOrder) SetAsSet(v string) {
 	o.AsSet.Set(&v)
+}
+
+// GetPrefixes returns the Prefixes field value
+func (o *TransitOrder) GetPrefixes() []string {
+	if o == nil {
+		var ret []string
+		return ret
+	}
+
+	return o.Prefixes
+}
+
+// GetPrefixesOk returns a tuple with the Prefixes field value
+// and a boolean to check if the value has been set.
+func (o *TransitOrder) GetPrefixesOk() ([]string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Prefixes, true
+}
+
+// SetPrefixes sets field value
+func (o *TransitOrder) SetPrefixes(v []string) {
+	o.Prefixes = v
+}
+
+// GetAcceptedPrefixes returns the AcceptedPrefixes field value
+// If the value is explicit nil, the zero value for TransitOrderAcceptedPrefixes will be returned
+func (o *TransitOrder) GetAcceptedPrefixes() TransitOrderAcceptedPrefixes {
+	if o == nil || o.AcceptedPrefixes.Get() == nil {
+		var ret TransitOrderAcceptedPrefixes
+		return ret
+	}
+
+	return *o.AcceptedPrefixes.Get()
+}
+
+// GetAcceptedPrefixesOk returns a tuple with the AcceptedPrefixes field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *TransitOrder) GetAcceptedPrefixesOk() (*TransitOrderAcceptedPrefixes, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.AcceptedPrefixes.Get(), o.AcceptedPrefixes.IsSet()
+}
+
+// SetAcceptedPrefixes sets field value
+func (o *TransitOrder) SetAcceptedPrefixes(v TransitOrderAcceptedPrefixes) {
+	o.AcceptedPrefixes.Set(&v)
 }
 
 // GetExportPolicy returns the ExportPolicy field value
@@ -692,14 +772,17 @@ func (o TransitOrder) ToMap() (map[string]interface{}, error) {
 	toSerialize["orderReference"] = o.OrderReference
 	toSerialize["status"] = o.Status
 	toSerialize["mode"] = o.Mode
-	toSerialize["handoff"] = o.Handoff.Get()
+	toSerialize["handoff"] = o.Handoff
 	toSerialize["offering"] = o.Offering.Get()
 	toSerialize["commitMbps"] = o.CommitMbps
 	toSerialize["portSpeedMbps"] = o.PortSpeedMbps
 	toSerialize["burstPolicy"] = o.BurstPolicy
 	toSerialize["requestedPrefixV4"] = o.RequestedPrefixV4.Get()
+	toSerialize["includedPrefixV6"] = o.IncludedPrefixV6
 	toSerialize["peerAsn"] = o.PeerAsn.Get()
 	toSerialize["asSet"] = o.AsSet.Get()
+	toSerialize["prefixes"] = o.Prefixes
+	toSerialize["acceptedPrefixes"] = o.AcceptedPrefixes.Get()
 	toSerialize["exportPolicy"] = o.ExportPolicy.Get()
 	toSerialize["externalRef"] = o.ExternalRef.Get()
 	toSerialize["metadata"] = o.Metadata
@@ -734,8 +817,11 @@ func (o *TransitOrder) UnmarshalJSON(data []byte) (err error) {
 		"portSpeedMbps",
 		"burstPolicy",
 		"requestedPrefixV4",
+		"includedPrefixV6",
 		"peerAsn",
 		"asSet",
+		"prefixes",
+		"acceptedPrefixes",
 		"exportPolicy",
 		"externalRef",
 		"metadata",
@@ -786,8 +872,11 @@ func (o *TransitOrder) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "portSpeedMbps")
 		delete(additionalProperties, "burstPolicy")
 		delete(additionalProperties, "requestedPrefixV4")
+		delete(additionalProperties, "includedPrefixV6")
 		delete(additionalProperties, "peerAsn")
 		delete(additionalProperties, "asSet")
+		delete(additionalProperties, "prefixes")
+		delete(additionalProperties, "acceptedPrefixes")
 		delete(additionalProperties, "exportPolicy")
 		delete(additionalProperties, "externalRef")
 		delete(additionalProperties, "metadata")

@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -20,12 +20,16 @@ var _ MappedNullable = &SmsDeliveryInput{}
 
 // SmsDeliveryInput Where a mobile number's inbound SMS are delivered. A field you leave out keeps what is stored. `method: null` turns forwarding off. Messages are still received and stored.
 type SmsDeliveryInput struct {
-	// How messages are forwarded. Null turns forwarding off.
+	// How messages are forwarded. `teams` sends them to the number's Microsoft Teams links and needs no `destination`. Null turns forwarding off.
 	Method NullableString `json:"method,omitempty"`
 	// The webhook payload shape. It is `generic` when you leave it out.
 	Vendor NullableString `json:"vendor,omitempty"`
 	// The webhook URL, which must be a public HTTPS address, or the email address.
 	Destination NullableString `json:"destination,omitempty"`
+	// For `teams`: `single` for one Teams user, `shared` for any number of users. Team channels can be linked in both.
+	TeamsMode NullableString `json:"teamsMode,omitempty"`
+	// For `teams`: send `true` to confirm that you understand the text of messages to and from this number passes through Microsoft's Bot Framework service to reach Microsoft Teams, and that Microsoft may process it outside Australia. Required with `method: teams`. A request that leaves the number on Teams while no confirmation is on record (always, when it turns Teams on) answers `422` on `teamsConfirmed` without it, and changes nothing. A number already confirmed is not asked again. We record who confirmed and when. It is never returned.
+	TeamsConfirmed *bool `json:"teamsConfirmed,omitempty"`
 	// The signing secret. Required for `yeastar` while none is stored. For `generic` and `3cx`, we generate one when you leave it out. A blank `secret` keeps the stored one.
 	Secret NullableString `json:"secret,omitempty"`
 }
@@ -176,6 +180,81 @@ func (o *SmsDeliveryInput) UnsetDestination() {
 	o.Destination.Unset()
 }
 
+// GetTeamsMode returns the TeamsMode field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *SmsDeliveryInput) GetTeamsMode() string {
+	if o == nil || IsNil(o.TeamsMode.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.TeamsMode.Get()
+}
+
+// GetTeamsModeOk returns a tuple with the TeamsMode field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *SmsDeliveryInput) GetTeamsModeOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.TeamsMode.Get(), o.TeamsMode.IsSet()
+}
+
+// HasTeamsMode returns a boolean if a field has been set.
+func (o *SmsDeliveryInput) HasTeamsMode() bool {
+	if o != nil && o.TeamsMode.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetTeamsMode gets a reference to the given NullableString and assigns it to the TeamsMode field.
+func (o *SmsDeliveryInput) SetTeamsMode(v string) {
+	o.TeamsMode.Set(&v)
+}
+
+// SetTeamsModeNil sets the value for TeamsMode to be an explicit nil
+func (o *SmsDeliveryInput) SetTeamsModeNil() {
+	o.TeamsMode.Set(nil)
+}
+
+// UnsetTeamsMode ensures that no value is present for TeamsMode, not even an explicit nil
+func (o *SmsDeliveryInput) UnsetTeamsMode() {
+	o.TeamsMode.Unset()
+}
+
+// GetTeamsConfirmed returns the TeamsConfirmed field value if set, zero value otherwise.
+func (o *SmsDeliveryInput) GetTeamsConfirmed() bool {
+	if o == nil || IsNil(o.TeamsConfirmed) {
+		var ret bool
+		return ret
+	}
+	return *o.TeamsConfirmed
+}
+
+// GetTeamsConfirmedOk returns a tuple with the TeamsConfirmed field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SmsDeliveryInput) GetTeamsConfirmedOk() (*bool, bool) {
+	if o == nil || IsNil(o.TeamsConfirmed) {
+		return nil, false
+	}
+	return o.TeamsConfirmed, true
+}
+
+// HasTeamsConfirmed returns a boolean if a field has been set.
+func (o *SmsDeliveryInput) HasTeamsConfirmed() bool {
+	if o != nil && !IsNil(o.TeamsConfirmed) {
+		return true
+	}
+
+	return false
+}
+
+// SetTeamsConfirmed gets a reference to the given bool and assigns it to the TeamsConfirmed field.
+func (o *SmsDeliveryInput) SetTeamsConfirmed(v bool) {
+	o.TeamsConfirmed = &v
+}
+
 // GetSecret returns the Secret field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *SmsDeliveryInput) GetSecret() string {
 	if o == nil || IsNil(o.Secret.Get()) {
@@ -237,6 +316,12 @@ func (o SmsDeliveryInput) ToMap() (map[string]interface{}, error) {
 	}
 	if o.Destination.IsSet() {
 		toSerialize["destination"] = o.Destination.Get()
+	}
+	if o.TeamsMode.IsSet() {
+		toSerialize["teamsMode"] = o.TeamsMode.Get()
+	}
+	if !IsNil(o.TeamsConfirmed) {
+		toSerialize["teamsConfirmed"] = o.TeamsConfirmed
 	}
 	if o.Secret.IsSet() {
 		toSerialize["secret"] = o.Secret.Get()

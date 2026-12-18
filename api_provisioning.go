@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -432,22 +432,23 @@ Provisions a Connect Order as a service on the Check Networks network. That
 covers its authentication identity, addressing, VLAN tags and edge
 configuration.
 
-This is a separate step from ordering the tail. The Connect Order APIs
-(NFAS, NWAS, NHAS, NCAS) order the access service from nbn™. This call
-builds the service on our side and links it to that order.
+The Connect Order APIs (NFAS, NWAS, NHAS, NCAS) take the order for the
+access service from nbn™. This call builds the service on our side and
+links it to that order.
 
-**A service is not built until you ask.** Completing at the carrier does
-not provision anything by itself. If you never call this for an order, the
-service never goes live. You can call it at any point after the order is
-placed. Ask before the carrier has finished, and we build the service as
-soon as it delivers. Ask afterwards, and we build it immediately.
+**This call sends the order.** A connect goes to nbn only once its
+provisioning request stands. Until then we hold it under its PND,
+"Acknowledged" with subState "Pending". This call places it with nbn.
+Send the PND as `orderRef`. An order still without a request after 7
+days is cancelled. We build the service as soon as nbn delivers.
 
 The same endpoint serves both delivery modes. Send `destination` for a
 Layer 2 handoff. Send the Layer 3 fields (`fixedIp`, `ipv6Method`,
 `protocol`) for a Layer 3 service. Do not mix the two.
 
 You can change your settings by calling this again, until the service is
-built. After that, a change needs a Modify Order.
+built. After that, a change needs a Modify Order. Once the order is
+placed, its provisioning request can't be withdrawn.
 
 If the carrier later rejects or cancels the order, we cancel the
 provisioning request with it.

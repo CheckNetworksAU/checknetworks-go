@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -21,32 +21,51 @@ var _ MappedNullable = &WebhookOutageData{}
 
 // WebhookOutageData An unplanned outage in an `outage.*` event: the outage as `GET /outages` publishes it, with `planned` false and `yourAffectedServiceCount` and `yourAffectedServiceTypes` added.
 type WebhookOutageData struct {
+	// False for an unplanned outage. Planned maintenance has `planned` true.
 	Planned *bool `json:"planned,omitempty"`
 	// The register reference for this outage.
-	Reference              *string      `json:"reference,omitempty"`
-	Title                  *string      `json:"title,omitempty"`
-	Type                   *string      `json:"type,omitempty"`
-	Status                 *string      `json:"status,omitempty"`
-	StartedAt              NullableTime `json:"startedAt,omitempty"`
-	ResolvedAt             NullableTime `json:"resolvedAt,omitempty"`
+	Reference *string `json:"reference,omitempty"`
+	// Plain-English title, as on the public status page.
+	Title *string `json:"title,omitempty"`
+	// Major or significant local outage (the register's outage type).
+	Type *string `json:"type,omitempty"`
+	// Whether the outage is still in progress or has been resolved.
+	Status *string `json:"status,omitempty"`
+	// When the outage began, in the outage's `timezone`.
+	StartedAt NullableTime `json:"startedAt,omitempty"`
+	// When service was restored, in the outage's `timezone`. Null while the outage is open.
+	ResolvedAt NullableTime `json:"resolvedAt,omitempty"`
+	// The current estimate for restoration, in the outage's `timezone`. Null when there is no estimate yet.
 	EstimatedRestorationAt NullableTime `json:"estimatedRestorationAt,omitempty"`
 	// The zone the timestamps above are rendered in.
-	Timezone             *string        `json:"timezone,omitempty"`
-	AffectedSuburbs      []string       `json:"affectedSuburbs,omitempty"`
-	AffectedStates       []string       `json:"affectedStates,omitempty"`
-	AffectedPostcodes    []string       `json:"affectedPostcodes,omitempty"`
-	AffectedServiceTypes []string       `json:"affectedServiceTypes,omitempty"`
-	PremisesAffected     NullableInt32  `json:"premisesAffected,omitempty"`
-	ResponsibleParty     NullableString `json:"responsibleParty,omitempty"`
-	// `withheld` where the cause is not disclosable. We say so explicitly rather than send null, so you do not mistake it for missing data.
-	Cause            NullableString `json:"cause,omitempty"`
-	CauseNatural     *bool          `json:"causeNatural,omitempty"`
-	AdditionalInfo   NullableString `json:"additionalInfo,omitempty"`
-	FirstPublishedAt NullableTime   `json:"firstPublishedAt,omitempty"`
-	LastRectifiedAt  NullableTime   `json:"lastRectifiedAt,omitempty"`
-	// How many of YOUR services fall in the outage's scope. It includes services attributed to your own retail end customers, which are yours to relay to. Use it to tell \"one site\" from \"everything you have in that area\" without cross-referencing your inventory.
+	Timezone *string `json:"timezone,omitempty"`
+	// Affected suburbs and towns.
+	AffectedSuburbs []string `json:"affectedSuburbs,omitempty"`
+	// Affected States and Territories.
+	AffectedStates []string `json:"affectedStates,omitempty"`
+	// Affected postcodes.
+	AffectedPostcodes []string `json:"affectedPostcodes,omitempty"`
+	// Our own sites affected (a data centre or exchange), by name.
+	AffectedSites []string `json:"affectedSites,omitempty"`
+	// The service types affected: Schedule 1's, and our own product lines `sms`, `fax`, `hosted_pbx`, `microsoft_teams` and `portals_api`.
+	AffectedServiceTypes []string `json:"affectedServiceTypes,omitempty"`
+	// Approximate premises affected; null where we have no technical visibility.
+	PremisesAffected NullableInt32 `json:"premisesAffected,omitempty"`
+	// Who is resolving it, where it isn't us; null otherwise (the register shows \"Not Applicable\").
+	ResponsibleParty NullableString `json:"responsibleParty,omitempty"`
+	// The high-level cause. `withheld` where the cause is not disclosable. We say so explicitly rather than send null, so you do not mistake it for missing data. Null means no cause is recorded yet.
+	Cause NullableString `json:"cause,omitempty"`
+	// Whether the cause relates to a natural event or the weather.
+	CauseNatural *bool `json:"causeNatural,omitempty"`
+	// The latest update in plain words, as on the status page. You may pass it on to your end users.
+	AdditionalInfo NullableString `json:"additionalInfo,omitempty"`
+	// When this register entry was first published.
+	FirstPublishedAt NullableTime `json:"firstPublishedAt,omitempty"`
+	// When this register entry was last corrected, if it has been.
+	LastRectifiedAt NullableTime `json:"lastRectifiedAt,omitempty"`
+	// How many of YOUR services fall in the outage's scope. It includes services attributed to your own retail end users, which are yours to relay to. Use it to tell \"one site\" from \"everything you have in that area\" without cross-referencing your inventory.
 	YourAffectedServiceCount *int32 `json:"yourAffectedServiceCount,omitempty"`
-	// Which service families of yours are affected.
+	// Which kinds of your services are affected: data, voice, mobile, colocation, transit, or our own product lines `sms`, `fax`, `hosted_pbx` and `teams`, each matched on your own services of that product. `platform` is our portals and API, which reach every account.
 	YourAffectedServiceTypes []string `json:"yourAffectedServiceTypes,omitempty"`
 	AdditionalProperties     map[string]interface{}
 }
@@ -487,6 +506,38 @@ func (o *WebhookOutageData) SetAffectedPostcodes(v []string) {
 	o.AffectedPostcodes = v
 }
 
+// GetAffectedSites returns the AffectedSites field value if set, zero value otherwise.
+func (o *WebhookOutageData) GetAffectedSites() []string {
+	if o == nil || IsNil(o.AffectedSites) {
+		var ret []string
+		return ret
+	}
+	return o.AffectedSites
+}
+
+// GetAffectedSitesOk returns a tuple with the AffectedSites field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookOutageData) GetAffectedSitesOk() ([]string, bool) {
+	if o == nil || IsNil(o.AffectedSites) {
+		return nil, false
+	}
+	return o.AffectedSites, true
+}
+
+// HasAffectedSites returns a boolean if a field has been set.
+func (o *WebhookOutageData) HasAffectedSites() bool {
+	if o != nil && !IsNil(o.AffectedSites) {
+		return true
+	}
+
+	return false
+}
+
+// SetAffectedSites gets a reference to the given []string and assigns it to the AffectedSites field.
+func (o *WebhookOutageData) SetAffectedSites(v []string) {
+	o.AffectedSites = v
+}
+
 // GetAffectedServiceTypes returns the AffectedServiceTypes field value if set, zero value otherwise.
 func (o *WebhookOutageData) GetAffectedServiceTypes() []string {
 	if o == nil || IsNil(o.AffectedServiceTypes) {
@@ -919,6 +970,9 @@ func (o WebhookOutageData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.AffectedPostcodes) {
 		toSerialize["affectedPostcodes"] = o.AffectedPostcodes
 	}
+	if !IsNil(o.AffectedSites) {
+		toSerialize["affectedSites"] = o.AffectedSites
+	}
 	if !IsNil(o.AffectedServiceTypes) {
 		toSerialize["affectedServiceTypes"] = o.AffectedServiceTypes
 	}
@@ -983,6 +1037,7 @@ func (o *WebhookOutageData) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "affectedSuburbs")
 		delete(additionalProperties, "affectedStates")
 		delete(additionalProperties, "affectedPostcodes")
+		delete(additionalProperties, "affectedSites")
 		delete(additionalProperties, "affectedServiceTypes")
 		delete(additionalProperties, "premisesAffected")
 		delete(additionalProperties, "responsibleParty")

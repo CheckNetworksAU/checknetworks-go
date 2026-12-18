@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -19,14 +19,15 @@ import (
 // checks if the NotificationSettings type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &NotificationSettings{}
 
-// NotificationSettings Where automated mail goes, and the usage notices sent to your residential end users.
+// NotificationSettings Where automated mail goes, the account's service offline alerts, and the threshold for connection problem alerts.
 type NotificationSettings struct {
 	// The address automated mail goes to, such as a NOC alias. Null sends it to your primary or billing contact (`fallbackEmail`).
 	NotificationEmail NullableString `json:"notificationEmail"`
 	// Where mail goes while `notificationEmail` is null.
-	FallbackEmail        NullableString                         `json:"fallbackEmail"`
-	UsageNotifications   NotificationSettingsUsageNotifications `json:"usageNotifications"`
-	AdditionalProperties map[string]interface{}
+	FallbackEmail           NullableString                              `json:"fallbackEmail"`
+	OfflineAlerts           OfflineAlertSettings                        `json:"offlineAlerts"`
+	ConnectionProblemAlerts NotificationSettingsConnectionProblemAlerts `json:"connectionProblemAlerts"`
+	AdditionalProperties    map[string]interface{}
 }
 
 type _NotificationSettings NotificationSettings
@@ -35,11 +36,12 @@ type _NotificationSettings NotificationSettings
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewNotificationSettings(notificationEmail NullableString, fallbackEmail NullableString, usageNotifications NotificationSettingsUsageNotifications) *NotificationSettings {
+func NewNotificationSettings(notificationEmail NullableString, fallbackEmail NullableString, offlineAlerts OfflineAlertSettings, connectionProblemAlerts NotificationSettingsConnectionProblemAlerts) *NotificationSettings {
 	this := NotificationSettings{}
 	this.NotificationEmail = notificationEmail
 	this.FallbackEmail = fallbackEmail
-	this.UsageNotifications = usageNotifications
+	this.OfflineAlerts = offlineAlerts
+	this.ConnectionProblemAlerts = connectionProblemAlerts
 	return &this
 }
 
@@ -103,28 +105,52 @@ func (o *NotificationSettings) SetFallbackEmail(v string) {
 	o.FallbackEmail.Set(&v)
 }
 
-// GetUsageNotifications returns the UsageNotifications field value
-func (o *NotificationSettings) GetUsageNotifications() NotificationSettingsUsageNotifications {
+// GetOfflineAlerts returns the OfflineAlerts field value
+func (o *NotificationSettings) GetOfflineAlerts() OfflineAlertSettings {
 	if o == nil {
-		var ret NotificationSettingsUsageNotifications
+		var ret OfflineAlertSettings
 		return ret
 	}
 
-	return o.UsageNotifications
+	return o.OfflineAlerts
 }
 
-// GetUsageNotificationsOk returns a tuple with the UsageNotifications field value
+// GetOfflineAlertsOk returns a tuple with the OfflineAlerts field value
 // and a boolean to check if the value has been set.
-func (o *NotificationSettings) GetUsageNotificationsOk() (*NotificationSettingsUsageNotifications, bool) {
+func (o *NotificationSettings) GetOfflineAlertsOk() (*OfflineAlertSettings, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.UsageNotifications, true
+	return &o.OfflineAlerts, true
 }
 
-// SetUsageNotifications sets field value
-func (o *NotificationSettings) SetUsageNotifications(v NotificationSettingsUsageNotifications) {
-	o.UsageNotifications = v
+// SetOfflineAlerts sets field value
+func (o *NotificationSettings) SetOfflineAlerts(v OfflineAlertSettings) {
+	o.OfflineAlerts = v
+}
+
+// GetConnectionProblemAlerts returns the ConnectionProblemAlerts field value
+func (o *NotificationSettings) GetConnectionProblemAlerts() NotificationSettingsConnectionProblemAlerts {
+	if o == nil {
+		var ret NotificationSettingsConnectionProblemAlerts
+		return ret
+	}
+
+	return o.ConnectionProblemAlerts
+}
+
+// GetConnectionProblemAlertsOk returns a tuple with the ConnectionProblemAlerts field value
+// and a boolean to check if the value has been set.
+func (o *NotificationSettings) GetConnectionProblemAlertsOk() (*NotificationSettingsConnectionProblemAlerts, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.ConnectionProblemAlerts, true
+}
+
+// SetConnectionProblemAlerts sets field value
+func (o *NotificationSettings) SetConnectionProblemAlerts(v NotificationSettingsConnectionProblemAlerts) {
+	o.ConnectionProblemAlerts = v
 }
 
 func (o NotificationSettings) MarshalJSON() ([]byte, error) {
@@ -139,7 +165,8 @@ func (o NotificationSettings) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["notificationEmail"] = o.NotificationEmail.Get()
 	toSerialize["fallbackEmail"] = o.FallbackEmail.Get()
-	toSerialize["usageNotifications"] = o.UsageNotifications
+	toSerialize["offlineAlerts"] = o.OfflineAlerts
+	toSerialize["connectionProblemAlerts"] = o.ConnectionProblemAlerts
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -155,7 +182,8 @@ func (o *NotificationSettings) UnmarshalJSON(data []byte) (err error) {
 	requiredProperties := []string{
 		"notificationEmail",
 		"fallbackEmail",
-		"usageNotifications",
+		"offlineAlerts",
+		"connectionProblemAlerts",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -187,7 +215,8 @@ func (o *NotificationSettings) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "notificationEmail")
 		delete(additionalProperties, "fallbackEmail")
-		delete(additionalProperties, "usageNotifications")
+		delete(additionalProperties, "offlineAlerts")
+		delete(additionalProperties, "connectionProblemAlerts")
 		o.AdditionalProperties = additionalProperties
 	}
 

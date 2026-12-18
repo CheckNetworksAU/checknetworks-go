@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -13,6 +13,8 @@ package checknetworks
 
 import (
 	"encoding/json"
+	"fmt"
+	"time"
 )
 
 // checks if the OrderHistory type satisfies the MappedNullable interface at compile time
@@ -20,14 +22,14 @@ var _ MappedNullable = &OrderHistory{}
 
 // OrderHistory struct for OrderHistory
 type OrderHistory struct {
-	// Unique ID identifying this event.
+	// Unique ID identifying this event, where nbn gave one.
 	EventId *string `json:"eventId,omitempty"`
-	// Timestamp of the response
-	EventTime *string `json:"eventTime,omitempty"`
+	// When nbn announced the change.
+	EventTime time.Time `json:"eventTime"`
 	// Type of event. Matches the callback Event Type.
-	EventType            *string          `json:"eventType,omitempty"`
-	EventNote            *ReasonCode      `json:"eventNote,omitempty"`
-	Event                *OrderStateEvent `json:"event,omitempty"`
+	EventType            string          `json:"eventType"`
+	EventNote            *ReasonCode     `json:"eventNote,omitempty"`
+	Event                OrderStateEvent `json:"event"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -37,8 +39,11 @@ type _OrderHistory OrderHistory
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewOrderHistory() *OrderHistory {
+func NewOrderHistory(eventTime time.Time, eventType string, event OrderStateEvent) *OrderHistory {
 	this := OrderHistory{}
+	this.EventTime = eventTime
+	this.EventType = eventType
+	this.Event = event
 	return &this
 }
 
@@ -82,68 +87,52 @@ func (o *OrderHistory) SetEventId(v string) {
 	o.EventId = &v
 }
 
-// GetEventTime returns the EventTime field value if set, zero value otherwise.
-func (o *OrderHistory) GetEventTime() string {
-	if o == nil || IsNil(o.EventTime) {
-		var ret string
+// GetEventTime returns the EventTime field value
+func (o *OrderHistory) GetEventTime() time.Time {
+	if o == nil {
+		var ret time.Time
 		return ret
 	}
-	return *o.EventTime
+
+	return o.EventTime
 }
 
-// GetEventTimeOk returns a tuple with the EventTime field value if set, nil otherwise
+// GetEventTimeOk returns a tuple with the EventTime field value
 // and a boolean to check if the value has been set.
-func (o *OrderHistory) GetEventTimeOk() (*string, bool) {
-	if o == nil || IsNil(o.EventTime) {
+func (o *OrderHistory) GetEventTimeOk() (*time.Time, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return o.EventTime, true
+	return &o.EventTime, true
 }
 
-// HasEventTime returns a boolean if a field has been set.
-func (o *OrderHistory) HasEventTime() bool {
-	if o != nil && !IsNil(o.EventTime) {
-		return true
-	}
-
-	return false
+// SetEventTime sets field value
+func (o *OrderHistory) SetEventTime(v time.Time) {
+	o.EventTime = v
 }
 
-// SetEventTime gets a reference to the given string and assigns it to the EventTime field.
-func (o *OrderHistory) SetEventTime(v string) {
-	o.EventTime = &v
-}
-
-// GetEventType returns the EventType field value if set, zero value otherwise.
+// GetEventType returns the EventType field value
 func (o *OrderHistory) GetEventType() string {
-	if o == nil || IsNil(o.EventType) {
+	if o == nil {
 		var ret string
 		return ret
 	}
-	return *o.EventType
+
+	return o.EventType
 }
 
-// GetEventTypeOk returns a tuple with the EventType field value if set, nil otherwise
+// GetEventTypeOk returns a tuple with the EventType field value
 // and a boolean to check if the value has been set.
 func (o *OrderHistory) GetEventTypeOk() (*string, bool) {
-	if o == nil || IsNil(o.EventType) {
+	if o == nil {
 		return nil, false
 	}
-	return o.EventType, true
+	return &o.EventType, true
 }
 
-// HasEventType returns a boolean if a field has been set.
-func (o *OrderHistory) HasEventType() bool {
-	if o != nil && !IsNil(o.EventType) {
-		return true
-	}
-
-	return false
-}
-
-// SetEventType gets a reference to the given string and assigns it to the EventType field.
+// SetEventType sets field value
 func (o *OrderHistory) SetEventType(v string) {
-	o.EventType = &v
+	o.EventType = v
 }
 
 // GetEventNote returns the EventNote field value if set, zero value otherwise.
@@ -178,36 +167,28 @@ func (o *OrderHistory) SetEventNote(v ReasonCode) {
 	o.EventNote = &v
 }
 
-// GetEvent returns the Event field value if set, zero value otherwise.
+// GetEvent returns the Event field value
 func (o *OrderHistory) GetEvent() OrderStateEvent {
-	if o == nil || IsNil(o.Event) {
+	if o == nil {
 		var ret OrderStateEvent
 		return ret
 	}
-	return *o.Event
+
+	return o.Event
 }
 
-// GetEventOk returns a tuple with the Event field value if set, nil otherwise
+// GetEventOk returns a tuple with the Event field value
 // and a boolean to check if the value has been set.
 func (o *OrderHistory) GetEventOk() (*OrderStateEvent, bool) {
-	if o == nil || IsNil(o.Event) {
+	if o == nil {
 		return nil, false
 	}
-	return o.Event, true
+	return &o.Event, true
 }
 
-// HasEvent returns a boolean if a field has been set.
-func (o *OrderHistory) HasEvent() bool {
-	if o != nil && !IsNil(o.Event) {
-		return true
-	}
-
-	return false
-}
-
-// SetEvent gets a reference to the given OrderStateEvent and assigns it to the Event field.
+// SetEvent sets field value
 func (o *OrderHistory) SetEvent(v OrderStateEvent) {
-	o.Event = &v
+	o.Event = v
 }
 
 func (o OrderHistory) MarshalJSON() ([]byte, error) {
@@ -223,18 +204,12 @@ func (o OrderHistory) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.EventId) {
 		toSerialize["eventId"] = o.EventId
 	}
-	if !IsNil(o.EventTime) {
-		toSerialize["eventTime"] = o.EventTime
-	}
-	if !IsNil(o.EventType) {
-		toSerialize["eventType"] = o.EventType
-	}
+	toSerialize["eventTime"] = o.EventTime
+	toSerialize["eventType"] = o.EventType
 	if !IsNil(o.EventNote) {
 		toSerialize["eventNote"] = o.EventNote
 	}
-	if !IsNil(o.Event) {
-		toSerialize["event"] = o.Event
-	}
+	toSerialize["event"] = o.Event
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -244,6 +219,29 @@ func (o OrderHistory) ToMap() (map[string]interface{}, error) {
 }
 
 func (o *OrderHistory) UnmarshalJSON(data []byte) (err error) {
+	// This validates that all required properties are included in the JSON object
+	// by unmarshalling the object into a generic map with string keys and checking
+	// that every required field exists as a key in the generic map.
+	requiredProperties := []string{
+		"eventTime",
+		"eventType",
+		"event",
+	}
+
+	allProperties := make(map[string]interface{})
+
+	err = json.Unmarshal(data, &allProperties)
+
+	if err != nil {
+		return err
+	}
+
+	for _, requiredProperty := range requiredProperties {
+		if _, exists := allProperties[requiredProperty]; !exists {
+			return fmt.Errorf("no value given for required property %v", requiredProperty)
+		}
+	}
+
 	varOrderHistory := _OrderHistory{}
 
 	err = json.Unmarshal(data, &varOrderHistory)

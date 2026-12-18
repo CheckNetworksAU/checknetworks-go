@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -29,7 +29,7 @@ type DataOrderCreate struct {
 	OrderReference string `json:"orderReference" validate:"regexp=^[A-Za-z0-9._-]+$"`
 	// Your own tags on the order. They carry over to the service the order builds. See `PUT /data/services/{ref}/tags`. We trim each tag. A tag can be at most 255 characters, and tags match ignoring case. You can send at most 20. We check them before anything is sent to the carrier. A retry under the same `orderReference` keeps the tags the order was placed with.
 	Tags []string `json:"tags,omitempty"`
-	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks and residential lines count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
+	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks, residential lines and Teams Direct Routing services count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
 	ExternalRef NullableString        `json:"externalRef,omitempty" validate:"regexp=^[A-Za-z0-9_.\\-]+$"`
 	Metadata    NullableMetadataInput `json:"metadata,omitempty"`
 	// Confirms the End User has given Informed Consent for the order.
@@ -58,8 +58,12 @@ type DataOrderCreate struct {
 	Addons []DataOrderCreateAddonsInner `json:"addons,omitempty"`
 	// Optional, NBN only. The restoration SLA. It must be one the chosen plan allows at this location. The standard SLA applies when you leave it out. We refuse it on an Opticomm order.
 	RestorationSlaSku NullableString `json:"restorationSlaSku,omitempty"`
-	// Optional. A static IPv4 address, rather than one from the dynamic pool. A monthly charge applies.
+	// Optional. A static IPv4 address. A monthly charge applies. The same as `ipv4Type: static`.
 	StaticIp *bool `json:"staticIp,omitempty"`
+	// Optional. The IPv4 address type on our network. `cgnat` is a shared address behind carrier-grade NAT, so nothing can connect in. It is free, and what you get when you send neither this nor `staticIp`. `dynamic` is a public address of its own that can change when the session reconnects. It is free, but we approve it first: the service is built on CGNAT and changes once we do. `static` is a public address that stays, with a monthly charge. With `staticIp`, the two must agree.
+	Ipv4Type NullableString `json:"ipv4Type,omitempty"`
+	// Optional. A routed IPv4 /29, routed to the static address, so send `staticIp: true` with it. It is added once the service is live, and a monthly charge applies from then. Refused with `routed_subnet_not_offered` where the carrier holds the address.
+	RoutedSubnet *bool `json:"routedSubnet,omitempty"`
 	// Optional. IPv6, with a framed /64 and a delegated prefix. It is free, and on unless you turn it off.
 	Ipv6 *bool `json:"ipv6,omitempty"`
 	// Optional. How the service reaches the premises.  - `existing` is a port or pair already there. Name it in `resourceId`, or we choose. - `new` is a new NTD, OTD or copper pair, where the Service Qualification offers a new install. - `additional` is another NTD, OTD or pair beside the ones in use, where the Service Qualification offers an additional install. - `fibreUplift` is NBN only. It is a Fibre Uplift, where the Service Qualification says `upliftAvailable`. nbn replaces the premises' copper access (FTTN, FTTB or FTTC) with fibre, on a new NTD. A 12-month term applies.  A `new` or `additional` install takes no `resourceId`. It needs a technician appointment, on NBN and Opticomm alike. Without an `appointmentId` the order waits for one (`order.appointmentRequired`). It is a 422 where the location does not offer it.  A `fibreUplift` takes no `resourceId`, `transferType` or `serviceRef`. You order it on an uplift plan, which is a `bandwidthProductSku` ending `-UPL`. Any other plan is a 422. An uplift plan on any other order is a 422 too. We read nbn's own uplift qualification (`GET /nbn/service_qualification/fibre_uplift`) again before we draft the order. A location it no longer offers is a 422. A technician installs the NTD. Without an `appointmentId` the order waits for one (`order.appointmentRequired`). The timeslots from `GET /data/orders/{orderId}/timeslots` are the uplift's own. Reserve one with `alternativeTechnology` `Fibre` on `POST /nbn/appointments/reserve`.
@@ -91,6 +95,8 @@ func NewDataOrderCreate(locId string, bandwidthProductSku string, orderReference
 	this.PriorityAssist = &priorityAssist
 	var staticIp bool = false
 	this.StaticIp = &staticIp
+	var routedSubnet bool = false
+	this.RoutedSubnet = &routedSubnet
 	var ipv6 bool = true
 	this.Ipv6 = &ipv6
 	var install string = "existing"
@@ -107,6 +113,8 @@ func NewDataOrderCreateWithDefaults() *DataOrderCreate {
 	this.PriorityAssist = &priorityAssist
 	var staticIp bool = false
 	this.StaticIp = &staticIp
+	var routedSubnet bool = false
+	this.RoutedSubnet = &routedSubnet
 	var ipv6 bool = true
 	this.Ipv6 = &ipv6
 	var install string = "existing"
@@ -778,6 +786,81 @@ func (o *DataOrderCreate) SetStaticIp(v bool) {
 	o.StaticIp = &v
 }
 
+// GetIpv4Type returns the Ipv4Type field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *DataOrderCreate) GetIpv4Type() string {
+	if o == nil || IsNil(o.Ipv4Type.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Ipv4Type.Get()
+}
+
+// GetIpv4TypeOk returns a tuple with the Ipv4Type field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *DataOrderCreate) GetIpv4TypeOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Ipv4Type.Get(), o.Ipv4Type.IsSet()
+}
+
+// HasIpv4Type returns a boolean if a field has been set.
+func (o *DataOrderCreate) HasIpv4Type() bool {
+	if o != nil && o.Ipv4Type.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetIpv4Type gets a reference to the given NullableString and assigns it to the Ipv4Type field.
+func (o *DataOrderCreate) SetIpv4Type(v string) {
+	o.Ipv4Type.Set(&v)
+}
+
+// SetIpv4TypeNil sets the value for Ipv4Type to be an explicit nil
+func (o *DataOrderCreate) SetIpv4TypeNil() {
+	o.Ipv4Type.Set(nil)
+}
+
+// UnsetIpv4Type ensures that no value is present for Ipv4Type, not even an explicit nil
+func (o *DataOrderCreate) UnsetIpv4Type() {
+	o.Ipv4Type.Unset()
+}
+
+// GetRoutedSubnet returns the RoutedSubnet field value if set, zero value otherwise.
+func (o *DataOrderCreate) GetRoutedSubnet() bool {
+	if o == nil || IsNil(o.RoutedSubnet) {
+		var ret bool
+		return ret
+	}
+	return *o.RoutedSubnet
+}
+
+// GetRoutedSubnetOk returns a tuple with the RoutedSubnet field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *DataOrderCreate) GetRoutedSubnetOk() (*bool, bool) {
+	if o == nil || IsNil(o.RoutedSubnet) {
+		return nil, false
+	}
+	return o.RoutedSubnet, true
+}
+
+// HasRoutedSubnet returns a boolean if a field has been set.
+func (o *DataOrderCreate) HasRoutedSubnet() bool {
+	if o != nil && !IsNil(o.RoutedSubnet) {
+		return true
+	}
+
+	return false
+}
+
+// SetRoutedSubnet gets a reference to the given bool and assigns it to the RoutedSubnet field.
+func (o *DataOrderCreate) SetRoutedSubnet(v bool) {
+	o.RoutedSubnet = &v
+}
+
 // GetIpv6 returns the Ipv6 field value if set, zero value otherwise.
 func (o *DataOrderCreate) GetIpv6() bool {
 	if o == nil || IsNil(o.Ipv6) {
@@ -1076,6 +1159,12 @@ func (o DataOrderCreate) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.StaticIp) {
 		toSerialize["staticIp"] = o.StaticIp
 	}
+	if o.Ipv4Type.IsSet() {
+		toSerialize["ipv4Type"] = o.Ipv4Type.Get()
+	}
+	if !IsNil(o.RoutedSubnet) {
+		toSerialize["routedSubnet"] = o.RoutedSubnet
+	}
 	if !IsNil(o.Ipv6) {
 		toSerialize["ipv6"] = o.Ipv6
 	}
@@ -1160,6 +1249,8 @@ func (o *DataOrderCreate) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "addons")
 		delete(additionalProperties, "restorationSlaSku")
 		delete(additionalProperties, "staticIp")
+		delete(additionalProperties, "ipv4Type")
+		delete(additionalProperties, "routedSubnet")
 		delete(additionalProperties, "ipv6")
 		delete(additionalProperties, "install")
 		delete(additionalProperties, "ntdType")

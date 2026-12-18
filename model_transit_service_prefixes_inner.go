@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -21,9 +21,17 @@ var _ MappedNullable = &TransitServicePrefixesInner{}
 
 // TransitServicePrefixesInner struct for TransitServicePrefixesInner
 type TransitServicePrefixesInner struct {
-	Prefix               string `json:"prefix"`
-	IpVersion            int32  `json:"ipVersion"`
-	Role                 string `json:"role"`
+	Prefix    string `json:"prefix"`
+	IpVersion int32  `json:"ipVersion"`
+	Role      string `json:"role"`
+	// Our address inside an assigned block, which your equipment routes through. Null when we are not the gateway in it, such as a block routed to your router, and on a `linknet`.
+	Gateway NullableString `json:"gateway"`
+	// With a `gateway`, how many addresses in the block are yours to use: the rest, less the network and broadcast addresses of an IPv4 block. Null without a gateway, and for an IPv6 block, whose addresses are too many to count: the rest of it is yours.
+	UsableAddresses NullableInt32 `json:"usableAddresses"`
+	// On a `linknet`, our end, with its prefix length. Null on every other prefix.
+	LocalAddress NullableString `json:"localAddress"`
+	// On a `linknet`, your end, with its prefix length. Null on every other prefix, and on a link whose end we have not recorded: contact support for it.
+	PeerAddress          NullableString `json:"peerAddress"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -33,11 +41,15 @@ type _TransitServicePrefixesInner TransitServicePrefixesInner
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewTransitServicePrefixesInner(prefix string, ipVersion int32, role string) *TransitServicePrefixesInner {
+func NewTransitServicePrefixesInner(prefix string, ipVersion int32, role string, gateway NullableString, usableAddresses NullableInt32, localAddress NullableString, peerAddress NullableString) *TransitServicePrefixesInner {
 	this := TransitServicePrefixesInner{}
 	this.Prefix = prefix
 	this.IpVersion = ipVersion
 	this.Role = role
+	this.Gateway = gateway
+	this.UsableAddresses = usableAddresses
+	this.LocalAddress = localAddress
+	this.PeerAddress = peerAddress
 	return &this
 }
 
@@ -121,6 +133,110 @@ func (o *TransitServicePrefixesInner) SetRole(v string) {
 	o.Role = v
 }
 
+// GetGateway returns the Gateway field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *TransitServicePrefixesInner) GetGateway() string {
+	if o == nil || o.Gateway.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.Gateway.Get()
+}
+
+// GetGatewayOk returns a tuple with the Gateway field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *TransitServicePrefixesInner) GetGatewayOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Gateway.Get(), o.Gateway.IsSet()
+}
+
+// SetGateway sets field value
+func (o *TransitServicePrefixesInner) SetGateway(v string) {
+	o.Gateway.Set(&v)
+}
+
+// GetUsableAddresses returns the UsableAddresses field value
+// If the value is explicit nil, the zero value for int32 will be returned
+func (o *TransitServicePrefixesInner) GetUsableAddresses() int32 {
+	if o == nil || o.UsableAddresses.Get() == nil {
+		var ret int32
+		return ret
+	}
+
+	return *o.UsableAddresses.Get()
+}
+
+// GetUsableAddressesOk returns a tuple with the UsableAddresses field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *TransitServicePrefixesInner) GetUsableAddressesOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.UsableAddresses.Get(), o.UsableAddresses.IsSet()
+}
+
+// SetUsableAddresses sets field value
+func (o *TransitServicePrefixesInner) SetUsableAddresses(v int32) {
+	o.UsableAddresses.Set(&v)
+}
+
+// GetLocalAddress returns the LocalAddress field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *TransitServicePrefixesInner) GetLocalAddress() string {
+	if o == nil || o.LocalAddress.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.LocalAddress.Get()
+}
+
+// GetLocalAddressOk returns a tuple with the LocalAddress field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *TransitServicePrefixesInner) GetLocalAddressOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.LocalAddress.Get(), o.LocalAddress.IsSet()
+}
+
+// SetLocalAddress sets field value
+func (o *TransitServicePrefixesInner) SetLocalAddress(v string) {
+	o.LocalAddress.Set(&v)
+}
+
+// GetPeerAddress returns the PeerAddress field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *TransitServicePrefixesInner) GetPeerAddress() string {
+	if o == nil || o.PeerAddress.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.PeerAddress.Get()
+}
+
+// GetPeerAddressOk returns a tuple with the PeerAddress field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *TransitServicePrefixesInner) GetPeerAddressOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.PeerAddress.Get(), o.PeerAddress.IsSet()
+}
+
+// SetPeerAddress sets field value
+func (o *TransitServicePrefixesInner) SetPeerAddress(v string) {
+	o.PeerAddress.Set(&v)
+}
+
 func (o TransitServicePrefixesInner) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -134,6 +250,10 @@ func (o TransitServicePrefixesInner) ToMap() (map[string]interface{}, error) {
 	toSerialize["prefix"] = o.Prefix
 	toSerialize["ipVersion"] = o.IpVersion
 	toSerialize["role"] = o.Role
+	toSerialize["gateway"] = o.Gateway.Get()
+	toSerialize["usableAddresses"] = o.UsableAddresses.Get()
+	toSerialize["localAddress"] = o.LocalAddress.Get()
+	toSerialize["peerAddress"] = o.PeerAddress.Get()
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -150,6 +270,10 @@ func (o *TransitServicePrefixesInner) UnmarshalJSON(data []byte) (err error) {
 		"prefix",
 		"ipVersion",
 		"role",
+		"gateway",
+		"usableAddresses",
+		"localAddress",
+		"peerAddress",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -182,6 +306,10 @@ func (o *TransitServicePrefixesInner) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "prefix")
 		delete(additionalProperties, "ipVersion")
 		delete(additionalProperties, "role")
+		delete(additionalProperties, "gateway")
+		delete(additionalProperties, "usableAddresses")
+		delete(additionalProperties, "localAddress")
+		delete(additionalProperties, "peerAddress")
 		o.AdditionalProperties = additionalProperties
 	}
 

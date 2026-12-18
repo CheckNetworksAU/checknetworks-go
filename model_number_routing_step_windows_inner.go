@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -24,13 +24,14 @@ type NumberRoutingStepWindowsInner struct {
 	// The days of the week, 0 (Sunday) to 6 (Saturday).
 	Days []int32 `json:"days"`
 	// HH:MM, 24-hour. A window may cross midnight (22:00 to 06:00).
-	Start                string         `json:"start"`
-	End                  string         `json:"end"`
-	RouteType            string         `json:"routeType"`
-	RouteTarget          NullableString `json:"routeTarget,omitempty"`
-	DisconnectResponse   NullableString `json:"disconnectResponse,omitempty"`
-	RedirectCallerId     NullableString `json:"redirectCallerId,omitempty"`
-	Label                NullableString `json:"label,omitempty"`
+	Start                string               `json:"start"`
+	End                  string               `json:"end"`
+	RouteType            string               `json:"routeType"`
+	RouteTarget          NullableString       `json:"routeTarget,omitempty"`
+	DisconnectResponse   NullableString       `json:"disconnectResponse,omitempty"`
+	RedirectCallerId     NullableString       `json:"redirectCallerId,omitempty"`
+	Label                NullableString       `json:"label,omitempty"`
+	VoicemailBox         NullableVoicemailBox `json:"voicemailBox,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -325,6 +326,49 @@ func (o *NumberRoutingStepWindowsInner) UnsetLabel() {
 	o.Label.Unset()
 }
 
+// GetVoicemailBox returns the VoicemailBox field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *NumberRoutingStepWindowsInner) GetVoicemailBox() VoicemailBox {
+	if o == nil || IsNil(o.VoicemailBox.Get()) {
+		var ret VoicemailBox
+		return ret
+	}
+	return *o.VoicemailBox.Get()
+}
+
+// GetVoicemailBoxOk returns a tuple with the VoicemailBox field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *NumberRoutingStepWindowsInner) GetVoicemailBoxOk() (*VoicemailBox, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.VoicemailBox.Get(), o.VoicemailBox.IsSet()
+}
+
+// HasVoicemailBox returns a boolean if a field has been set.
+func (o *NumberRoutingStepWindowsInner) HasVoicemailBox() bool {
+	if o != nil && o.VoicemailBox.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetVoicemailBox gets a reference to the given NullableVoicemailBox and assigns it to the VoicemailBox field.
+func (o *NumberRoutingStepWindowsInner) SetVoicemailBox(v VoicemailBox) {
+	o.VoicemailBox.Set(&v)
+}
+
+// SetVoicemailBoxNil sets the value for VoicemailBox to be an explicit nil
+func (o *NumberRoutingStepWindowsInner) SetVoicemailBoxNil() {
+	o.VoicemailBox.Set(nil)
+}
+
+// UnsetVoicemailBox ensures that no value is present for VoicemailBox, not even an explicit nil
+func (o *NumberRoutingStepWindowsInner) UnsetVoicemailBox() {
+	o.VoicemailBox.Unset()
+}
+
 func (o NumberRoutingStepWindowsInner) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -350,6 +394,9 @@ func (o NumberRoutingStepWindowsInner) ToMap() (map[string]interface{}, error) {
 	}
 	if o.Label.IsSet() {
 		toSerialize["label"] = o.Label.Get()
+	}
+	if o.VoicemailBox.IsSet() {
+		toSerialize["voicemailBox"] = o.VoicemailBox.Get()
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -405,6 +452,7 @@ func (o *NumberRoutingStepWindowsInner) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "disconnectResponse")
 		delete(additionalProperties, "redirectCallerId")
 		delete(additionalProperties, "label")
+		delete(additionalProperties, "voicemailBox")
 		o.AdditionalProperties = additionalProperties
 	}
 

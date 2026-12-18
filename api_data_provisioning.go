@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -450,15 +450,17 @@ PostDataProvisioningIpoe Provision an Order as IPoE
 >**Required Scope(s):** data:update
 
 The simplified provisioning step for an IPoE (DHCP) Layer 3 service.
-Call it after you place the order. Send only the IP preferences. We
-take everything else from the order.
+Send only the IP preferences. We take everything else from the order.
 
-**A service is not built until you ask.** Completing at the carrier does
-not provision anything by itself. If you call no provisioning step for
-an order, the service never goes live.
+**This call sends the order.** A connect goes to the carrier only once
+its provisioning request stands. Until then we hold it as a draft under
+its PND, announced as `order.provisioningRequired`. This call places it
+with the carrier. A draft still without a request after 7 days is
+cancelled. We build the service when the carrier delivers.
 
-We accept this call until the service is built. After that, a change
-needs a Modify Order.
+You can change these settings by calling again until the service is
+built. After that, a change needs a Modify Order. Once the order is
+placed, its provisioning request can't be withdrawn.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiPostDataProvisioningIpoeRequest
@@ -680,23 +682,27 @@ PostDataProvisioningLayer2 Provision an Order as Layer 2
 >**Required Scope(s):** data:update
 
 The simplified provisioning step for a Layer 2 pass-through service.
-Call it after you place the order.
 
 Billing does not start when we build the service. It starts once the
 path to your interconnect is applied. It starts on the day the service
 is first seen live, or 10 business days after the path is applied,
 whichever comes first.
 
-The optional `handoff` names one of your Layer 2 link destinations, as
-listed by `GET /data/layer2/destinations`. If you leave it out, we hand
-the service off on your default destination for the order's POI.
+The optional `interconnectId` names one of your interconnects, as
+`GET /data/interconnects` and `GET /data/layer2/destinations` list them.
+If you leave it out, we hand the service off on your default destination
+for the order's POI. `handoff` is the old name for it, kept for
+compatibility; giving both with different values is refused with `422`.
 
-**A service is not built until you ask.** Completing at the carrier does
-not provision anything by itself. If you call no provisioning step for
-an order, the service never goes live.
+**This call sends the order.** A connect goes to the carrier only once
+its provisioning request stands. Until then we hold it as a draft under
+its PND, announced as `order.provisioningRequired`. This call places it
+with the carrier. A draft still without a request after 7 days is
+cancelled. We build the service when the carrier delivers.
 
-We accept this call until the service is built. After that, a change
-needs a Modify Order.
+You can change these settings by calling again until the service is
+built. After that, a change needs a Modify Order. Once the order is
+placed, its provisioning request can't be withdrawn.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiPostDataProvisioningLayer2Request
@@ -917,9 +923,8 @@ PostDataProvisioningPppoe Provision an Order as PPPoE
 
 >**Required Scope(s):** data:update
 
-The simplified provisioning step for a PPPoE Layer 3 service. Call it
-after you place the order. Send only the IP preferences. We take
-everything else from the order.
+The simplified provisioning step for a PPPoE Layer 3 service. Send only
+the IP preferences. We take everything else from the order.
 
 PPPoE logins live in your account's realm, so they can't collide with
 another provider's. The username is always `<name>@<your realm>`. We set
@@ -934,12 +939,17 @@ Password endpoint.
 You can set a chosen login only once the carrier has accepted the order
 and the service exists, because the login belongs to the service.
 
-**A service is not built until you ask.** Completing at the carrier does
-not provision anything by itself. If you call no provisioning step for
-an order, the service never goes live.
+**This call sends the order.** A connect goes to the carrier only once
+its provisioning request stands. Until then we hold it as a draft under
+its PND, announced as `order.provisioningRequired`. This call places it
+with the carrier, so send it without a login first, and choose the
+login in a later call once the service exists. A draft still without a
+request after 7 days is cancelled. We build the service when the
+carrier delivers.
 
-We accept this call until the service is built. After that, a change
-needs a Modify Order.
+You can change these settings by calling again until the service is
+built. After that, a change needs a Modify Order. Once the order is
+placed, its provisioning request can't be withdrawn.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiPostDataProvisioningPppoeRequest

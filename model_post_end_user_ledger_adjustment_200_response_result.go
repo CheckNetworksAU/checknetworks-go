@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -20,16 +20,9 @@ var _ MappedNullable = &PostEndUserLedgerAdjustment200ResponseResult{}
 
 // PostEndUserLedgerAdjustment200ResponseResult struct for PostEndUserLedgerAdjustment200ResponseResult
 type PostEndUserLedgerAdjustment200ResponseResult struct {
-	Id           *string        `json:"id,omitempty"`
-	Type         *string        `json:"type,omitempty"`
-	Direction    *string        `json:"direction,omitempty"`
-	AmountExGst  *string        `json:"amountExGst,omitempty"`
-	AmountGst    *string        `json:"amountGst,omitempty"`
-	AmountIncGst *string        `json:"amountIncGst,omitempty"`
-	Currency     *string        `json:"currency,omitempty"`
-	Description  NullableString `json:"description,omitempty"`
-	// The day it was posted, on your account's time zone.
-	Date NullableString `json:"date,omitempty"`
+	Document *PostEndUserLedgerAdjustment200ResponseResultDocument     `json:"document,omitempty"`
+	Entry    NullablePostEndUserLedgerAdjustment200ResponseResultEntry `json:"entry,omitempty"`
+	Currency *string                                                   `json:"currency,omitempty"`
 	// What the end user owes now.
 	Balance              *string `json:"balance,omitempty"`
 	AdditionalProperties map[string]interface{}
@@ -54,196 +47,79 @@ func NewPostEndUserLedgerAdjustment200ResponseResultWithDefaults() *PostEndUserL
 	return &this
 }
 
-// GetId returns the Id field value if set, zero value otherwise.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) GetId() string {
-	if o == nil || IsNil(o.Id) {
-		var ret string
+// GetDocument returns the Document field value if set, zero value otherwise.
+func (o *PostEndUserLedgerAdjustment200ResponseResult) GetDocument() PostEndUserLedgerAdjustment200ResponseResultDocument {
+	if o == nil || IsNil(o.Document) {
+		var ret PostEndUserLedgerAdjustment200ResponseResultDocument
 		return ret
 	}
-	return *o.Id
+	return *o.Document
 }
 
-// GetIdOk returns a tuple with the Id field value if set, nil otherwise
+// GetDocumentOk returns a tuple with the Document field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) GetIdOk() (*string, bool) {
-	if o == nil || IsNil(o.Id) {
+func (o *PostEndUserLedgerAdjustment200ResponseResult) GetDocumentOk() (*PostEndUserLedgerAdjustment200ResponseResultDocument, bool) {
+	if o == nil || IsNil(o.Document) {
 		return nil, false
 	}
-	return o.Id, true
+	return o.Document, true
 }
 
-// HasId returns a boolean if a field has been set.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) HasId() bool {
-	if o != nil && !IsNil(o.Id) {
+// HasDocument returns a boolean if a field has been set.
+func (o *PostEndUserLedgerAdjustment200ResponseResult) HasDocument() bool {
+	if o != nil && !IsNil(o.Document) {
 		return true
 	}
 
 	return false
 }
 
-// SetId gets a reference to the given string and assigns it to the Id field.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) SetId(v string) {
-	o.Id = &v
+// SetDocument gets a reference to the given PostEndUserLedgerAdjustment200ResponseResultDocument and assigns it to the Document field.
+func (o *PostEndUserLedgerAdjustment200ResponseResult) SetDocument(v PostEndUserLedgerAdjustment200ResponseResultDocument) {
+	o.Document = &v
 }
 
-// GetType returns the Type field value if set, zero value otherwise.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) GetType() string {
-	if o == nil || IsNil(o.Type) {
-		var ret string
+// GetEntry returns the Entry field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *PostEndUserLedgerAdjustment200ResponseResult) GetEntry() PostEndUserLedgerAdjustment200ResponseResultEntry {
+	if o == nil || IsNil(o.Entry.Get()) {
+		var ret PostEndUserLedgerAdjustment200ResponseResultEntry
 		return ret
 	}
-	return *o.Type
+	return *o.Entry.Get()
 }
 
-// GetTypeOk returns a tuple with the Type field value if set, nil otherwise
+// GetEntryOk returns a tuple with the Entry field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) GetTypeOk() (*string, bool) {
-	if o == nil || IsNil(o.Type) {
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PostEndUserLedgerAdjustment200ResponseResult) GetEntryOk() (*PostEndUserLedgerAdjustment200ResponseResultEntry, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return o.Type, true
+	return o.Entry.Get(), o.Entry.IsSet()
 }
 
-// HasType returns a boolean if a field has been set.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) HasType() bool {
-	if o != nil && !IsNil(o.Type) {
+// HasEntry returns a boolean if a field has been set.
+func (o *PostEndUserLedgerAdjustment200ResponseResult) HasEntry() bool {
+	if o != nil && o.Entry.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetType gets a reference to the given string and assigns it to the Type field.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) SetType(v string) {
-	o.Type = &v
+// SetEntry gets a reference to the given NullablePostEndUserLedgerAdjustment200ResponseResultEntry and assigns it to the Entry field.
+func (o *PostEndUserLedgerAdjustment200ResponseResult) SetEntry(v PostEndUserLedgerAdjustment200ResponseResultEntry) {
+	o.Entry.Set(&v)
 }
 
-// GetDirection returns the Direction field value if set, zero value otherwise.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) GetDirection() string {
-	if o == nil || IsNil(o.Direction) {
-		var ret string
-		return ret
-	}
-	return *o.Direction
+// SetEntryNil sets the value for Entry to be an explicit nil
+func (o *PostEndUserLedgerAdjustment200ResponseResult) SetEntryNil() {
+	o.Entry.Set(nil)
 }
 
-// GetDirectionOk returns a tuple with the Direction field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) GetDirectionOk() (*string, bool) {
-	if o == nil || IsNil(o.Direction) {
-		return nil, false
-	}
-	return o.Direction, true
-}
-
-// HasDirection returns a boolean if a field has been set.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) HasDirection() bool {
-	if o != nil && !IsNil(o.Direction) {
-		return true
-	}
-
-	return false
-}
-
-// SetDirection gets a reference to the given string and assigns it to the Direction field.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) SetDirection(v string) {
-	o.Direction = &v
-}
-
-// GetAmountExGst returns the AmountExGst field value if set, zero value otherwise.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) GetAmountExGst() string {
-	if o == nil || IsNil(o.AmountExGst) {
-		var ret string
-		return ret
-	}
-	return *o.AmountExGst
-}
-
-// GetAmountExGstOk returns a tuple with the AmountExGst field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) GetAmountExGstOk() (*string, bool) {
-	if o == nil || IsNil(o.AmountExGst) {
-		return nil, false
-	}
-	return o.AmountExGst, true
-}
-
-// HasAmountExGst returns a boolean if a field has been set.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) HasAmountExGst() bool {
-	if o != nil && !IsNil(o.AmountExGst) {
-		return true
-	}
-
-	return false
-}
-
-// SetAmountExGst gets a reference to the given string and assigns it to the AmountExGst field.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) SetAmountExGst(v string) {
-	o.AmountExGst = &v
-}
-
-// GetAmountGst returns the AmountGst field value if set, zero value otherwise.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) GetAmountGst() string {
-	if o == nil || IsNil(o.AmountGst) {
-		var ret string
-		return ret
-	}
-	return *o.AmountGst
-}
-
-// GetAmountGstOk returns a tuple with the AmountGst field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) GetAmountGstOk() (*string, bool) {
-	if o == nil || IsNil(o.AmountGst) {
-		return nil, false
-	}
-	return o.AmountGst, true
-}
-
-// HasAmountGst returns a boolean if a field has been set.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) HasAmountGst() bool {
-	if o != nil && !IsNil(o.AmountGst) {
-		return true
-	}
-
-	return false
-}
-
-// SetAmountGst gets a reference to the given string and assigns it to the AmountGst field.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) SetAmountGst(v string) {
-	o.AmountGst = &v
-}
-
-// GetAmountIncGst returns the AmountIncGst field value if set, zero value otherwise.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) GetAmountIncGst() string {
-	if o == nil || IsNil(o.AmountIncGst) {
-		var ret string
-		return ret
-	}
-	return *o.AmountIncGst
-}
-
-// GetAmountIncGstOk returns a tuple with the AmountIncGst field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) GetAmountIncGstOk() (*string, bool) {
-	if o == nil || IsNil(o.AmountIncGst) {
-		return nil, false
-	}
-	return o.AmountIncGst, true
-}
-
-// HasAmountIncGst returns a boolean if a field has been set.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) HasAmountIncGst() bool {
-	if o != nil && !IsNil(o.AmountIncGst) {
-		return true
-	}
-
-	return false
-}
-
-// SetAmountIncGst gets a reference to the given string and assigns it to the AmountIncGst field.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) SetAmountIncGst(v string) {
-	o.AmountIncGst = &v
+// UnsetEntry ensures that no value is present for Entry, not even an explicit nil
+func (o *PostEndUserLedgerAdjustment200ResponseResult) UnsetEntry() {
+	o.Entry.Unset()
 }
 
 // GetCurrency returns the Currency field value if set, zero value otherwise.
@@ -276,92 +152,6 @@ func (o *PostEndUserLedgerAdjustment200ResponseResult) HasCurrency() bool {
 // SetCurrency gets a reference to the given string and assigns it to the Currency field.
 func (o *PostEndUserLedgerAdjustment200ResponseResult) SetCurrency(v string) {
 	o.Currency = &v
-}
-
-// GetDescription returns the Description field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *PostEndUserLedgerAdjustment200ResponseResult) GetDescription() string {
-	if o == nil || IsNil(o.Description.Get()) {
-		var ret string
-		return ret
-	}
-	return *o.Description.Get()
-}
-
-// GetDescriptionOk returns a tuple with the Description field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *PostEndUserLedgerAdjustment200ResponseResult) GetDescriptionOk() (*string, bool) {
-	if o == nil {
-		return nil, false
-	}
-	return o.Description.Get(), o.Description.IsSet()
-}
-
-// HasDescription returns a boolean if a field has been set.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) HasDescription() bool {
-	if o != nil && o.Description.IsSet() {
-		return true
-	}
-
-	return false
-}
-
-// SetDescription gets a reference to the given NullableString and assigns it to the Description field.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) SetDescription(v string) {
-	o.Description.Set(&v)
-}
-
-// SetDescriptionNil sets the value for Description to be an explicit nil
-func (o *PostEndUserLedgerAdjustment200ResponseResult) SetDescriptionNil() {
-	o.Description.Set(nil)
-}
-
-// UnsetDescription ensures that no value is present for Description, not even an explicit nil
-func (o *PostEndUserLedgerAdjustment200ResponseResult) UnsetDescription() {
-	o.Description.Unset()
-}
-
-// GetDate returns the Date field value if set, zero value otherwise (both if not set or set to explicit null).
-func (o *PostEndUserLedgerAdjustment200ResponseResult) GetDate() string {
-	if o == nil || IsNil(o.Date.Get()) {
-		var ret string
-		return ret
-	}
-	return *o.Date.Get()
-}
-
-// GetDateOk returns a tuple with the Date field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *PostEndUserLedgerAdjustment200ResponseResult) GetDateOk() (*string, bool) {
-	if o == nil {
-		return nil, false
-	}
-	return o.Date.Get(), o.Date.IsSet()
-}
-
-// HasDate returns a boolean if a field has been set.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) HasDate() bool {
-	if o != nil && o.Date.IsSet() {
-		return true
-	}
-
-	return false
-}
-
-// SetDate gets a reference to the given NullableString and assigns it to the Date field.
-func (o *PostEndUserLedgerAdjustment200ResponseResult) SetDate(v string) {
-	o.Date.Set(&v)
-}
-
-// SetDateNil sets the value for Date to be an explicit nil
-func (o *PostEndUserLedgerAdjustment200ResponseResult) SetDateNil() {
-	o.Date.Set(nil)
-}
-
-// UnsetDate ensures that no value is present for Date, not even an explicit nil
-func (o *PostEndUserLedgerAdjustment200ResponseResult) UnsetDate() {
-	o.Date.Unset()
 }
 
 // GetBalance returns the Balance field value if set, zero value otherwise.
@@ -406,32 +196,14 @@ func (o PostEndUserLedgerAdjustment200ResponseResult) MarshalJSON() ([]byte, err
 
 func (o PostEndUserLedgerAdjustment200ResponseResult) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	if !IsNil(o.Id) {
-		toSerialize["id"] = o.Id
+	if !IsNil(o.Document) {
+		toSerialize["document"] = o.Document
 	}
-	if !IsNil(o.Type) {
-		toSerialize["type"] = o.Type
-	}
-	if !IsNil(o.Direction) {
-		toSerialize["direction"] = o.Direction
-	}
-	if !IsNil(o.AmountExGst) {
-		toSerialize["amountExGst"] = o.AmountExGst
-	}
-	if !IsNil(o.AmountGst) {
-		toSerialize["amountGst"] = o.AmountGst
-	}
-	if !IsNil(o.AmountIncGst) {
-		toSerialize["amountIncGst"] = o.AmountIncGst
+	if o.Entry.IsSet() {
+		toSerialize["entry"] = o.Entry.Get()
 	}
 	if !IsNil(o.Currency) {
 		toSerialize["currency"] = o.Currency
-	}
-	if o.Description.IsSet() {
-		toSerialize["description"] = o.Description.Get()
-	}
-	if o.Date.IsSet() {
-		toSerialize["date"] = o.Date.Get()
 	}
 	if !IsNil(o.Balance) {
 		toSerialize["balance"] = o.Balance
@@ -458,15 +230,9 @@ func (o *PostEndUserLedgerAdjustment200ResponseResult) UnmarshalJSON(data []byte
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
-		delete(additionalProperties, "id")
-		delete(additionalProperties, "type")
-		delete(additionalProperties, "direction")
-		delete(additionalProperties, "amountExGst")
-		delete(additionalProperties, "amountGst")
-		delete(additionalProperties, "amountIncGst")
+		delete(additionalProperties, "document")
+		delete(additionalProperties, "entry")
 		delete(additionalProperties, "currency")
-		delete(additionalProperties, "description")
-		delete(additionalProperties, "date")
 		delete(additionalProperties, "balance")
 		o.AdditionalProperties = additionalProperties
 	}

@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -23,14 +23,10 @@ var _ MappedNullable = &ImportEndUsersRequest1RowsInner{}
 type ImportEndUsersRequest1RowsInner struct {
 	Name string  `json:"name"`
 	Type *string `json:"type,omitempty"`
-	// Required when `type` is `business`, as this or `businessName`.
-	BusinessNameSnake *string `json:"business_name,omitempty"`
 	// The same as `business_name`, in the API's own case.
 	BusinessName *string `json:"businessName,omitempty"`
 	Email        *string `json:"email,omitempty"`
 	Phone        *string `json:"phone,omitempty"`
-	// Your own reference for the end user.
-	ExternalRefSnake *string `json:"external_ref,omitempty"`
 	// The same as `external_ref`, in the API's own case.
 	ExternalRef *string `json:"externalRef,omitempty"`
 	// Send a login invite to `email`, which is then required.
@@ -116,38 +112,6 @@ func (o *ImportEndUsersRequest1RowsInner) HasType() bool {
 // SetType gets a reference to the given string and assigns it to the Type field.
 func (o *ImportEndUsersRequest1RowsInner) SetType(v string) {
 	o.Type = &v
-}
-
-// GetBusinessNameSnake returns the BusinessNameSnake field value if set, zero value otherwise.
-func (o *ImportEndUsersRequest1RowsInner) GetBusinessNameSnake() string {
-	if o == nil || IsNil(o.BusinessNameSnake) {
-		var ret string
-		return ret
-	}
-	return *o.BusinessNameSnake
-}
-
-// GetBusinessNameSnakeOk returns a tuple with the BusinessNameSnake field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *ImportEndUsersRequest1RowsInner) GetBusinessNameSnakeOk() (*string, bool) {
-	if o == nil || IsNil(o.BusinessNameSnake) {
-		return nil, false
-	}
-	return o.BusinessNameSnake, true
-}
-
-// HasBusinessNameSnake returns a boolean if a field has been set.
-func (o *ImportEndUsersRequest1RowsInner) HasBusinessNameSnake() bool {
-	if o != nil && !IsNil(o.BusinessNameSnake) {
-		return true
-	}
-
-	return false
-}
-
-// SetBusinessNameSnake gets a reference to the given string and assigns it to the BusinessNameSnake field.
-func (o *ImportEndUsersRequest1RowsInner) SetBusinessNameSnake(v string) {
-	o.BusinessNameSnake = &v
 }
 
 // GetBusinessName returns the BusinessName field value if set, zero value otherwise.
@@ -246,38 +210,6 @@ func (o *ImportEndUsersRequest1RowsInner) SetPhone(v string) {
 	o.Phone = &v
 }
 
-// GetExternalRefSnake returns the ExternalRefSnake field value if set, zero value otherwise.
-func (o *ImportEndUsersRequest1RowsInner) GetExternalRefSnake() string {
-	if o == nil || IsNil(o.ExternalRefSnake) {
-		var ret string
-		return ret
-	}
-	return *o.ExternalRefSnake
-}
-
-// GetExternalRefSnakeOk returns a tuple with the ExternalRefSnake field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *ImportEndUsersRequest1RowsInner) GetExternalRefSnakeOk() (*string, bool) {
-	if o == nil || IsNil(o.ExternalRefSnake) {
-		return nil, false
-	}
-	return o.ExternalRefSnake, true
-}
-
-// HasExternalRefSnake returns a boolean if a field has been set.
-func (o *ImportEndUsersRequest1RowsInner) HasExternalRefSnake() bool {
-	if o != nil && !IsNil(o.ExternalRefSnake) {
-		return true
-	}
-
-	return false
-}
-
-// SetExternalRefSnake gets a reference to the given string and assigns it to the ExternalRefSnake field.
-func (o *ImportEndUsersRequest1RowsInner) SetExternalRefSnake(v string) {
-	o.ExternalRefSnake = &v
-}
-
 // GetExternalRef returns the ExternalRef field value if set, zero value otherwise.
 func (o *ImportEndUsersRequest1RowsInner) GetExternalRef() string {
 	if o == nil || IsNil(o.ExternalRef) {
@@ -356,9 +288,6 @@ func (o ImportEndUsersRequest1RowsInner) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Type) {
 		toSerialize["type"] = o.Type
 	}
-	if !IsNil(o.BusinessNameSnake) {
-		toSerialize["business_name"] = o.BusinessNameSnake
-	}
 	if !IsNil(o.BusinessName) {
 		toSerialize["businessName"] = o.BusinessName
 	}
@@ -367,9 +296,6 @@ func (o ImportEndUsersRequest1RowsInner) ToMap() (map[string]interface{}, error)
 	}
 	if !IsNil(o.Phone) {
 		toSerialize["phone"] = o.Phone
-	}
-	if !IsNil(o.ExternalRefSnake) {
-		toSerialize["external_ref"] = o.ExternalRefSnake
 	}
 	if !IsNil(o.ExternalRef) {
 		toSerialize["externalRef"] = o.ExternalRef
@@ -422,11 +348,9 @@ func (o *ImportEndUsersRequest1RowsInner) UnmarshalJSON(data []byte) (err error)
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "name")
 		delete(additionalProperties, "type")
-		delete(additionalProperties, "business_name")
 		delete(additionalProperties, "businessName")
 		delete(additionalProperties, "email")
 		delete(additionalProperties, "phone")
-		delete(additionalProperties, "external_ref")
 		delete(additionalProperties, "externalRef")
 		delete(additionalProperties, "invite")
 		o.AdditionalProperties = additionalProperties

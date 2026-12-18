@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -22,7 +22,7 @@ var _ MappedNullable = &PortInRequest{}
 // PortInRequest A port-in request, as the portal's port request form takes it.
 type PortInRequest struct {
 	PortType string `json:"portType"`
-	// The numbers to port, in E.164 or national form. One, except on `CatC`.
+	// The numbers to port, in E.164 or national form. One, except on `CatC`, and on `POST /ports/bulk`, which takes up to 50 mobile numbers.
 	Numbers []string `json:"numbers"`
 	// The `sipUsername` of the trunk the numbers land on.
 	Trunk string `json:"trunk"`
@@ -34,7 +34,7 @@ type PortInRequest struct {
 	EndUserAddress string         `json:"endUserAddress"`
 	// One of your end users, by its public number, that the port is for. It is not the legal holder, whom `endUserName` names. Each number the port brings in is tagged to them when it completes. A trunk or Residential Line that belongs to another end user is a 422 on `endUser`. So is a number that is not one of your end users, or an archived one.
 	EndUser NullableString `json:"endUser,omitempty"`
-	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks and residential lines count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
+	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks, residential lines and Teams Direct Routing services count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
 	ExternalRef NullableString        `json:"externalRef,omitempty" validate:"regexp=^[A-Za-z0-9_.\\-]+$"`
 	Metadata    NullableMetadataInput `json:"metadata,omitempty"`
 	// Who we email about the port.
@@ -53,10 +53,12 @@ type PortInRequest struct {
 	// Mobile postpaid only, and required there.
 	AccountNumber *string `json:"accountNumber,omitempty"`
 	// Mobile prepaid only, and required there.
-	DateOfBirth          *string                       `json:"dateOfBirth,omitempty"`
-	AuthorityHolder      *PortInRequestAuthorityHolder `json:"authorityHolder,omitempty"`
-	Consents             PortInRequestConsents         `json:"consents"`
-	AdditionalProperties map[string]interface{}
+	DateOfBirth *string `json:"dateOfBirth,omitempty"`
+	// Mobile only, and required there as `true`: the end user knows the number will stop working on the mobile phone it is in now. We record when you confirmed it, with your API key, as for the consents. Any other port type must not send it.
+	HandsetWillStopWorking *bool                         `json:"handsetWillStopWorking,omitempty"`
+	AuthorityHolder        *PortInRequestAuthorityHolder `json:"authorityHolder,omitempty"`
+	Consents               PortInRequestConsents         `json:"consents"`
+	AdditionalProperties   map[string]interface{}
 }
 
 type _PortInRequest PortInRequest
@@ -715,6 +717,38 @@ func (o *PortInRequest) SetDateOfBirth(v string) {
 	o.DateOfBirth = &v
 }
 
+// GetHandsetWillStopWorking returns the HandsetWillStopWorking field value if set, zero value otherwise.
+func (o *PortInRequest) GetHandsetWillStopWorking() bool {
+	if o == nil || IsNil(o.HandsetWillStopWorking) {
+		var ret bool
+		return ret
+	}
+	return *o.HandsetWillStopWorking
+}
+
+// GetHandsetWillStopWorkingOk returns a tuple with the HandsetWillStopWorking field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PortInRequest) GetHandsetWillStopWorkingOk() (*bool, bool) {
+	if o == nil || IsNil(o.HandsetWillStopWorking) {
+		return nil, false
+	}
+	return o.HandsetWillStopWorking, true
+}
+
+// HasHandsetWillStopWorking returns a boolean if a field has been set.
+func (o *PortInRequest) HasHandsetWillStopWorking() bool {
+	if o != nil && !IsNil(o.HandsetWillStopWorking) {
+		return true
+	}
+
+	return false
+}
+
+// SetHandsetWillStopWorking gets a reference to the given bool and assigns it to the HandsetWillStopWorking field.
+func (o *PortInRequest) SetHandsetWillStopWorking(v bool) {
+	o.HandsetWillStopWorking = &v
+}
+
 // GetAuthorityHolder returns the AuthorityHolder field value if set, zero value otherwise.
 func (o *PortInRequest) GetAuthorityHolder() PortInRequestAuthorityHolder {
 	if o == nil || IsNil(o.AuthorityHolder) {
@@ -821,6 +855,9 @@ func (o PortInRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.DateOfBirth) {
 		toSerialize["dateOfBirth"] = o.DateOfBirth
 	}
+	if !IsNil(o.HandsetWillStopWorking) {
+		toSerialize["handsetWillStopWorking"] = o.HandsetWillStopWorking
+	}
 	if !IsNil(o.AuthorityHolder) {
 		toSerialize["authorityHolder"] = o.AuthorityHolder
 	}
@@ -898,6 +935,7 @@ func (o *PortInRequest) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "accountType")
 		delete(additionalProperties, "accountNumber")
 		delete(additionalProperties, "dateOfBirth")
+		delete(additionalProperties, "handsetWillStopWorking")
 		delete(additionalProperties, "authorityHolder")
 		delete(additionalProperties, "consents")
 		o.AdditionalProperties = additionalProperties

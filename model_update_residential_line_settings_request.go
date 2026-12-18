@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -20,10 +20,15 @@ var _ MappedNullable = &UpdateResidentialLineSettingsRequest{}
 
 // UpdateResidentialLineSettingsRequest struct for UpdateResidentialLineSettingsRequest
 type UpdateResidentialLineSettingsRequest struct {
-	Forwarding      *UpdateResidentialLineSettingsRequestForwarding `json:"forwarding,omitempty"`
-	DoNotDisturb    *bool                                           `json:"doNotDisturb,omitempty"`
-	AnonymousReject *bool                                           `json:"anonymousReject,omitempty"`
-	CallWaiting     *bool                                           `json:"callWaiting,omitempty"`
+	Forwarding         *UpdateResidentialLineSettingsRequestForwarding `json:"forwarding,omitempty"`
+	DoNotDisturb       *bool                                           `json:"doNotDisturb,omitempty"`
+	AnonymousReject    *bool                                           `json:"anonymousReject,omitempty"`
+	CallWaiting        *bool                                           `json:"callWaiting,omitempty"`
+	ForwardBusy        *ConditionalForward                             `json:"forwardBusy,omitempty"`
+	ForwardNoAnswer    *NoAnswerForward                                `json:"forwardNoAnswer,omitempty"`
+	ForwardUnreachable *ConditionalForward                             `json:"forwardUnreachable,omitempty"`
+	// The numbers the line refuses. It replaces the current list; an empty list blocks no one. An entry that is not a phone number of 6 to 15 digits is a `422`.
+	BlockedCallers []string `json:"blockedCallers,omitempty"`
 	// The line's call barring. It is the calling-permission classes the line may dial, and it replaces the current list. Add `International` to let the line call overseas, or remove it to cut international calling in one call. 000 and freecall are never barred. `AUEmergency` and `AUFreecall` stay on whether you send them or not. The answer's `callingPermissionsKept` names any this list left out.
 	CallingPermissions []string `json:"callingPermissions,omitempty"`
 	// Maximum concurrent international calls. Send null to remove the line's own limit. It applies only to a line that may call internationally. A limit sent while `International` is not among the calling permissions, after this request's change, is refused with a 422. Removing `International` clears the limit.
@@ -180,6 +185,134 @@ func (o *UpdateResidentialLineSettingsRequest) HasCallWaiting() bool {
 // SetCallWaiting gets a reference to the given bool and assigns it to the CallWaiting field.
 func (o *UpdateResidentialLineSettingsRequest) SetCallWaiting(v bool) {
 	o.CallWaiting = &v
+}
+
+// GetForwardBusy returns the ForwardBusy field value if set, zero value otherwise.
+func (o *UpdateResidentialLineSettingsRequest) GetForwardBusy() ConditionalForward {
+	if o == nil || IsNil(o.ForwardBusy) {
+		var ret ConditionalForward
+		return ret
+	}
+	return *o.ForwardBusy
+}
+
+// GetForwardBusyOk returns a tuple with the ForwardBusy field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateResidentialLineSettingsRequest) GetForwardBusyOk() (*ConditionalForward, bool) {
+	if o == nil || IsNil(o.ForwardBusy) {
+		return nil, false
+	}
+	return o.ForwardBusy, true
+}
+
+// HasForwardBusy returns a boolean if a field has been set.
+func (o *UpdateResidentialLineSettingsRequest) HasForwardBusy() bool {
+	if o != nil && !IsNil(o.ForwardBusy) {
+		return true
+	}
+
+	return false
+}
+
+// SetForwardBusy gets a reference to the given ConditionalForward and assigns it to the ForwardBusy field.
+func (o *UpdateResidentialLineSettingsRequest) SetForwardBusy(v ConditionalForward) {
+	o.ForwardBusy = &v
+}
+
+// GetForwardNoAnswer returns the ForwardNoAnswer field value if set, zero value otherwise.
+func (o *UpdateResidentialLineSettingsRequest) GetForwardNoAnswer() NoAnswerForward {
+	if o == nil || IsNil(o.ForwardNoAnswer) {
+		var ret NoAnswerForward
+		return ret
+	}
+	return *o.ForwardNoAnswer
+}
+
+// GetForwardNoAnswerOk returns a tuple with the ForwardNoAnswer field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateResidentialLineSettingsRequest) GetForwardNoAnswerOk() (*NoAnswerForward, bool) {
+	if o == nil || IsNil(o.ForwardNoAnswer) {
+		return nil, false
+	}
+	return o.ForwardNoAnswer, true
+}
+
+// HasForwardNoAnswer returns a boolean if a field has been set.
+func (o *UpdateResidentialLineSettingsRequest) HasForwardNoAnswer() bool {
+	if o != nil && !IsNil(o.ForwardNoAnswer) {
+		return true
+	}
+
+	return false
+}
+
+// SetForwardNoAnswer gets a reference to the given NoAnswerForward and assigns it to the ForwardNoAnswer field.
+func (o *UpdateResidentialLineSettingsRequest) SetForwardNoAnswer(v NoAnswerForward) {
+	o.ForwardNoAnswer = &v
+}
+
+// GetForwardUnreachable returns the ForwardUnreachable field value if set, zero value otherwise.
+func (o *UpdateResidentialLineSettingsRequest) GetForwardUnreachable() ConditionalForward {
+	if o == nil || IsNil(o.ForwardUnreachable) {
+		var ret ConditionalForward
+		return ret
+	}
+	return *o.ForwardUnreachable
+}
+
+// GetForwardUnreachableOk returns a tuple with the ForwardUnreachable field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateResidentialLineSettingsRequest) GetForwardUnreachableOk() (*ConditionalForward, bool) {
+	if o == nil || IsNil(o.ForwardUnreachable) {
+		return nil, false
+	}
+	return o.ForwardUnreachable, true
+}
+
+// HasForwardUnreachable returns a boolean if a field has been set.
+func (o *UpdateResidentialLineSettingsRequest) HasForwardUnreachable() bool {
+	if o != nil && !IsNil(o.ForwardUnreachable) {
+		return true
+	}
+
+	return false
+}
+
+// SetForwardUnreachable gets a reference to the given ConditionalForward and assigns it to the ForwardUnreachable field.
+func (o *UpdateResidentialLineSettingsRequest) SetForwardUnreachable(v ConditionalForward) {
+	o.ForwardUnreachable = &v
+}
+
+// GetBlockedCallers returns the BlockedCallers field value if set, zero value otherwise.
+func (o *UpdateResidentialLineSettingsRequest) GetBlockedCallers() []string {
+	if o == nil || IsNil(o.BlockedCallers) {
+		var ret []string
+		return ret
+	}
+	return o.BlockedCallers
+}
+
+// GetBlockedCallersOk returns a tuple with the BlockedCallers field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *UpdateResidentialLineSettingsRequest) GetBlockedCallersOk() ([]string, bool) {
+	if o == nil || IsNil(o.BlockedCallers) {
+		return nil, false
+	}
+	return o.BlockedCallers, true
+}
+
+// HasBlockedCallers returns a boolean if a field has been set.
+func (o *UpdateResidentialLineSettingsRequest) HasBlockedCallers() bool {
+	if o != nil && !IsNil(o.BlockedCallers) {
+		return true
+	}
+
+	return false
+}
+
+// SetBlockedCallers gets a reference to the given []string and assigns it to the BlockedCallers field.
+func (o *UpdateResidentialLineSettingsRequest) SetBlockedCallers(v []string) {
+	o.BlockedCallers = v
 }
 
 // GetCallingPermissions returns the CallingPermissions field value if set, zero value otherwise.
@@ -355,6 +488,18 @@ func (o UpdateResidentialLineSettingsRequest) ToMap() (map[string]interface{}, e
 	if !IsNil(o.CallWaiting) {
 		toSerialize["callWaiting"] = o.CallWaiting
 	}
+	if !IsNil(o.ForwardBusy) {
+		toSerialize["forwardBusy"] = o.ForwardBusy
+	}
+	if !IsNil(o.ForwardNoAnswer) {
+		toSerialize["forwardNoAnswer"] = o.ForwardNoAnswer
+	}
+	if !IsNil(o.ForwardUnreachable) {
+		toSerialize["forwardUnreachable"] = o.ForwardUnreachable
+	}
+	if !IsNil(o.BlockedCallers) {
+		toSerialize["blockedCallers"] = o.BlockedCallers
+	}
 	if !IsNil(o.CallingPermissions) {
 		toSerialize["callingPermissions"] = o.CallingPermissions
 	}
@@ -393,6 +538,10 @@ func (o *UpdateResidentialLineSettingsRequest) UnmarshalJSON(data []byte) (err e
 		delete(additionalProperties, "doNotDisturb")
 		delete(additionalProperties, "anonymousReject")
 		delete(additionalProperties, "callWaiting")
+		delete(additionalProperties, "forwardBusy")
+		delete(additionalProperties, "forwardNoAnswer")
+		delete(additionalProperties, "forwardUnreachable")
+		delete(additionalProperties, "blockedCallers")
 		delete(additionalProperties, "callingPermissions")
 		delete(additionalProperties, "maxInternational")
 		delete(additionalProperties, "allowedCountries")

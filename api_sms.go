@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -22,6 +22,215 @@ import (
 
 // SMSAPIService SMSAPI service
 type SMSAPIService service
+
+type ApiCreateNumberTeamsLinkCodeRequest struct {
+	ctx            context.Context
+	ApiService     *SMSAPIService
+	number         string
+	idempotencyKey *string
+}
+
+// Optional. Send a unique value for this operation, such as a UUID. A retry then never does the work twice. Send the same key and the same request again and you get the stored response, with &#x60;Idempotent-Replayed: true&#x60;. See Idempotency, above.
+func (r ApiCreateNumberTeamsLinkCodeRequest) IdempotencyKey(idempotencyKey string) ApiCreateNumberTeamsLinkCodeRequest {
+	r.idempotencyKey = &idempotencyKey
+	return r
+}
+
+func (r ApiCreateNumberTeamsLinkCodeRequest) Execute() (*CreateNumberTeamsLinkCode201Response, *http.Response, error) {
+	return r.ApiService.CreateNumberTeamsLinkCodeExecute(r)
+}
+
+/*
+CreateNumberTeamsLinkCode Create a Teams Link Code
+
+>**Required Scope(s):** sms-delivery:update
+
+Makes a one-time code that links the number to a Microsoft Teams user or
+channel. We return the code once, here. Store it or pass it on now.
+
+- A Teams user sends the code to the CheckNetworks SMS app in a chat.
+- In a team channel, someone @mentions the app with the code.
+
+A code works once, for this number only, and expires after 24 hours.
+Each user or channel that redeems one appears in
+`GET /numbers/{number}/teams-links`. A `single` number (see `teamsMode`
+on `PUT /numbers/{number}/sms-delivery`) takes one user, and the app
+refuses a second until the first is unlinked. Channels are allowed in
+both modes. A number that is not a mobile number, or whose SMS delivery
+`method` is not `teams`, answers `422`: set the method first. A `shared`
+number with more than one linked user cannot be set to `single` until
+all but one are unlinked.
+
+A key limited to one end user makes codes only for a number that end
+user holds. Any other number answers `404`, as a missing one does.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param number The E.164 mobile number (e.g. `61491570110`).
+	@return ApiCreateNumberTeamsLinkCodeRequest
+*/
+func (a *SMSAPIService) CreateNumberTeamsLinkCode(ctx context.Context, number string) ApiCreateNumberTeamsLinkCodeRequest {
+	return ApiCreateNumberTeamsLinkCodeRequest{
+		ApiService: a,
+		ctx:        ctx,
+		number:     number,
+	}
+}
+
+// Execute executes the request
+//
+//	@return CreateNumberTeamsLinkCode201Response
+func (a *SMSAPIService) CreateNumberTeamsLinkCodeExecute(r ApiCreateNumberTeamsLinkCodeRequest) (*CreateNumberTeamsLinkCode201Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPost
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *CreateNumberTeamsLinkCode201Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SMSAPIService.CreateNumberTeamsLinkCode")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/numbers/{number}/teams-links"
+	localVarPath = strings.Replace(localVarPath, "{"+"number"+"}", url.PathEscape(parameterValueToString(r.number, "number")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.idempotencyKey != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "Idempotency-Key", r.idempotencyKey, "simple", "")
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
 
 type ApiGetNumberSmsDeliveryRequest struct {
 	ctx        context.Context
@@ -218,19 +427,19 @@ type ApiGetSmsHistoryRequest struct {
 	createdTo    *string
 }
 
-// Optional. Only messages sent on or after this time (ISO 8601). A date alone means the start of that day. An invalid value returns &#x60;422&#x60;.
+// Optional. Only messages sent on or after this time (ISO 8601). A date alone means the start of that day. Defaults to 31 days before &#x60;to&#x60;. An invalid value returns &#x60;422&#x60;.
 func (r ApiGetSmsHistoryRequest) From(from string) ApiGetSmsHistoryRequest {
 	r.from = &from
 	return r
 }
 
-// Optional. Only messages sent on or before this time (ISO 8601). A date alone means the end of that day, so the day is included. An invalid value returns &#x60;422&#x60;.
+// Optional. Only messages sent on or before this time (ISO 8601). A date alone means the end of that day, so the day is included. Defaults to now. An invalid value returns &#x60;422&#x60;.
 func (r ApiGetSmsHistoryRequest) To(to string) ApiGetSmsHistoryRequest {
 	r.to = &to
 	return r
 }
 
-// Optional. Only messages whose sender, recipient or text contains this. It matches as the portal&#39;s search does.
+// Optional. Only messages whose sender, recipient or text contains this. It matches as the portal&#39;s search does. The text of an Entra MFA code is not searched.
 func (r ApiGetSmsHistoryRequest) Q(q string) ApiGetSmsHistoryRequest {
 	r.q = &q
 	return r
@@ -242,7 +451,7 @@ func (r ApiGetSmsHistoryRequest) Status(status string) ApiGetSmsHistoryRequest {
 	return r
 }
 
-// The bulk export format. Leave it out for paged JSON. Send &#x60;csv&#x60; or &#x60;ndjson&#x60; and every message the other filters match streams as one download, newest first. &#x60;page&#x60; and &#x60;perPage&#x60; are then ignored. Each row has &#x60;id&#x60;, &#x60;sentAt&#x60;, &#x60;direction&#x60;, &#x60;from&#x60;, &#x60;to&#x60;, &#x60;message&#x60;, &#x60;parts&#x60;, &#x60;status&#x60; and &#x60;statusReason&#x60;. An unrecognised value returns &#x60;422&#x60;.
+// The bulk export format. Leave it out for paged JSON. Send &#x60;csv&#x60; or &#x60;ndjson&#x60; and every message the other filters match streams as one download, newest first. &#x60;page&#x60; and &#x60;perPage&#x60; are then ignored. Each row has &#x60;id&#x60;, &#x60;sentAt&#x60;, &#x60;direction&#x60;, &#x60;from&#x60;, &#x60;to&#x60;, &#x60;message&#x60;, &#x60;parts&#x60;, &#x60;status&#x60;, &#x60;statusReason&#x60; and &#x60;origin&#x60;, empty for a message received. In an Entra MFA code, every digit of &#x60;message&#x60; reads &#x60;*&#x60;. An unrecognised value returns &#x60;422&#x60;.
 func (r ApiGetSmsHistoryRequest) Format(format string) ApiGetSmsHistoryRequest {
 	r.format = &format
 	return r
@@ -307,9 +516,14 @@ GetSmsHistory Get SMS History for Number
 
 Returns the SMS message history (inbound and outbound) for a DID phone number on your account.
 
-Results come newest first. To walk every message while new ones arrive,
-follow `nextCursor`. Pass it back as `cursor` until it is `null`. A cursor
-page carries `perPage`, `nextCursor` and `results` only.
+Results come newest first. When you leave out `from`, the window is the
+**31 days** before `to`, and `to` is now when you leave it out; every page
+gives the window it used in `window`. Page numbers reach at most 10,000
+messages into the list (`page × perPage`); a deeper page returns `422` on
+`page`, and `total` is counted no further, with `totalIsBounded`. To walk
+every message while new ones arrive, follow `nextCursor`. Pass it back as
+`cursor` until it is `null`. A cursor page carries `perPage`, `window`,
+`nextCursor` and `results` only.
 
 The filters and the `format` export are those of `GET /sms`, within this
 number's messages.
@@ -722,6 +936,182 @@ func (a *SMSAPIService) GetSmsMessageExecute(r ApiGetSmsMessageRequest) (*GetSms
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiListNumberTeamsLinksRequest struct {
+	ctx        context.Context
+	ApiService *SMSAPIService
+	number     string
+}
+
+func (r ApiListNumberTeamsLinksRequest) Execute() (*ListNumberTeamsLinks200Response, *http.Response, error) {
+	return r.ApiService.ListNumberTeamsLinksExecute(r)
+}
+
+/*
+ListNumberTeamsLinks List a Number's Teams Links
+
+>**Required Scope(s):** sms:read
+
+Returns the Microsoft Teams users and channels the number's SMS reach,
+oldest first. They get the number's inbound SMS while its SMS delivery
+`method` is `teams`. An unlinked link is not listed.
+
+A key limited to one end user reads only a number that end user holds.
+Any other number answers `404`, as a missing one does.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param number The E.164 mobile number (e.g. `61491570110`).
+	@return ApiListNumberTeamsLinksRequest
+*/
+func (a *SMSAPIService) ListNumberTeamsLinks(ctx context.Context, number string) ApiListNumberTeamsLinksRequest {
+	return ApiListNumberTeamsLinksRequest{
+		ApiService: a,
+		ctx:        ctx,
+		number:     number,
+	}
+}
+
+// Execute executes the request
+//
+//	@return ListNumberTeamsLinks200Response
+func (a *SMSAPIService) ListNumberTeamsLinksExecute(r ApiListNumberTeamsLinksRequest) (*ListNumberTeamsLinks200Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodGet
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *ListNumberTeamsLinks200Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SMSAPIService.ListNumberTeamsLinks")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/numbers/{number}/teams-links"
+	localVarPath = strings.Replace(localVarPath, "{"+"number"+"}", url.PathEscape(parameterValueToString(r.number, "number")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiListSmsRequest struct {
 	ctx          context.Context
 	ApiService   *SMSAPIService
@@ -770,19 +1160,19 @@ func (r ApiListSmsRequest) Sort(sort string) ApiListSmsRequest {
 	return r
 }
 
-// Optional. Only messages sent on or after this time (ISO 8601). A date alone means the start of that day. An invalid value returns &#x60;422&#x60;.
+// Optional. Only messages sent on or after this time (ISO 8601). A date alone means the start of that day. Defaults to 31 days before &#x60;to&#x60;. An invalid value returns &#x60;422&#x60;.
 func (r ApiListSmsRequest) From(from string) ApiListSmsRequest {
 	r.from = &from
 	return r
 }
 
-// Optional. Only messages sent on or before this time (ISO 8601). A date alone means the end of that day, so the day is included. An invalid value returns &#x60;422&#x60;.
+// Optional. Only messages sent on or before this time (ISO 8601). A date alone means the end of that day, so the day is included. Defaults to now. An invalid value returns &#x60;422&#x60;.
 func (r ApiListSmsRequest) To(to string) ApiListSmsRequest {
 	r.to = &to
 	return r
 }
 
-// Optional. Only messages whose sender, recipient or text contains this. It matches as the portal&#39;s search does.
+// Optional. Only messages whose sender, recipient or text contains this. It matches as the portal&#39;s search does. The text of an Entra MFA code is not searched.
 func (r ApiListSmsRequest) Q(q string) ApiListSmsRequest {
 	r.q = &q
 	return r
@@ -794,7 +1184,7 @@ func (r ApiListSmsRequest) Status(status string) ApiListSmsRequest {
 	return r
 }
 
-// The bulk export format. Leave it out for paged JSON. Send &#x60;csv&#x60; or &#x60;ndjson&#x60; and every message the other filters match streams as one download, newest first. &#x60;page&#x60; and &#x60;perPage&#x60; are then ignored. Each row has &#x60;id&#x60;, &#x60;sentAt&#x60;, &#x60;direction&#x60;, &#x60;from&#x60;, &#x60;to&#x60;, &#x60;message&#x60;, &#x60;parts&#x60;, &#x60;status&#x60; and &#x60;statusReason&#x60;. An unrecognised value returns &#x60;422&#x60;.
+// The bulk export format. Leave it out for paged JSON. Send &#x60;csv&#x60; or &#x60;ndjson&#x60; and every message the other filters match streams as one download, newest first. &#x60;page&#x60; and &#x60;perPage&#x60; are then ignored. Each row has &#x60;id&#x60;, &#x60;sentAt&#x60;, &#x60;direction&#x60;, &#x60;from&#x60;, &#x60;to&#x60;, &#x60;message&#x60;, &#x60;parts&#x60;, &#x60;status&#x60;, &#x60;statusReason&#x60; and &#x60;origin&#x60;, empty for a message received. In an Entra MFA code, every digit of &#x60;message&#x60; reads &#x60;*&#x60;. An unrecognised value returns &#x60;422&#x60;.
 func (r ApiListSmsRequest) Format(format string) ApiListSmsRequest {
 	r.format = &format
 	return r
@@ -840,9 +1230,17 @@ sent, by a `q` search over the numbers and the text, and by `status`. For
 a large pull, `format=csv` or `format=ndjson` streams every match as one
 download.
 
+When you leave out `from`, the window is the **31 days** before `to`, and
+`to` is now when you leave it out. Every page gives the window it used in
+`window`. To walk further back, send `from`.
+
+Page numbers reach at most 10,000 messages into the list, which is
+`page × perPage`. A deeper page returns `422` on `page`. `total` is exact
+up to 10,000; beyond that it reads 10,000 with `totalIsBounded: true`.
 To walk every message while new ones arrive, follow `nextCursor`. Pass it
 back as `cursor` until it is `null`. A cursor page carries `perPage`,
-`nextCursor` and `results` only.
+`window`, `nextCursor` and `results` only. Send `from` and `to` to pin a
+cursor walk to one window.
 
 We audit reads of message content. An export is audited once, with its
 filters and count. We never record the text.
@@ -1096,7 +1494,9 @@ are the senders they asked for and the mobile numbers they hold.
 
 Filter by `endUser` for the same list for one of your end users, or by
 `externalRef` for the request holding your own reference. A declined
-request carries our team's reason in `declineReason`.
+request carries our team's reason in `declineReason`. A declined request,
+a sender revoked on a notice from the ACMA and a blocked sender carry
+why in `reason`.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiListSmsSendersRequest
@@ -1302,7 +1702,9 @@ again for the same sender replaces them with what you send, and a field
 you leave out is kept. Withdrawing a request frees its reference.
 
 When our team decides the request, `sms.senderApproved` or
-`sms.senderDeclined` is sent, the decline with the reason.
+`sms.senderDeclined` is sent, the decline with the reason. A sender our
+team later revokes, blocks or unblocks sends `sms.senderRevoked`,
+`sms.senderBlocked` or `sms.senderUnblocked`.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiRequestSmsSenderRequest
@@ -1713,6 +2115,8 @@ The `from` sender must be one of two things. It can be a DID on your account tha
 
 A key limited to one end user sends only from that end user's own senders. That is a mobile number they hold, or a sender they asked for and we approved. Any other sender is rejected with the same `403`. The message is recorded against the end user, so it counts on their bill.
 
+An account at its credit limit can't send. The send is rejected with a `403` whose `code` is `credit_limit_reached`, and nothing is sent or charged. A payment that brings the account back under its limit lifts it. A suspended account is rejected with `account_suspended`.
+
 A message your own key sends from one of an end user's senders is recorded against that end user too. It shows in their history, their webhook endpoints get its events, and it counts on their bill. One from your own sender is recorded against no end user.
 
 **A send is always idempotent.** A stuck retry loop in your client can bill and deliver the same message hundreds of times if the send is not de-duplicated. Send an `Idempotency-Key`, as the Idempotency guide above describes. A retry with the same key returns the original send's result instead of sending again. If your integration cannot send the header, you can leave it out. We then make a key from the request and the current minute. The same message from the same sender to the same number within that minute is sent once.
@@ -1864,17 +2268,6 @@ func (a *SMSAPIService) SendSmsExecute(r ApiSendSmsRequest) (*SendSms202Response
 			newErr.model = v
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
-		if localVarHTTPResponse.StatusCode == 502 {
-			var v Error
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-			newErr.model = v
-			return localVarReturnValue, localVarHTTPResponse, newErr
-		}
 		if localVarHTTPResponse.StatusCode == 503 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
@@ -1937,9 +2330,18 @@ with its `messageId`, or `rejected` with the `error` that `POST /sms`
 would have answered for it:
 
   - `validation_failed` for a number that is not E.164, or a destination
-    your account cannot send to.
-  - `carrier_unavailable` or `service_unavailable` when the SMS service
-    could not take it.
+    your account cannot send to. `reason` says why. Don't send it again
+    unchanged.
+  - `service_unavailable` when sending is paused on our side, or our SMS
+    service could not take the message. Nothing was sent to that number.
+    If no number was sent, retry later with the same `Idempotency-Key`:
+    the answer is not stored against the key, so the retry sends once
+    sending resumes. If any number was sent, send those numbers again
+    later under a new key.
+
+A message we couldn't hand on at once is `pending`, as on `POST /sms`: we
+retry it for several hours, so don't send it again. A message the
+network refuses after we accepted it ends `failed`, with `sms.failed`.
 
 A number listed twice is sent once. The second is `rejected` as already
 listed. Once the cause is fixed, send the rejected numbers again under a
@@ -1948,6 +2350,12 @@ new `Idempotency-Key`.
 The sender is the same for every number. An unapproved sender is refused
 as on `POST /sms`, with a `403` whose `code` is `sender_not_approved`.
 Nothing is sent.
+
+An account at its credit limit is refused the same way, with a `403`
+whose `code` is `credit_limit_reached`, and nothing is sent. If the
+account reaches its limit part way through, the numbers after that are
+`rejected` with `credit_limit_reached`. A suspended account is refused
+with `account_suspended`.
 
 A key limited to one end user sends only from that end user's own
 senders, as on `POST /sms`. Any other sender is the same `403`. Each
@@ -2174,13 +2582,29 @@ rules apply:
     forwarding off. Messages are still received and stored.
   - `webhook` needs a public HTTPS `destination`. A private or reserved
     address is refused. `email` needs a valid email address.
+  - `teams` needs no `destination`. It sends each SMS to the Microsoft
+    Teams users and channels linked to the number. Link them with a code
+    from `POST /numbers/{number}/teams-links`. `teamsMode` is `single` for
+    one Teams user or `shared` for any number of users. Channels can be
+    linked in both.
+  - `teams` needs your confirmation, `teamsConfirmed: true`, that the text
+    of messages to and from the number passes through Microsoft's Bot
+    Framework service to reach Microsoft Teams, and that Microsoft may
+    process it outside Australia. A request that turns Teams on, or that
+    leaves a number on Teams with no confirmation on record, answers `422`
+    on `teamsConfirmed` without it, and nothing changes. A number already
+    confirmed is not asked again. We record the confirmation with the key
+    that gave it and when. Turning Teams off withdraws it, so turning it on
+    again needs it again.
   - We sign every webhook request. See the `SmsDelivery` schema.
   - For `yeastar`, send the `secret` set on the PBX. It is required while
     none is stored.
   - For `generic` and `3cx`, leave `secret` out. We generate one and return
-    it once, as `secret` in this answer.
-  - A blank `secret` keeps the stored one. Switching to `email` or off
-    removes it.
+    it once, as `secret` in this answer. A retry with the same
+    `Idempotency-Key` returns it again for 24 hours only, then answers
+    `410`.
+  - A blank `secret` keeps the stored one. Switching to `email`, `teams`
+    or off removes it.
   - `secret` is write-only. A read never returns it.
 
 A key limited to one end user sets only a number that end user holds.
@@ -2301,7 +2725,210 @@ func (a *SMSAPIService) SetNumberSmsDeliveryExecute(r ApiSetNumberSmsDeliveryReq
 			newErr.model = v
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
+		if localVarHTTPResponse.StatusCode == 410 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
 		if localVarHTTPResponse.StatusCode == 422 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiUnlinkNumberTeamsLinkRequest struct {
+	ctx            context.Context
+	ApiService     *SMSAPIService
+	number         string
+	linkId         string
+	idempotencyKey *string
+}
+
+// Optional. Send a unique value for this operation, such as a UUID. A retry then never does the work twice. Send the same key and the same request again and you get the stored response, with &#x60;Idempotent-Replayed: true&#x60;. See Idempotency, above.
+func (r ApiUnlinkNumberTeamsLinkRequest) IdempotencyKey(idempotencyKey string) ApiUnlinkNumberTeamsLinkRequest {
+	r.idempotencyKey = &idempotencyKey
+	return r
+}
+
+func (r ApiUnlinkNumberTeamsLinkRequest) Execute() (*UnlinkNumberTeamsLink200Response, *http.Response, error) {
+	return r.ApiService.UnlinkNumberTeamsLinkExecute(r)
+}
+
+/*
+UnlinkNumberTeamsLink Unlink a Teams User or Channel
+
+>**Required Scope(s):** sms-delivery:update
+
+Stops the number's SMS reaching a Teams user or channel. The link then
+reads `unlinked` and leaves the list. On a `single` number another user
+can then link with a new code. To link the same user or channel again,
+make a new code.
+
+A link that is not on this number, or is already unlinked, answers `404`.
+A key limited to one end user unlinks only on a number that end user
+holds. Any other number answers `404`, as a missing one does.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param number The E.164 mobile number (e.g. `61491570110`).
+	@param linkId The link's `id` (a uuid), from `GET /numbers/{number}/teams-links`.
+	@return ApiUnlinkNumberTeamsLinkRequest
+*/
+func (a *SMSAPIService) UnlinkNumberTeamsLink(ctx context.Context, number string, linkId string) ApiUnlinkNumberTeamsLinkRequest {
+	return ApiUnlinkNumberTeamsLinkRequest{
+		ApiService: a,
+		ctx:        ctx,
+		number:     number,
+		linkId:     linkId,
+	}
+}
+
+// Execute executes the request
+//
+//	@return UnlinkNumberTeamsLink200Response
+func (a *SMSAPIService) UnlinkNumberTeamsLinkExecute(r ApiUnlinkNumberTeamsLinkRequest) (*UnlinkNumberTeamsLink200Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodDelete
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *UnlinkNumberTeamsLink200Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SMSAPIService.UnlinkNumberTeamsLink")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/numbers/{number}/teams-links/{linkId}"
+	localVarPath = strings.Replace(localVarPath, "{"+"number"+"}", url.PathEscape(parameterValueToString(r.number, "number")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"linkId"+"}", url.PathEscape(parameterValueToString(r.linkId, "linkId")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.idempotencyKey != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "Idempotency-Key", r.idempotencyKey, "simple", "")
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -1147,7 +1147,7 @@ func (r ApiListCdrsRequest) Format(format string) ApiListCdrsRequest {
 	return r
 }
 
-// Filter CDRs on or after this datetime (ISO 8601), or from the start of this date (&#x60;YYYY-MM-DD&#x60;). Defaults to 31 days before &#x60;to&#x60;, or before now.
+// Filter CDRs on or after this datetime (ISO 8601), or from the start of this date (&#x60;YYYY-MM-DD&#x60;). Defaults to 31 days before &#x60;to&#x60;, or before now. Earlier than the first day of the month 13 months ago is &#x60;422&#x60;; use &#x60;POST /exports&#x60; for older calls.
 func (r ApiListCdrsRequest) From(from ListCdrsFromParameter) ApiListCdrsRequest {
 	r.from = &from
 	return r
@@ -1187,13 +1187,13 @@ func (r ApiListCdrsRequest) Disposition(disposition string) ApiListCdrsRequest {
 	return r
 }
 
-// Only the calls billed on this invoice of ours to you, by its &#x60;id&#x60; in your invoice list. Not one of yours is a 422.
+// Only the calls billed on this invoice of ours to you, by its &#x60;id&#x60; in your invoice list. Not one of yours is a 422. An invoice whose period starts more than 13 months back is a 422 on &#x60;from&#x60;.
 func (r ApiListCdrsRequest) Invoice(invoice string) ApiListCdrsRequest {
 	r.invoice = &invoice
 	return r
 }
 
-// Search the source and destination numbers. A national number such as 07 … matches too.
+// Match the dialled number or the caller ID from its start, or the SIP Call-ID whole. A national number such as 07 … matches its stored 61… form.
 func (r ApiListCdrsRequest) Q(q string) ApiListCdrsRequest {
 	r.q = &q
 	return r
@@ -1217,7 +1217,7 @@ func (r ApiListCdrsRequest) PerPage(perPage int32) ApiListCdrsRequest {
 	return r
 }
 
-// Order by this field, with &#x60;-&#x60; in front for descending, in place of newest call first. A sorted list has no cursor. &#x60;nextCursor&#x60; is &#x60;null&#x60;, and &#x60;sort&#x60; with &#x60;cursor&#x60; is &#x60;422&#x60;. An unknown field is &#x60;422&#x60;.
+// Order by this field, with &#x60;-&#x60; in front for descending, in place of newest call first. A sorted list has no cursor. &#x60;nextCursor&#x60; is &#x60;null&#x60;, and &#x60;sort&#x60; with &#x60;cursor&#x60; is &#x60;422&#x60;. An unknown field is &#x60;422&#x60;. &#x60;durationSeconds&#x60; and &#x60;cost&#x60; are allowed only on a window of 7 days or less (&#x60;from&#x60; to &#x60;to&#x60;, &#x60;to&#x60; defaulting to now), counted in whole seconds: a &#x60;from&#x60; exactly 7 days back passes. A longer window, or an invoice with no &#x60;from&#x60;, is &#x60;422&#x60; on &#x60;sort&#x60;. &#x60;setupTime&#x60; sorts any window.
 func (r ApiListCdrsRequest) Sort(sort string) ApiListCdrsRequest {
 	r.sort = &sort
 	return r
@@ -1260,12 +1260,20 @@ this month instead. You cannot combine it with `from`. `invoice` with no
 response gives the window it used in `window`. A cursor keeps the first
 page's window, so a walk does not drift as new calls arrive.
 
+The list reaches back **13 months**: to the first day of the month 13
+months ago, on the Brisbane calendar. A `from` before that, or an
+`invoice` whose period starts before it, returns `422` on `from`, and so
+do the summary and `format=csv|ndjson`. For older calls, use
+`POST /exports` with `type: cdrs`, which takes any 93-day window however
+old.
+
 Filter further with `trunk`, `endUser`, `direction`, `disposition`,
 `invoice` and `q`. `GET /voice/cdrs/summary` gives the totals for the same
 filters, and `GET /voice/cdrs/{cgrid}` returns one call. An unknown trunk,
 end user or invoice, or a value outside an enum, is a `422`.
 
-A page holds at most 200 records. `q` searches the source and destination.
+A page holds at most 200 records. `q` matches the dialled number and the
+caller ID from their start, and the SIP Call-ID whole.
 
 A re-rated call is listed once, under its `cgrid`, at its new price. It
 has `rerated: true`, and the price before the most recent re-rate is in
@@ -1288,6 +1296,8 @@ For bulk pulls, set `format=csv` or `format=ndjson`. The response streams
 the **entire** filtered result set as a single download instead of paged
 JSON. The `from` and `to` window still applies. `page` and `perPage` are
 ignored. `csv` returns `text/csv`, with a header row and one row per call.
+It leaves out the call quality fields, `codec`, `quality` and
+`poorQuality`, which are in the JSON only.
 `ndjson` returns `application/x-ndjson`, with one JSON object per line,
 each identical to a `results[]` item. An unrecognised `format` returns
 `422`. An export covers at most **93 days**. A longer window answers `422`
@@ -1711,7 +1721,7 @@ type ApiSummariseCdrsRequest struct {
 	q           *string
 }
 
-// On or after this datetime (ISO 8601). Defaults to 31 days before &#x60;to&#x60;.
+// On or after this datetime (ISO 8601). Defaults to 31 days before &#x60;to&#x60;. Earlier than the first day of the month 13 months ago is &#x60;422&#x60;.
 func (r ApiSummariseCdrsRequest) From(from time.Time) ApiSummariseCdrsRequest {
 	r.from = &from
 	return r
@@ -1756,7 +1766,7 @@ func (r ApiSummariseCdrsRequest) Invoice(invoice string) ApiSummariseCdrsRequest
 	return r
 }
 
-// Search the source and destination numbers.
+// Match the dialled number or the caller ID from its start, or the SIP Call-ID whole.
 func (r ApiSummariseCdrsRequest) Q(q string) ApiSummariseCdrsRequest {
 	r.q = &q
 	return r
@@ -1774,6 +1784,10 @@ SummariseCdrs Summarise Calls
 Returns the figures the portal's call history shows above its table. They
 cover the same window and filters as `GET /voice/cdrs`. You get calls,
 answered calls, minutes, cost, answer rate and average call length.
+
+It reaches back 13 months, as the list does: a `from`, or an `invoice`
+whose period starts, before the first day of the month 13 months ago is
+`422` on `from`. Use `POST /exports` with `type: cdrs` for older calls.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiSummariseCdrsRequest

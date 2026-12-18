@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -37,6 +37,10 @@ type ConnectionDetails struct {
 	DtmfWarning NullableString `json:"dtmfWarning"`
 	// How an Australian number is written on calls delivered to a trunk. `national` is `0` plus the national number (`0755501234`). `international` is the international number with a plus (`+61755501234`). `internationalDigits` is the international digits only, with no plus (`61755501234`).
 	NumberFormat string `json:"numberFormat"`
+	// A warning when numbers route to the trunk but nothing can reach it: it has no SIP credential to register with and no `inboundTargets`. The route is kept; calls to those numbers run the number's failover. Null otherwise.
+	InboundWarning NullableString `json:"inboundWarning"`
+	// Where inbound calls go when the trunk does not register, in the order they are tried. A registered trunk takes its calls on its registration. Set with `PUT /trunks/{username}/inbound-targets`. Always empty on a Residential Line.
+	InboundTargets []TrunkInboundTarget `json:"inboundTargets"`
 	// The addresses to allow through your firewall, read from DNS. Returned by the single read only (`GET /trunks/{username}` or `GET /residential-lines/{username}`), not on a list. Empty when DNS could not be read.
 	AllowList            []string `json:"allowList,omitempty"`
 	AdditionalProperties map[string]interface{}
@@ -48,7 +52,7 @@ type _ConnectionDetails ConnectionDetails
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewConnectionDetails(registrar NullableString, udpTcpPort int32, tlsPort int32, srtpRequired bool, codecs []string, dtmfMode string, dtmfWarning NullableString, numberFormat string) *ConnectionDetails {
+func NewConnectionDetails(registrar NullableString, udpTcpPort int32, tlsPort int32, srtpRequired bool, codecs []string, dtmfMode string, dtmfWarning NullableString, numberFormat string, inboundWarning NullableString, inboundTargets []TrunkInboundTarget) *ConnectionDetails {
 	this := ConnectionDetails{}
 	this.Registrar = registrar
 	this.UdpTcpPort = udpTcpPort
@@ -58,6 +62,8 @@ func NewConnectionDetails(registrar NullableString, udpTcpPort int32, tlsPort in
 	this.DtmfMode = dtmfMode
 	this.DtmfWarning = dtmfWarning
 	this.NumberFormat = numberFormat
+	this.InboundWarning = inboundWarning
+	this.InboundTargets = inboundTargets
 	return &this
 }
 
@@ -265,6 +271,56 @@ func (o *ConnectionDetails) SetNumberFormat(v string) {
 	o.NumberFormat = v
 }
 
+// GetInboundWarning returns the InboundWarning field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *ConnectionDetails) GetInboundWarning() string {
+	if o == nil || o.InboundWarning.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.InboundWarning.Get()
+}
+
+// GetInboundWarningOk returns a tuple with the InboundWarning field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ConnectionDetails) GetInboundWarningOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.InboundWarning.Get(), o.InboundWarning.IsSet()
+}
+
+// SetInboundWarning sets field value
+func (o *ConnectionDetails) SetInboundWarning(v string) {
+	o.InboundWarning.Set(&v)
+}
+
+// GetInboundTargets returns the InboundTargets field value
+func (o *ConnectionDetails) GetInboundTargets() []TrunkInboundTarget {
+	if o == nil {
+		var ret []TrunkInboundTarget
+		return ret
+	}
+
+	return o.InboundTargets
+}
+
+// GetInboundTargetsOk returns a tuple with the InboundTargets field value
+// and a boolean to check if the value has been set.
+func (o *ConnectionDetails) GetInboundTargetsOk() ([]TrunkInboundTarget, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.InboundTargets, true
+}
+
+// SetInboundTargets sets field value
+func (o *ConnectionDetails) SetInboundTargets(v []TrunkInboundTarget) {
+	o.InboundTargets = v
+}
+
 // GetAllowList returns the AllowList field value if set, zero value otherwise.
 func (o *ConnectionDetails) GetAllowList() []string {
 	if o == nil || IsNil(o.AllowList) {
@@ -315,6 +371,8 @@ func (o ConnectionDetails) ToMap() (map[string]interface{}, error) {
 	toSerialize["dtmfMode"] = o.DtmfMode
 	toSerialize["dtmfWarning"] = o.DtmfWarning.Get()
 	toSerialize["numberFormat"] = o.NumberFormat
+	toSerialize["inboundWarning"] = o.InboundWarning.Get()
+	toSerialize["inboundTargets"] = o.InboundTargets
 	if !IsNil(o.AllowList) {
 		toSerialize["allowList"] = o.AllowList
 	}
@@ -339,6 +397,8 @@ func (o *ConnectionDetails) UnmarshalJSON(data []byte) (err error) {
 		"dtmfMode",
 		"dtmfWarning",
 		"numberFormat",
+		"inboundWarning",
+		"inboundTargets",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -376,6 +436,8 @@ func (o *ConnectionDetails) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "dtmfMode")
 		delete(additionalProperties, "dtmfWarning")
 		delete(additionalProperties, "numberFormat")
+		delete(additionalProperties, "inboundWarning")
+		delete(additionalProperties, "inboundTargets")
 		delete(additionalProperties, "allowList")
 		o.AdditionalProperties = additionalProperties
 	}

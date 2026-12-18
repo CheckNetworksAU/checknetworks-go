@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -28,8 +28,10 @@ type GetSmsHistory200ResponseResultsInner struct {
 	From *string `json:"from,omitempty"`
 	// Recipient number in E.164 format.
 	To *string `json:"to,omitempty"`
-	// The message body.
+	// The message body. In an Entra MFA code, every digit reads `*`.
 	Message *string `json:"message,omitempty"`
+	// What sent an outbound message: `api` for `POST /sms` and `POST /sms/bulk`, `portal` for a send from the portal, `entra_otp` for an Entra MFA code sent with `POST /otp`, and `teams` for a message sent from Microsoft Teams. The digits of an `entra_otp` message read `*`. A message received has none: the field is absent, or null in an export.
+	Origin NullableString `json:"origin,omitempty"`
 	// `delivered` and `failed` are final. `pending` means the message may still move — queued, awaiting a delivery receipt, or held for review; `statusReason` says which.
 	Status *string `json:"status,omitempty"`
 	// Present only where the status alone is ambiguous — most usefully to tell a message held for review before sending from one merely in flight.
@@ -223,6 +225,49 @@ func (o *GetSmsHistory200ResponseResultsInner) HasMessage() bool {
 // SetMessage gets a reference to the given string and assigns it to the Message field.
 func (o *GetSmsHistory200ResponseResultsInner) SetMessage(v string) {
 	o.Message = &v
+}
+
+// GetOrigin returns the Origin field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *GetSmsHistory200ResponseResultsInner) GetOrigin() string {
+	if o == nil || IsNil(o.Origin.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Origin.Get()
+}
+
+// GetOriginOk returns a tuple with the Origin field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *GetSmsHistory200ResponseResultsInner) GetOriginOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Origin.Get(), o.Origin.IsSet()
+}
+
+// HasOrigin returns a boolean if a field has been set.
+func (o *GetSmsHistory200ResponseResultsInner) HasOrigin() bool {
+	if o != nil && o.Origin.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetOrigin gets a reference to the given NullableString and assigns it to the Origin field.
+func (o *GetSmsHistory200ResponseResultsInner) SetOrigin(v string) {
+	o.Origin.Set(&v)
+}
+
+// SetOriginNil sets the value for Origin to be an explicit nil
+func (o *GetSmsHistory200ResponseResultsInner) SetOriginNil() {
+	o.Origin.Set(nil)
+}
+
+// UnsetOrigin ensures that no value is present for Origin, not even an explicit nil
+func (o *GetSmsHistory200ResponseResultsInner) UnsetOrigin() {
+	o.Origin.Unset()
 }
 
 // GetStatus returns the Status field value if set, zero value otherwise.
@@ -518,6 +563,9 @@ func (o GetSmsHistory200ResponseResultsInner) ToMap() (map[string]interface{}, e
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
+	if o.Origin.IsSet() {
+		toSerialize["origin"] = o.Origin.Get()
+	}
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
 	}
@@ -566,6 +614,7 @@ func (o *GetSmsHistory200ResponseResultsInner) UnmarshalJSON(data []byte) (err e
 		delete(additionalProperties, "from")
 		delete(additionalProperties, "to")
 		delete(additionalProperties, "message")
+		delete(additionalProperties, "origin")
 		delete(additionalProperties, "status")
 		delete(additionalProperties, "statusReason")
 		delete(additionalProperties, "sentAt")

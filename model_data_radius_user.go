@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -42,6 +42,8 @@ type DataRadiusUser struct {
 	IpAddress NullableString `json:"ipAddress,omitempty"`
 	// Whether the IPv4 address is static.
 	StaticIp NullableBool `json:"staticIp,omitempty"`
+	// The IPv4 address type: `cgnat` (shared, behind carrier-grade NAT), `dynamic` (public, can change on reconnect) or `static`. Null when it is not known.
+	Ipv4Type NullableString `json:"ipv4Type,omitempty"`
 	// The shared public IPv4 address, when the service is behind CGNAT. Null for a service with its own public address.
 	PublicAddress NullableString `json:"publicAddress,omitempty"`
 	// The ports of `publicAddress` this service holds, when behind CGNAT.
@@ -481,6 +483,49 @@ func (o *DataRadiusUser) UnsetStaticIp() {
 	o.StaticIp.Unset()
 }
 
+// GetIpv4Type returns the Ipv4Type field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *DataRadiusUser) GetIpv4Type() string {
+	if o == nil || IsNil(o.Ipv4Type.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Ipv4Type.Get()
+}
+
+// GetIpv4TypeOk returns a tuple with the Ipv4Type field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *DataRadiusUser) GetIpv4TypeOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Ipv4Type.Get(), o.Ipv4Type.IsSet()
+}
+
+// HasIpv4Type returns a boolean if a field has been set.
+func (o *DataRadiusUser) HasIpv4Type() bool {
+	if o != nil && o.Ipv4Type.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetIpv4Type gets a reference to the given NullableString and assigns it to the Ipv4Type field.
+func (o *DataRadiusUser) SetIpv4Type(v string) {
+	o.Ipv4Type.Set(&v)
+}
+
+// SetIpv4TypeNil sets the value for Ipv4Type to be an explicit nil
+func (o *DataRadiusUser) SetIpv4TypeNil() {
+	o.Ipv4Type.Set(nil)
+}
+
+// UnsetIpv4Type ensures that no value is present for Ipv4Type, not even an explicit nil
+func (o *DataRadiusUser) UnsetIpv4Type() {
+	o.Ipv4Type.Unset()
+}
+
 // GetPublicAddress returns the PublicAddress field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *DataRadiusUser) GetPublicAddress() string {
 	if o == nil || IsNil(o.PublicAddress.Get()) {
@@ -782,6 +827,9 @@ func (o DataRadiusUser) ToMap() (map[string]interface{}, error) {
 	if o.StaticIp.IsSet() {
 		toSerialize["staticIp"] = o.StaticIp.Get()
 	}
+	if o.Ipv4Type.IsSet() {
+		toSerialize["ipv4Type"] = o.Ipv4Type.Get()
+	}
 	if o.PublicAddress.IsSet() {
 		toSerialize["publicAddress"] = o.PublicAddress.Get()
 	}
@@ -833,6 +881,7 @@ func (o *DataRadiusUser) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "online")
 		delete(additionalProperties, "ipAddress")
 		delete(additionalProperties, "staticIp")
+		delete(additionalProperties, "ipv4Type")
 		delete(additionalProperties, "publicAddress")
 		delete(additionalProperties, "publicPortRange")
 		delete(additionalProperties, "ipv6Address")

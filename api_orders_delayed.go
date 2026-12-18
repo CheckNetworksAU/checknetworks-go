@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -48,10 +48,12 @@ carrier, so cancelling is free. If the scheduler has just submitted the
 order, it can no longer be cancelled and you get a 409.
 
 An order placed with its appointment when it was scheduled (see
-`POST /nbn/orders/delayed`) is already with nbn. nbn takes no withdraw
-call from us. Cancelling it answers 202. The cancellation is asked for,
-and our team withdraws the order with nbn and lets you know when it is
-done. Asking again gives the same answer.
+`POST /nbn/orders/delayed`) is already with nbn. Cancelling it withdraws
+it with nbn, and answers 204 once nbn takes the cancellation. If nbn
+refuses it (the order is past its point of no return), or can't be
+reached, it answers 202:
+the cancellation is asked for, and our team settles it with nbn and lets
+you know when it is done. Asking again gives the same answer.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param delayedOrderRef The Check Networks Delayed Order Reference #
@@ -1127,8 +1129,9 @@ To change its day, move the appointment with
 reschedule route here answers 409 `placed_with_appointment`.
 
 To cancel it, send `DELETE /nbn/orders/delayed/{delayedOrderRef}`. It
-answers 202. nbn takes no withdraw call from us, so our team withdraws
-the order with nbn and lets you know.
+withdraws the order with nbn and answers 204. If nbn refuses (the order
+is past its point of no return) or can't be reached, it answers 202, and
+our team settles it with nbn and lets you know.
 
 Without an `appointmentId`, such an order is refused with a 422. The
 violation is `appointment_required` on `appointmentId`, and its message

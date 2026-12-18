@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -442,12 +442,20 @@ func (r ApiGetOrderHistoryRequest) Execute() (*GetOrderHistory200Response, *http
 }
 
 /*
-GetOrderHistory Retrieve order events for an EE Order
+GetOrderHistory Retrieve an order's history
 
-**🚧 Coming Soon — not yet available.**
+Returns each state change nbn has announced for one of your orders,
+oldest first: the same changes the order callbacks carry, from
+`OrderAcknowledged` through to `OrderCompleted`, `OrderCancelled` or
+`OrderRejected`, with any reason nbn gave in `eventNote`.
+
+An order nbn does not hold yet has no history: find it by its PND on
+`GET /nbn/orders/product/{orderId}` instead. Here it is a 404.
+
+A history can be empty while nbn has announced nothing for the order.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param orderId The NBN Order ID. For Example: \"ORD000000000000\"
+	@param orderId The nbn Order ID. For Example: \"ORD000000000000\"
 	@return ApiGetOrderHistoryRequest
 */
 func (a *OrdersAPIService) GetOrderHistory(ctx context.Context, orderId string) ApiGetOrderHistoryRequest {
@@ -586,7 +594,7 @@ func (a *OrdersAPIService) GetOrderHistoryExecute(r ApiGetOrderHistoryRequest) (
 			newErr.model = v
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
-		if localVarHTTPResponse.StatusCode == 501 {
+		if localVarHTTPResponse.StatusCode == 502 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -1796,6 +1804,13 @@ needs.
 A successful submission answers "Acknowledged". Check the order's status
 on the Order Details.
 
+The order goes to nbn only once its provisioning request stands. Until
+then we hold it as a draft, "Acknowledged" with subState "Pending", and
+its `id` is its PND. Send the request with `POST /nbn/provisioning/order`
+(or `POST /data/provisioning/ipoe`, `pppoe` or `layer2`), naming the PND.
+That call places the order with nbn. An order still without a request
+after 7 days is cancelled.
+
 If nbn cannot accept the order as we sent it, the answer is still a
 success. The `state` is "PendingReview" and the order's PND is its `id`.
 The fault is ours, and we correct and resubmit the order. Poll the PND on
@@ -2082,6 +2097,13 @@ needs.
 
 A successful submission answers "Acknowledged". Check the order's status
 on the Order Details.
+
+The order goes to nbn only once its provisioning request stands. Until
+then we hold it as a draft, "Acknowledged" with subState "Pending", and
+its `id` is its PND. Send the request with `POST /nbn/provisioning/order`
+(or `POST /data/provisioning/ipoe`, `pppoe` or `layer2`), naming the PND.
+That call places the order with nbn. An order still without a request
+after 7 days is cancelled.
 
 If nbn cannot accept the order as we sent it, the answer is still a
 success. The `state` is "PendingReview" and the order's PND is its `id`.
@@ -2373,6 +2395,13 @@ the premises decide which fields the order needs.
 A successful submission answers "Acknowledged". Check the order's status
 on the Order Details.
 
+The order goes to nbn only once its provisioning request stands. Until
+then we hold it as a draft, "Acknowledged" with subState "Pending", and
+its `id` is its PND. Send the request with `POST /nbn/provisioning/order`
+(or `POST /data/provisioning/ipoe`, `pppoe` or `layer2`), naming the PND.
+That call places the order with nbn. An order still without a request
+after 7 days is cancelled.
+
 If nbn cannot accept the order as we sent it, the answer is still a
 success. The `state` is "PendingReview" and the order's PND is its `id`.
 The fault is ours, and we correct and resubmit the order. Poll the PND on
@@ -2658,6 +2687,13 @@ needs.
 
 A successful submission answers "Acknowledged". Check the order's status
 on the Order Details.
+
+The order goes to nbn only once its provisioning request stands. Until
+then we hold it as a draft, "Acknowledged" with subState "Pending", and
+its `id` is its PND. Send the request with `POST /nbn/provisioning/order`
+(or `POST /data/provisioning/ipoe`, `pppoe` or `layer2`), naming the PND.
+That call places the order with nbn. An order still without a request
+after 7 days is cancelled.
 
 If nbn cannot accept the order as we sent it, the answer is still a
 success. The `state` is "PendingReview" and the order's PND is its `id`.

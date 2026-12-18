@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -25,9 +25,9 @@ type CreateTrunk201ResponseResultAnyOf struct {
 	Id *string `json:"id,omitempty"`
 	// A friendly name for this trunk.
 	Name *string `json:"name,omitempty"`
-	// An optional description for this trunk.
+	// An optional description for this trunk, for your own use. Only the API sets and returns it. The portal does not show it.
 	Description NullableString `json:"description,omitempty"`
-	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks and residential lines count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
+	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks, residential lines and Teams Direct Routing services count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
 	ExternalRef NullableString `json:"externalRef,omitempty" validate:"regexp=^[A-Za-z0-9_.\\-]+$"`
 	// Your own key-value pairs on this object. You can set at most 20 keys. Each key can be up to 40 letters, digits, `_`, `.` or `-`. Each value is text of up to 255 characters. We store them and send them back on reads and webhooks. We never act on them. A map you send replaces the one we hold. Send `{}` or null to clear it. An empty object when none is set.
 	Metadata *map[string]string `json:"metadata,omitempty"`
@@ -41,18 +41,20 @@ type CreateTrunk201ResponseResultAnyOf struct {
 	Type *string `json:"type,omitempty"`
 	// The product the trunk's plan bills: the channel product on `ultimate`, the calls product on `payg`. Your price for it is the row with this `productSku` on `GET /account/pricing`.
 	ProductSku *string `json:"productSku,omitempty"`
-	// Maximum concurrent calls allowed on this trunk. On `ultimate` this is also the number of channels billed.
-	Channels *int32 `json:"channels,omitempty"`
+	// Maximum concurrent calls allowed on this trunk. On `ultimate` this is also the number of channels billed. On `payg` it is a ceiling only. **Null means no trunk-level ceiling.** Your account-wide limit still applies. `0` is different: it allows no calls at all, in or out, until you raise it. 000 always connects.
+	Channels NullableInt32 `json:"channels,omitempty"`
 	// Maximum concurrent international calls. **Null means no trunk-level limit.** The trunk inherits your account's cap. It is not capped at zero. Setting it to `0` is different, and blocks international calling on this trunk. A limit applies only while `International` is among `callingPermissions`. Without it this is null.
 	MaxInternational NullableInt32 `json:"maxInternational,omitempty"`
 	// Maximum calls per second.
 	CpsLimit *int32 `json:"cpsLimit,omitempty"`
-	// Whether T.38 fax is enabled.
+	// Always `true`: every trunk passes T.38 fax. It cannot be changed, and `POST /trunks` refuses it with a 422. It is kept so existing clients still read it.
 	FaxEnabled *bool `json:"faxEnabled,omitempty"`
 	// Calls up on the trunk now, as the portal's Concurrency card counts them. `GET /voice/calls/active?trunk=` lists them.
 	ActiveCalls *int32 `json:"activeCalls,omitempty"`
 	// Whether call recording is on. When it is, every call on the trunk is recorded.
 	RecordingEnabled *bool `json:"recordingEnabled,omitempty"`
+	// How long the service's call recordings are kept before they are deleted. `standard` keeps them for 90 days, at no charge. `1y`, `2y` and `7y` keep them for 1, 2 or 7 years, each a monthly add-on at your price book's price. A longer period is offered once your price book prices it. Cancelling the service ends the add-on and puts the period back to `standard`.
+	RecordingRetention *string `json:"recordingRetention,omitempty"`
 	// The calling-permission classes applied to this trunk, which is its call barring. `AUEmergency` and `AUFreecall` are always listed. We never bar 000 or freecall numbers.
 	CallingPermissions []string `json:"callingPermissions,omitempty"`
 	// The default outbound caller ID presented for calls from this trunk.
@@ -485,36 +487,47 @@ func (o *CreateTrunk201ResponseResultAnyOf) SetProductSku(v string) {
 	o.ProductSku = &v
 }
 
-// GetChannels returns the Channels field value if set, zero value otherwise.
+// GetChannels returns the Channels field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *CreateTrunk201ResponseResultAnyOf) GetChannels() int32 {
-	if o == nil || IsNil(o.Channels) {
+	if o == nil || IsNil(o.Channels.Get()) {
 		var ret int32
 		return ret
 	}
-	return *o.Channels
+	return *o.Channels.Get()
 }
 
 // GetChannelsOk returns a tuple with the Channels field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *CreateTrunk201ResponseResultAnyOf) GetChannelsOk() (*int32, bool) {
-	if o == nil || IsNil(o.Channels) {
+	if o == nil {
 		return nil, false
 	}
-	return o.Channels, true
+	return o.Channels.Get(), o.Channels.IsSet()
 }
 
 // HasChannels returns a boolean if a field has been set.
 func (o *CreateTrunk201ResponseResultAnyOf) HasChannels() bool {
-	if o != nil && !IsNil(o.Channels) {
+	if o != nil && o.Channels.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetChannels gets a reference to the given int32 and assigns it to the Channels field.
+// SetChannels gets a reference to the given NullableInt32 and assigns it to the Channels field.
 func (o *CreateTrunk201ResponseResultAnyOf) SetChannels(v int32) {
-	o.Channels = &v
+	o.Channels.Set(&v)
+}
+
+// SetChannelsNil sets the value for Channels to be an explicit nil
+func (o *CreateTrunk201ResponseResultAnyOf) SetChannelsNil() {
+	o.Channels.Set(nil)
+}
+
+// UnsetChannels ensures that no value is present for Channels, not even an explicit nil
+func (o *CreateTrunk201ResponseResultAnyOf) UnsetChannels() {
+	o.Channels.Unset()
 }
 
 // GetMaxInternational returns the MaxInternational field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -686,6 +699,38 @@ func (o *CreateTrunk201ResponseResultAnyOf) HasRecordingEnabled() bool {
 // SetRecordingEnabled gets a reference to the given bool and assigns it to the RecordingEnabled field.
 func (o *CreateTrunk201ResponseResultAnyOf) SetRecordingEnabled(v bool) {
 	o.RecordingEnabled = &v
+}
+
+// GetRecordingRetention returns the RecordingRetention field value if set, zero value otherwise.
+func (o *CreateTrunk201ResponseResultAnyOf) GetRecordingRetention() string {
+	if o == nil || IsNil(o.RecordingRetention) {
+		var ret string
+		return ret
+	}
+	return *o.RecordingRetention
+}
+
+// GetRecordingRetentionOk returns a tuple with the RecordingRetention field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateTrunk201ResponseResultAnyOf) GetRecordingRetentionOk() (*string, bool) {
+	if o == nil || IsNil(o.RecordingRetention) {
+		return nil, false
+	}
+	return o.RecordingRetention, true
+}
+
+// HasRecordingRetention returns a boolean if a field has been set.
+func (o *CreateTrunk201ResponseResultAnyOf) HasRecordingRetention() bool {
+	if o != nil && !IsNil(o.RecordingRetention) {
+		return true
+	}
+
+	return false
+}
+
+// SetRecordingRetention gets a reference to the given string and assigns it to the RecordingRetention field.
+func (o *CreateTrunk201ResponseResultAnyOf) SetRecordingRetention(v string) {
+	o.RecordingRetention = &v
 }
 
 // GetCallingPermissions returns the CallingPermissions field value if set, zero value otherwise.
@@ -1907,8 +1952,8 @@ func (o CreateTrunk201ResponseResultAnyOf) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.ProductSku) {
 		toSerialize["productSku"] = o.ProductSku
 	}
-	if !IsNil(o.Channels) {
-		toSerialize["channels"] = o.Channels
+	if o.Channels.IsSet() {
+		toSerialize["channels"] = o.Channels.Get()
 	}
 	if o.MaxInternational.IsSet() {
 		toSerialize["maxInternational"] = o.MaxInternational.Get()
@@ -1924,6 +1969,9 @@ func (o CreateTrunk201ResponseResultAnyOf) ToMap() (map[string]interface{}, erro
 	}
 	if !IsNil(o.RecordingEnabled) {
 		toSerialize["recordingEnabled"] = o.RecordingEnabled
+	}
+	if !IsNil(o.RecordingRetention) {
+		toSerialize["recordingRetention"] = o.RecordingRetention
 	}
 	if !IsNil(o.CallingPermissions) {
 		toSerialize["callingPermissions"] = o.CallingPermissions
@@ -2059,6 +2107,7 @@ func (o *CreateTrunk201ResponseResultAnyOf) UnmarshalJSON(data []byte) (err erro
 		delete(additionalProperties, "faxEnabled")
 		delete(additionalProperties, "activeCalls")
 		delete(additionalProperties, "recordingEnabled")
+		delete(additionalProperties, "recordingRetention")
 		delete(additionalProperties, "callingPermissions")
 		delete(additionalProperties, "defaultCallerId")
 		delete(additionalProperties, "forcePrivateCli")

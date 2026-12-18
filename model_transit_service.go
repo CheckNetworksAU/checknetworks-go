@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -27,7 +27,7 @@ type TransitService struct {
 	ServiceNumber string                       `json:"serviceNumber"`
 	State         string                       `json:"state"`
 	Mode          string                       `json:"mode"`
-	Handoff       NullableString               `json:"handoff"`
+	Handoff       string                       `json:"handoff"`
 	Offering      NullableTransitOrderOffering `json:"offering"`
 	// Where the service is handed over.
 	ServiceAddress NullableString `json:"serviceAddress"`
@@ -37,10 +37,15 @@ type TransitService struct {
 	// The most a burstable service may carry, in Mbps. Traffic above it is held to it.
 	BurstLimitMbps NullableInt32 `json:"burstLimitMbps"`
 	// The VLAN the service is handed over on, once set up.
-	Vlan NullableInt32 `json:"vlan"`
-	// The service's prefixes. `assigned` are our addresses routed to you; `announced` are yours, announced over BGP.
+	Vlan    NullableInt32                 `json:"vlan"`
+	Linknet NullableTransitServiceLinknet `json:"linknet"`
+	// The service's prefixes. `assigned` are our addresses routed to you; a static service has an IPv6 `/48` beside its IPv4 block, included at no charge. `announced` are yours, announced over BGP. `linknet` is the link between our router and yours, with `localAddress` our end and `peerAddress` yours.
 	Prefixes []TransitServicePrefixesInner `json:"prefixes"`
-	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks and residential lines count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
+	// Whether the service has a Letter of Authority, for ordering a cross-connect at the data centre. `GET /transit/services/{serviceNumber}/loa` downloads it.
+	HasLoa bool `json:"hasLoa"`
+	// When the Letter of Authority was issued, or null when there is none.
+	LoaIssuedAt NullableTime `json:"loaIssuedAt"`
+	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks, residential lines and Teams Direct Routing services count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
 	ExternalRef NullableString `json:"externalRef" validate:"regexp=^[A-Za-z0-9_.\\-]+$"`
 	// Your own key-value pairs on this object. You can set at most 20 keys. Each key can be up to 40 letters, digits, `_`, `.` or `-`. Each value is text of up to 255 characters. We store them and send them back on reads and webhooks. We never act on them. A map you send replaces the one we hold. Send `{}` or null to clear it. An empty object when none is set.
 	Metadata             map[string]string `json:"metadata"`
@@ -57,7 +62,7 @@ type _TransitService TransitService
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewTransitService(id string, serviceNumber string, state string, mode string, handoff NullableString, offering NullableTransitOrderOffering, serviceAddress NullableString, commitMbps int32, portSpeedMbps NullableInt32, burstPolicy string, burstLimitMbps NullableInt32, vlan NullableInt32, prefixes []TransitServicePrefixesInner, externalRef NullableString, metadata map[string]string, liveAt NullableTime, cancelledAt NullableTime, createdAt time.Time, updatedAt time.Time) *TransitService {
+func NewTransitService(id string, serviceNumber string, state string, mode string, handoff string, offering NullableTransitOrderOffering, serviceAddress NullableString, commitMbps int32, portSpeedMbps NullableInt32, burstPolicy string, burstLimitMbps NullableInt32, vlan NullableInt32, linknet NullableTransitServiceLinknet, prefixes []TransitServicePrefixesInner, hasLoa bool, loaIssuedAt NullableTime, externalRef NullableString, metadata map[string]string, liveAt NullableTime, cancelledAt NullableTime, createdAt time.Time, updatedAt time.Time) *TransitService {
 	this := TransitService{}
 	this.Id = id
 	this.ServiceNumber = serviceNumber
@@ -71,7 +76,10 @@ func NewTransitService(id string, serviceNumber string, state string, mode strin
 	this.BurstPolicy = burstPolicy
 	this.BurstLimitMbps = burstLimitMbps
 	this.Vlan = vlan
+	this.Linknet = linknet
 	this.Prefixes = prefixes
+	this.HasLoa = hasLoa
+	this.LoaIssuedAt = loaIssuedAt
 	this.ExternalRef = externalRef
 	this.Metadata = metadata
 	this.LiveAt = liveAt
@@ -186,29 +194,27 @@ func (o *TransitService) SetMode(v string) {
 }
 
 // GetHandoff returns the Handoff field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *TransitService) GetHandoff() string {
-	if o == nil || o.Handoff.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.Handoff.Get()
+	return o.Handoff
 }
 
 // GetHandoffOk returns a tuple with the Handoff field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *TransitService) GetHandoffOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.Handoff.Get(), o.Handoff.IsSet()
+	return &o.Handoff, true
 }
 
 // SetHandoff sets field value
 func (o *TransitService) SetHandoff(v string) {
-	o.Handoff.Set(&v)
+	o.Handoff = v
 }
 
 // GetOffering returns the Offering field value
@@ -389,6 +395,32 @@ func (o *TransitService) SetVlan(v int32) {
 	o.Vlan.Set(&v)
 }
 
+// GetLinknet returns the Linknet field value
+// If the value is explicit nil, the zero value for TransitServiceLinknet will be returned
+func (o *TransitService) GetLinknet() TransitServiceLinknet {
+	if o == nil || o.Linknet.Get() == nil {
+		var ret TransitServiceLinknet
+		return ret
+	}
+
+	return *o.Linknet.Get()
+}
+
+// GetLinknetOk returns a tuple with the Linknet field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *TransitService) GetLinknetOk() (*TransitServiceLinknet, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Linknet.Get(), o.Linknet.IsSet()
+}
+
+// SetLinknet sets field value
+func (o *TransitService) SetLinknet(v TransitServiceLinknet) {
+	o.Linknet.Set(&v)
+}
+
 // GetPrefixes returns the Prefixes field value
 func (o *TransitService) GetPrefixes() []TransitServicePrefixesInner {
 	if o == nil {
@@ -411,6 +443,56 @@ func (o *TransitService) GetPrefixesOk() ([]TransitServicePrefixesInner, bool) {
 // SetPrefixes sets field value
 func (o *TransitService) SetPrefixes(v []TransitServicePrefixesInner) {
 	o.Prefixes = v
+}
+
+// GetHasLoa returns the HasLoa field value
+func (o *TransitService) GetHasLoa() bool {
+	if o == nil {
+		var ret bool
+		return ret
+	}
+
+	return o.HasLoa
+}
+
+// GetHasLoaOk returns a tuple with the HasLoa field value
+// and a boolean to check if the value has been set.
+func (o *TransitService) GetHasLoaOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.HasLoa, true
+}
+
+// SetHasLoa sets field value
+func (o *TransitService) SetHasLoa(v bool) {
+	o.HasLoa = v
+}
+
+// GetLoaIssuedAt returns the LoaIssuedAt field value
+// If the value is explicit nil, the zero value for time.Time will be returned
+func (o *TransitService) GetLoaIssuedAt() time.Time {
+	if o == nil || o.LoaIssuedAt.Get() == nil {
+		var ret time.Time
+		return ret
+	}
+
+	return *o.LoaIssuedAt.Get()
+}
+
+// GetLoaIssuedAtOk returns a tuple with the LoaIssuedAt field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *TransitService) GetLoaIssuedAtOk() (*time.Time, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.LoaIssuedAt.Get(), o.LoaIssuedAt.IsSet()
+}
+
+// SetLoaIssuedAt sets field value
+func (o *TransitService) SetLoaIssuedAt(v time.Time) {
+	o.LoaIssuedAt.Set(&v)
 }
 
 // GetExternalRef returns the ExternalRef field value
@@ -577,7 +659,7 @@ func (o TransitService) ToMap() (map[string]interface{}, error) {
 	toSerialize["serviceNumber"] = o.ServiceNumber
 	toSerialize["state"] = o.State
 	toSerialize["mode"] = o.Mode
-	toSerialize["handoff"] = o.Handoff.Get()
+	toSerialize["handoff"] = o.Handoff
 	toSerialize["offering"] = o.Offering.Get()
 	toSerialize["serviceAddress"] = o.ServiceAddress.Get()
 	toSerialize["commitMbps"] = o.CommitMbps
@@ -585,7 +667,10 @@ func (o TransitService) ToMap() (map[string]interface{}, error) {
 	toSerialize["burstPolicy"] = o.BurstPolicy
 	toSerialize["burstLimitMbps"] = o.BurstLimitMbps.Get()
 	toSerialize["vlan"] = o.Vlan.Get()
+	toSerialize["linknet"] = o.Linknet.Get()
 	toSerialize["prefixes"] = o.Prefixes
+	toSerialize["hasLoa"] = o.HasLoa
+	toSerialize["loaIssuedAt"] = o.LoaIssuedAt.Get()
 	toSerialize["externalRef"] = o.ExternalRef.Get()
 	toSerialize["metadata"] = o.Metadata
 	toSerialize["liveAt"] = o.LiveAt.Get()
@@ -617,7 +702,10 @@ func (o *TransitService) UnmarshalJSON(data []byte) (err error) {
 		"burstPolicy",
 		"burstLimitMbps",
 		"vlan",
+		"linknet",
 		"prefixes",
+		"hasLoa",
+		"loaIssuedAt",
 		"externalRef",
 		"metadata",
 		"liveAt",
@@ -665,7 +753,10 @@ func (o *TransitService) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "burstPolicy")
 		delete(additionalProperties, "burstLimitMbps")
 		delete(additionalProperties, "vlan")
+		delete(additionalProperties, "linknet")
 		delete(additionalProperties, "prefixes")
+		delete(additionalProperties, "hasLoa")
+		delete(additionalProperties, "loaIssuedAt")
 		delete(additionalProperties, "externalRef")
 		delete(additionalProperties, "metadata")
 		delete(additionalProperties, "liveAt")

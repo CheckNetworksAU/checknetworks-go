@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -31,10 +31,6 @@ type DataUsageRow struct {
 	// Bytes the end user sent in the month.
 	UploadBytes int32 `json:"uploadBytes"`
 	TotalBytes  int32 `json:"totalBytes"`
-	// The plan's monthly allowance, or null for an unlimited plan.
-	AllowanceBytes NullableInt32 `json:"allowanceBytes"`
-	// The total as a percentage of the allowance, as a whole number rounded down, as your portal and our usage notices measure it. Null with no allowance.
-	PercentUsed NullableInt32 `json:"percentUsed"`
 	// False for the current month, which is counted up to now.
 	Complete             bool `json:"complete"`
 	AdditionalProperties map[string]interface{}
@@ -46,7 +42,7 @@ type _DataUsageRow DataUsageRow
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewDataUsageRow(id string, network string, endUser NullableString, downloadBytes int32, uploadBytes int32, totalBytes int32, allowanceBytes NullableInt32, percentUsed NullableInt32, complete bool) *DataUsageRow {
+func NewDataUsageRow(id string, network string, endUser NullableString, downloadBytes int32, uploadBytes int32, totalBytes int32, complete bool) *DataUsageRow {
 	this := DataUsageRow{}
 	this.Id = id
 	this.Network = network
@@ -54,8 +50,6 @@ func NewDataUsageRow(id string, network string, endUser NullableString, download
 	this.DownloadBytes = downloadBytes
 	this.UploadBytes = uploadBytes
 	this.TotalBytes = totalBytes
-	this.AllowanceBytes = allowanceBytes
-	this.PercentUsed = percentUsed
 	this.Complete = complete
 	return &this
 }
@@ -214,58 +208,6 @@ func (o *DataUsageRow) SetTotalBytes(v int32) {
 	o.TotalBytes = v
 }
 
-// GetAllowanceBytes returns the AllowanceBytes field value
-// If the value is explicit nil, the zero value for int32 will be returned
-func (o *DataUsageRow) GetAllowanceBytes() int32 {
-	if o == nil || o.AllowanceBytes.Get() == nil {
-		var ret int32
-		return ret
-	}
-
-	return *o.AllowanceBytes.Get()
-}
-
-// GetAllowanceBytesOk returns a tuple with the AllowanceBytes field value
-// and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *DataUsageRow) GetAllowanceBytesOk() (*int32, bool) {
-	if o == nil {
-		return nil, false
-	}
-	return o.AllowanceBytes.Get(), o.AllowanceBytes.IsSet()
-}
-
-// SetAllowanceBytes sets field value
-func (o *DataUsageRow) SetAllowanceBytes(v int32) {
-	o.AllowanceBytes.Set(&v)
-}
-
-// GetPercentUsed returns the PercentUsed field value
-// If the value is explicit nil, the zero value for int32 will be returned
-func (o *DataUsageRow) GetPercentUsed() int32 {
-	if o == nil || o.PercentUsed.Get() == nil {
-		var ret int32
-		return ret
-	}
-
-	return *o.PercentUsed.Get()
-}
-
-// GetPercentUsedOk returns a tuple with the PercentUsed field value
-// and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *DataUsageRow) GetPercentUsedOk() (*int32, bool) {
-	if o == nil {
-		return nil, false
-	}
-	return o.PercentUsed.Get(), o.PercentUsed.IsSet()
-}
-
-// SetPercentUsed sets field value
-func (o *DataUsageRow) SetPercentUsed(v int32) {
-	o.PercentUsed.Set(&v)
-}
-
 // GetComplete returns the Complete field value
 func (o *DataUsageRow) GetComplete() bool {
 	if o == nil {
@@ -306,8 +248,6 @@ func (o DataUsageRow) ToMap() (map[string]interface{}, error) {
 	toSerialize["downloadBytes"] = o.DownloadBytes
 	toSerialize["uploadBytes"] = o.UploadBytes
 	toSerialize["totalBytes"] = o.TotalBytes
-	toSerialize["allowanceBytes"] = o.AllowanceBytes.Get()
-	toSerialize["percentUsed"] = o.PercentUsed.Get()
 	toSerialize["complete"] = o.Complete
 
 	for key, value := range o.AdditionalProperties {
@@ -328,8 +268,6 @@ func (o *DataUsageRow) UnmarshalJSON(data []byte) (err error) {
 		"downloadBytes",
 		"uploadBytes",
 		"totalBytes",
-		"allowanceBytes",
-		"percentUsed",
 		"complete",
 	}
 
@@ -366,8 +304,6 @@ func (o *DataUsageRow) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "downloadBytes")
 		delete(additionalProperties, "uploadBytes")
 		delete(additionalProperties, "totalBytes")
-		delete(additionalProperties, "allowanceBytes")
-		delete(additionalProperties, "percentUsed")
 		delete(additionalProperties, "complete")
 		o.AdditionalProperties = additionalProperties
 	}

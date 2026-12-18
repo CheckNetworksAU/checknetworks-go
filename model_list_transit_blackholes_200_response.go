@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -21,9 +21,13 @@ var _ MappedNullable = &ListTransitBlackholes200Response{}
 
 // ListTransitBlackholes200Response struct for ListTransitBlackholes200Response
 type ListTransitBlackholes200Response struct {
-	Total                int32              `json:"total"`
-	Page                 int32              `json:"page"`
-	PerPage              int32              `json:"perPage"`
+	Total   int32 `json:"total"`
+	Page    int32 `json:"page"`
+	PerPage int32 `json:"perPage"`
+	// The most blackholes the service may hold at once, whoever placed them. A blackhole past it is refused with `limit_reached`.
+	Limit int32 `json:"limit"`
+	// The longest `expiresInHours` a blackhole on the service may ask for. A longer one is refused.
+	MaxExpiresInHours    int32              `json:"maxExpiresInHours"`
 	Results              []TransitBlackhole `json:"results"`
 	AdditionalProperties map[string]interface{}
 }
@@ -34,11 +38,13 @@ type _ListTransitBlackholes200Response ListTransitBlackholes200Response
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewListTransitBlackholes200Response(total int32, page int32, perPage int32, results []TransitBlackhole) *ListTransitBlackholes200Response {
+func NewListTransitBlackholes200Response(total int32, page int32, perPage int32, limit int32, maxExpiresInHours int32, results []TransitBlackhole) *ListTransitBlackholes200Response {
 	this := ListTransitBlackholes200Response{}
 	this.Total = total
 	this.Page = page
 	this.PerPage = perPage
+	this.Limit = limit
+	this.MaxExpiresInHours = maxExpiresInHours
 	this.Results = results
 	return &this
 }
@@ -123,6 +129,54 @@ func (o *ListTransitBlackholes200Response) SetPerPage(v int32) {
 	o.PerPage = v
 }
 
+// GetLimit returns the Limit field value
+func (o *ListTransitBlackholes200Response) GetLimit() int32 {
+	if o == nil {
+		var ret int32
+		return ret
+	}
+
+	return o.Limit
+}
+
+// GetLimitOk returns a tuple with the Limit field value
+// and a boolean to check if the value has been set.
+func (o *ListTransitBlackholes200Response) GetLimitOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.Limit, true
+}
+
+// SetLimit sets field value
+func (o *ListTransitBlackholes200Response) SetLimit(v int32) {
+	o.Limit = v
+}
+
+// GetMaxExpiresInHours returns the MaxExpiresInHours field value
+func (o *ListTransitBlackholes200Response) GetMaxExpiresInHours() int32 {
+	if o == nil {
+		var ret int32
+		return ret
+	}
+
+	return o.MaxExpiresInHours
+}
+
+// GetMaxExpiresInHoursOk returns a tuple with the MaxExpiresInHours field value
+// and a boolean to check if the value has been set.
+func (o *ListTransitBlackholes200Response) GetMaxExpiresInHoursOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.MaxExpiresInHours, true
+}
+
+// SetMaxExpiresInHours sets field value
+func (o *ListTransitBlackholes200Response) SetMaxExpiresInHours(v int32) {
+	o.MaxExpiresInHours = v
+}
+
 // GetResults returns the Results field value
 func (o *ListTransitBlackholes200Response) GetResults() []TransitBlackhole {
 	if o == nil {
@@ -160,6 +214,8 @@ func (o ListTransitBlackholes200Response) ToMap() (map[string]interface{}, error
 	toSerialize["total"] = o.Total
 	toSerialize["page"] = o.Page
 	toSerialize["perPage"] = o.PerPage
+	toSerialize["limit"] = o.Limit
+	toSerialize["maxExpiresInHours"] = o.MaxExpiresInHours
 	toSerialize["results"] = o.Results
 
 	for key, value := range o.AdditionalProperties {
@@ -177,6 +233,8 @@ func (o *ListTransitBlackholes200Response) UnmarshalJSON(data []byte) (err error
 		"total",
 		"page",
 		"perPage",
+		"limit",
+		"maxExpiresInHours",
 		"results",
 	}
 
@@ -210,6 +268,8 @@ func (o *ListTransitBlackholes200Response) UnmarshalJSON(data []byte) (err error
 		delete(additionalProperties, "total")
 		delete(additionalProperties, "page")
 		delete(additionalProperties, "perPage")
+		delete(additionalProperties, "limit")
+		delete(additionalProperties, "maxExpiresInHours")
 		delete(additionalProperties, "results")
 		o.AdditionalProperties = additionalProperties
 	}

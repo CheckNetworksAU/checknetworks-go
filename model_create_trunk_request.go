@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -23,7 +23,7 @@ var _ MappedNullable = &CreateTrunkRequest{}
 type CreateTrunkRequest struct {
 	// A friendly name for this trunk.
 	Name string `json:"name"`
-	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks and residential lines count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
+	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks, residential lines and Teams Direct Routing services count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
 	ExternalRef NullableString        `json:"externalRef,omitempty" validate:"regexp=^[A-Za-z0-9_.\\-]+$"`
 	Metadata    NullableMetadataInput `json:"metadata,omitempty"`
 	// An optional description for this trunk.
@@ -40,6 +40,10 @@ type CreateTrunkRequest struct {
 	DefaultCallerId string `json:"defaultCallerId" validate:"regexp=^[0-9+\\s]*[0-9][0-9+\\s]*$"`
 	// Present `defaultCallerId` on every outbound call, whatever caller ID the PBX sends.
 	ForceOutboundCli *bool `json:"forceOutboundCli,omitempty"`
+	// Present every outbound call as Private, whatever the PBX sends.
+	ForcePrivateCli *bool `json:"forcePrivateCli,omitempty"`
+	// The trunk's default state, for 8-digit local dialling. Leave it out, or send null, for none.
+	DefaultState NullableString `json:"defaultState,omitempty"`
 	// Order call recording with the trunk, for a monthly charge per trunk. Every call is recorded, with no announcement. You are responsible for telling your callers that calls may be recorded. It needs `acknowledgeRecording: true` and an account that may place orders.
 	RecordingEnabled *bool `json:"recordingEnabled,omitempty"`
 	// With `recordingEnabled: true`, this confirms that you accept the monthly recording charge and are responsible for telling your callers. Without it the request answers `422` `charge_acknowledgement_required`. The error carries `error.consent`, the text you are agreeing to, and `error.charge`, the monthly price. We keep the acknowledgement on the trunk's history with the API key that sent it. A credit hold or a suspended account answers `422` and nothing is ordered.
@@ -54,8 +58,8 @@ type CreateTrunkRequest struct {
 	CalledNumberFormat *string `json:"calledNumberFormat,omitempty"`
 	// How an Australian number is written on calls delivered to a trunk. `national` is `0` plus the national number (`0755501234`). `international` is the international number with a plus (`+61755501234`). `internationalDigits` is the international digits only, with no plus (`61755501234`).
 	CallerNumberFormat *string `json:"callerNumberFormat,omitempty"`
-	// An open bundle to add the trunk to, as a draft. We set it up when the bundle is submitted. A bundle that has been submitted, or is not yours, is a 422.
-	BundleId             *string `json:"bundleId,omitempty"`
+	// An open bundle to add the trunk to, as a draft, by the `id` `POST /bundles` returned. We set it up when the bundle is submitted. A value that is not a uuid, or a bundle that has been submitted or is not yours, is a 422. Null, or leaving it out, sets the trunk up now.
+	BundleId             NullableString `json:"bundleId,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -73,6 +77,8 @@ func NewCreateTrunkRequest(name string, defaultCallerId string) *CreateTrunkRequ
 	this.DefaultCallerId = defaultCallerId
 	var forceOutboundCli bool = false
 	this.ForceOutboundCli = &forceOutboundCli
+	var forcePrivateCli bool = false
+	this.ForcePrivateCli = &forcePrivateCli
 	var recordingEnabled bool = false
 	this.RecordingEnabled = &recordingEnabled
 	var acknowledgeRecording bool = false
@@ -89,6 +95,8 @@ func NewCreateTrunkRequestWithDefaults() *CreateTrunkRequest {
 	this.Type = &type_
 	var forceOutboundCli bool = false
 	this.ForceOutboundCli = &forceOutboundCli
+	var forcePrivateCli bool = false
+	this.ForcePrivateCli = &forcePrivateCli
 	var recordingEnabled bool = false
 	this.RecordingEnabled = &recordingEnabled
 	var acknowledgeRecording bool = false
@@ -433,6 +441,81 @@ func (o *CreateTrunkRequest) SetForceOutboundCli(v bool) {
 	o.ForceOutboundCli = &v
 }
 
+// GetForcePrivateCli returns the ForcePrivateCli field value if set, zero value otherwise.
+func (o *CreateTrunkRequest) GetForcePrivateCli() bool {
+	if o == nil || IsNil(o.ForcePrivateCli) {
+		var ret bool
+		return ret
+	}
+	return *o.ForcePrivateCli
+}
+
+// GetForcePrivateCliOk returns a tuple with the ForcePrivateCli field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateTrunkRequest) GetForcePrivateCliOk() (*bool, bool) {
+	if o == nil || IsNil(o.ForcePrivateCli) {
+		return nil, false
+	}
+	return o.ForcePrivateCli, true
+}
+
+// HasForcePrivateCli returns a boolean if a field has been set.
+func (o *CreateTrunkRequest) HasForcePrivateCli() bool {
+	if o != nil && !IsNil(o.ForcePrivateCli) {
+		return true
+	}
+
+	return false
+}
+
+// SetForcePrivateCli gets a reference to the given bool and assigns it to the ForcePrivateCli field.
+func (o *CreateTrunkRequest) SetForcePrivateCli(v bool) {
+	o.ForcePrivateCli = &v
+}
+
+// GetDefaultState returns the DefaultState field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *CreateTrunkRequest) GetDefaultState() string {
+	if o == nil || IsNil(o.DefaultState.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.DefaultState.Get()
+}
+
+// GetDefaultStateOk returns a tuple with the DefaultState field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *CreateTrunkRequest) GetDefaultStateOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.DefaultState.Get(), o.DefaultState.IsSet()
+}
+
+// HasDefaultState returns a boolean if a field has been set.
+func (o *CreateTrunkRequest) HasDefaultState() bool {
+	if o != nil && o.DefaultState.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetDefaultState gets a reference to the given NullableString and assigns it to the DefaultState field.
+func (o *CreateTrunkRequest) SetDefaultState(v string) {
+	o.DefaultState.Set(&v)
+}
+
+// SetDefaultStateNil sets the value for DefaultState to be an explicit nil
+func (o *CreateTrunkRequest) SetDefaultStateNil() {
+	o.DefaultState.Set(nil)
+}
+
+// UnsetDefaultState ensures that no value is present for DefaultState, not even an explicit nil
+func (o *CreateTrunkRequest) UnsetDefaultState() {
+	o.DefaultState.Unset()
+}
+
 // GetRecordingEnabled returns the RecordingEnabled field value if set, zero value otherwise.
 func (o *CreateTrunkRequest) GetRecordingEnabled() bool {
 	if o == nil || IsNil(o.RecordingEnabled) {
@@ -680,36 +763,47 @@ func (o *CreateTrunkRequest) SetCallerNumberFormat(v string) {
 	o.CallerNumberFormat = &v
 }
 
-// GetBundleId returns the BundleId field value if set, zero value otherwise.
+// GetBundleId returns the BundleId field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *CreateTrunkRequest) GetBundleId() string {
-	if o == nil || IsNil(o.BundleId) {
+	if o == nil || IsNil(o.BundleId.Get()) {
 		var ret string
 		return ret
 	}
-	return *o.BundleId
+	return *o.BundleId.Get()
 }
 
 // GetBundleIdOk returns a tuple with the BundleId field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *CreateTrunkRequest) GetBundleIdOk() (*string, bool) {
-	if o == nil || IsNil(o.BundleId) {
+	if o == nil {
 		return nil, false
 	}
-	return o.BundleId, true
+	return o.BundleId.Get(), o.BundleId.IsSet()
 }
 
 // HasBundleId returns a boolean if a field has been set.
 func (o *CreateTrunkRequest) HasBundleId() bool {
-	if o != nil && !IsNil(o.BundleId) {
+	if o != nil && o.BundleId.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetBundleId gets a reference to the given string and assigns it to the BundleId field.
+// SetBundleId gets a reference to the given NullableString and assigns it to the BundleId field.
 func (o *CreateTrunkRequest) SetBundleId(v string) {
-	o.BundleId = &v
+	o.BundleId.Set(&v)
+}
+
+// SetBundleIdNil sets the value for BundleId to be an explicit nil
+func (o *CreateTrunkRequest) SetBundleIdNil() {
+	o.BundleId.Set(nil)
+}
+
+// UnsetBundleId ensures that no value is present for BundleId, not even an explicit nil
+func (o *CreateTrunkRequest) UnsetBundleId() {
+	o.BundleId.Unset()
 }
 
 func (o CreateTrunkRequest) MarshalJSON() ([]byte, error) {
@@ -748,6 +842,12 @@ func (o CreateTrunkRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ForceOutboundCli) {
 		toSerialize["forceOutboundCli"] = o.ForceOutboundCli
 	}
+	if !IsNil(o.ForcePrivateCli) {
+		toSerialize["forcePrivateCli"] = o.ForcePrivateCli
+	}
+	if o.DefaultState.IsSet() {
+		toSerialize["defaultState"] = o.DefaultState.Get()
+	}
 	if !IsNil(o.RecordingEnabled) {
 		toSerialize["recordingEnabled"] = o.RecordingEnabled
 	}
@@ -769,8 +869,8 @@ func (o CreateTrunkRequest) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CallerNumberFormat) {
 		toSerialize["callerNumberFormat"] = o.CallerNumberFormat
 	}
-	if !IsNil(o.BundleId) {
-		toSerialize["bundleId"] = o.BundleId
+	if o.BundleId.IsSet() {
+		toSerialize["bundleId"] = o.BundleId.Get()
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -826,6 +926,8 @@ func (o *CreateTrunkRequest) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "callingPermissions")
 		delete(additionalProperties, "defaultCallerId")
 		delete(additionalProperties, "forceOutboundCli")
+		delete(additionalProperties, "forcePrivateCli")
+		delete(additionalProperties, "defaultState")
 		delete(additionalProperties, "recordingEnabled")
 		delete(additionalProperties, "acknowledgeRecording")
 		delete(additionalProperties, "endUser")

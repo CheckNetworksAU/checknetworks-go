@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -21,7 +21,7 @@ var _ MappedNullable = &DataOrder{}
 
 // DataOrder An order for a data service, in carrier-agnostic form.
 type DataOrder struct {
-	// The order ID. This is the carrier's ID, or a Check Networks PND for an order the carrier does not have yet. That is an order waiting for your appointment or port (see `actionRequired`), or an NBN order awaiting Check Networks validation (see `statusReason`). The PND keeps finding the order after the carrier gives it an ID.
+	// The order ID. This is the carrier's ID, or a Check Networks PND for an order the carrier does not have yet. That is an order waiting for your provisioning request, appointment or port (see `actionRequired`), or an NBN order awaiting Check Networks validation (see `statusReason`). The PND keeps finding the order after the carrier gives it an ID.
 	Id *string `json:"id,omitempty"`
 	// Link to this order on the Check Networks API.
 	Href *string `json:"href,omitempty"`
@@ -73,6 +73,10 @@ type DataOrder struct {
 	Addons []DataOrderAddonsInner `json:"addons,omitempty"`
 	// Whether a static IPv4 address was ordered.
 	StaticIp *bool `json:"staticIp,omitempty"`
+	// The IPv4 type ordered: `cgnat`, `dynamic` (public) or `static`. A service ordered with `dynamic` starts on CGNAT and changes once we approve it; `ipv4Request` on the service says where that stands.
+	Ipv4Type *string `json:"ipv4Type,omitempty"`
+	// Whether a routed IPv4 /29 was ordered with it. It is added, and its monthly charge starts, once the service is live. The service's `routedSubnet` then names it.
+	RoutedSubnet *bool `json:"routedSubnet,omitempty"`
 	// Whether IPv6 was ordered. Null where the order does not say.
 	Ipv6  NullableBool           `json:"ipv6,omitempty"`
 	Price NullableDataOrderPrice `json:"price,omitempty"`
@@ -1159,6 +1163,70 @@ func (o *DataOrder) SetStaticIp(v bool) {
 	o.StaticIp = &v
 }
 
+// GetIpv4Type returns the Ipv4Type field value if set, zero value otherwise.
+func (o *DataOrder) GetIpv4Type() string {
+	if o == nil || IsNil(o.Ipv4Type) {
+		var ret string
+		return ret
+	}
+	return *o.Ipv4Type
+}
+
+// GetIpv4TypeOk returns a tuple with the Ipv4Type field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *DataOrder) GetIpv4TypeOk() (*string, bool) {
+	if o == nil || IsNil(o.Ipv4Type) {
+		return nil, false
+	}
+	return o.Ipv4Type, true
+}
+
+// HasIpv4Type returns a boolean if a field has been set.
+func (o *DataOrder) HasIpv4Type() bool {
+	if o != nil && !IsNil(o.Ipv4Type) {
+		return true
+	}
+
+	return false
+}
+
+// SetIpv4Type gets a reference to the given string and assigns it to the Ipv4Type field.
+func (o *DataOrder) SetIpv4Type(v string) {
+	o.Ipv4Type = &v
+}
+
+// GetRoutedSubnet returns the RoutedSubnet field value if set, zero value otherwise.
+func (o *DataOrder) GetRoutedSubnet() bool {
+	if o == nil || IsNil(o.RoutedSubnet) {
+		var ret bool
+		return ret
+	}
+	return *o.RoutedSubnet
+}
+
+// GetRoutedSubnetOk returns a tuple with the RoutedSubnet field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *DataOrder) GetRoutedSubnetOk() (*bool, bool) {
+	if o == nil || IsNil(o.RoutedSubnet) {
+		return nil, false
+	}
+	return o.RoutedSubnet, true
+}
+
+// HasRoutedSubnet returns a boolean if a field has been set.
+func (o *DataOrder) HasRoutedSubnet() bool {
+	if o != nil && !IsNil(o.RoutedSubnet) {
+		return true
+	}
+
+	return false
+}
+
+// SetRoutedSubnet gets a reference to the given bool and assigns it to the RoutedSubnet field.
+func (o *DataOrder) SetRoutedSubnet(v bool) {
+	o.RoutedSubnet = &v
+}
+
 // GetIpv6 returns the Ipv6 field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *DataOrder) GetIpv6() bool {
 	if o == nil || IsNil(o.Ipv6.Get()) {
@@ -1530,6 +1598,12 @@ func (o DataOrder) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.StaticIp) {
 		toSerialize["staticIp"] = o.StaticIp
 	}
+	if !IsNil(o.Ipv4Type) {
+		toSerialize["ipv4Type"] = o.Ipv4Type
+	}
+	if !IsNil(o.RoutedSubnet) {
+		toSerialize["routedSubnet"] = o.RoutedSubnet
+	}
 	if o.Ipv6.IsSet() {
 		toSerialize["ipv6"] = o.Ipv6.Get()
 	}
@@ -1600,6 +1674,8 @@ func (o *DataOrder) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "restorationSlaSku")
 		delete(additionalProperties, "addons")
 		delete(additionalProperties, "staticIp")
+		delete(additionalProperties, "ipv4Type")
+		delete(additionalProperties, "routedSubnet")
 		delete(additionalProperties, "ipv6")
 		delete(additionalProperties, "price")
 		delete(additionalProperties, "contacts")

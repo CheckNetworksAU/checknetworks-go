@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -35,11 +35,15 @@ type WebhookSmsEventData struct {
 	StatusReason NullableString `json:"statusReason"`
 	// When the message was sent or received.
 	SentAt time.Time `json:"sentAt"`
-	// When it arrived, or when the delivery receipt settled it.
+	// When it arrived, or when it ended delivered or failed.
 	At time.Time `json:"at"`
-	// The text. In `sms.received` only.
-	Message *string `json:"message,omitempty"`
-	// Why it was not delivered. In `sms.failed` only.
+	// What sent an outbound message: `api` for `POST /sms` and `POST /sms/bulk`, `portal` for a send from the portal, `entra_otp` for an Entra MFA code sent with `POST /otp`, and `teams` for a message sent from Microsoft Teams. The digits of an `entra_otp` message read `*`. A message received has none: the field is absent, or null in an export.
+	Origin NullableString `json:"origin,omitempty"`
+	// The text. In `sms.received` only. Null once the text has passed its retention: 90 days after the message arrived, or 7 days after it was handed on. The stored delivery and the event feed lose it then too, so `GET /webhooks/deliveries`, `GET /events` and a redelivery show null.
+	Message NullableString `json:"message,omitempty"`
+	// When the text was removed for retention. In `sms.received` only, and only once `message` is null for that reason.
+	MessageRemovedAt *time.Time `json:"messageRemovedAt,omitempty"`
+	// Why it was not delivered: the delivery receipt's reason, the refusal when we handed it on, our retries used up, or blocked by our team. In `sms.failed` only.
 	FailureReason        *string `json:"failureReason,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
@@ -265,36 +269,122 @@ func (o *WebhookSmsEventData) SetAt(v time.Time) {
 	o.At = v
 }
 
-// GetMessage returns the Message field value if set, zero value otherwise.
-func (o *WebhookSmsEventData) GetMessage() string {
-	if o == nil || IsNil(o.Message) {
+// GetOrigin returns the Origin field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookSmsEventData) GetOrigin() string {
+	if o == nil || IsNil(o.Origin.Get()) {
 		var ret string
 		return ret
 	}
-	return *o.Message
+	return *o.Origin.Get()
 }
 
-// GetMessageOk returns a tuple with the Message field value if set, nil otherwise
+// GetOriginOk returns a tuple with the Origin field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *WebhookSmsEventData) GetMessageOk() (*string, bool) {
-	if o == nil || IsNil(o.Message) {
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookSmsEventData) GetOriginOk() (*string, bool) {
+	if o == nil {
 		return nil, false
 	}
-	return o.Message, true
+	return o.Origin.Get(), o.Origin.IsSet()
 }
 
-// HasMessage returns a boolean if a field has been set.
-func (o *WebhookSmsEventData) HasMessage() bool {
-	if o != nil && !IsNil(o.Message) {
+// HasOrigin returns a boolean if a field has been set.
+func (o *WebhookSmsEventData) HasOrigin() bool {
+	if o != nil && o.Origin.IsSet() {
 		return true
 	}
 
 	return false
 }
 
-// SetMessage gets a reference to the given string and assigns it to the Message field.
+// SetOrigin gets a reference to the given NullableString and assigns it to the Origin field.
+func (o *WebhookSmsEventData) SetOrigin(v string) {
+	o.Origin.Set(&v)
+}
+
+// SetOriginNil sets the value for Origin to be an explicit nil
+func (o *WebhookSmsEventData) SetOriginNil() {
+	o.Origin.Set(nil)
+}
+
+// UnsetOrigin ensures that no value is present for Origin, not even an explicit nil
+func (o *WebhookSmsEventData) UnsetOrigin() {
+	o.Origin.Unset()
+}
+
+// GetMessage returns the Message field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookSmsEventData) GetMessage() string {
+	if o == nil || IsNil(o.Message.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Message.Get()
+}
+
+// GetMessageOk returns a tuple with the Message field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookSmsEventData) GetMessageOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Message.Get(), o.Message.IsSet()
+}
+
+// HasMessage returns a boolean if a field has been set.
+func (o *WebhookSmsEventData) HasMessage() bool {
+	if o != nil && o.Message.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetMessage gets a reference to the given NullableString and assigns it to the Message field.
 func (o *WebhookSmsEventData) SetMessage(v string) {
-	o.Message = &v
+	o.Message.Set(&v)
+}
+
+// SetMessageNil sets the value for Message to be an explicit nil
+func (o *WebhookSmsEventData) SetMessageNil() {
+	o.Message.Set(nil)
+}
+
+// UnsetMessage ensures that no value is present for Message, not even an explicit nil
+func (o *WebhookSmsEventData) UnsetMessage() {
+	o.Message.Unset()
+}
+
+// GetMessageRemovedAt returns the MessageRemovedAt field value if set, zero value otherwise.
+func (o *WebhookSmsEventData) GetMessageRemovedAt() time.Time {
+	if o == nil || IsNil(o.MessageRemovedAt) {
+		var ret time.Time
+		return ret
+	}
+	return *o.MessageRemovedAt
+}
+
+// GetMessageRemovedAtOk returns a tuple with the MessageRemovedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookSmsEventData) GetMessageRemovedAtOk() (*time.Time, bool) {
+	if o == nil || IsNil(o.MessageRemovedAt) {
+		return nil, false
+	}
+	return o.MessageRemovedAt, true
+}
+
+// HasMessageRemovedAt returns a boolean if a field has been set.
+func (o *WebhookSmsEventData) HasMessageRemovedAt() bool {
+	if o != nil && !IsNil(o.MessageRemovedAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetMessageRemovedAt gets a reference to the given time.Time and assigns it to the MessageRemovedAt field.
+func (o *WebhookSmsEventData) SetMessageRemovedAt(v time.Time) {
+	o.MessageRemovedAt = &v
 }
 
 // GetFailureReason returns the FailureReason field value if set, zero value otherwise.
@@ -347,8 +437,14 @@ func (o WebhookSmsEventData) ToMap() (map[string]interface{}, error) {
 	toSerialize["statusReason"] = o.StatusReason.Get()
 	toSerialize["sentAt"] = o.SentAt
 	toSerialize["at"] = o.At
-	if !IsNil(o.Message) {
-		toSerialize["message"] = o.Message
+	if o.Origin.IsSet() {
+		toSerialize["origin"] = o.Origin.Get()
+	}
+	if o.Message.IsSet() {
+		toSerialize["message"] = o.Message.Get()
+	}
+	if !IsNil(o.MessageRemovedAt) {
+		toSerialize["messageRemovedAt"] = o.MessageRemovedAt
 	}
 	if !IsNil(o.FailureReason) {
 		toSerialize["failureReason"] = o.FailureReason
@@ -411,7 +507,9 @@ func (o *WebhookSmsEventData) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "statusReason")
 		delete(additionalProperties, "sentAt")
 		delete(additionalProperties, "at")
+		delete(additionalProperties, "origin")
 		delete(additionalProperties, "message")
+		delete(additionalProperties, "messageRemovedAt")
 		delete(additionalProperties, "failureReason")
 		o.AdditionalProperties = additionalProperties
 	}

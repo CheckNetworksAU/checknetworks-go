@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -28,12 +28,12 @@ type WebhookTicketEventData struct {
 	// The ticket's status after the event.
 	Status   string `json:"status"`
 	Priority string `json:"priority"`
-	// The ticket's category. It says what kind of work the ticket is. We use it for routing, and you can filter the list by it.  The same values apply everywhere a category appears, which is the filter, create and the ticket body. The values you may send are exactly the values you can be returned.  `security_incident` is its own category. It is not a technical ticket with a note.  `remote_hands` is on-site hands-and-eyes work at a facility. `scam_traceback` is a scam-call traceback handed to a wholesale client to continue tracing their own end customer. We raise both of these, and they appear on your tickets. An integration that filters the list must expect them. `scam_report` is yours to raise. Use it for a scam call or SMS, or a spoofed number, reported by you or your customer. `feedback` is feedback or a complaint about us. The category does not by itself make the ticket a complaint: we flag one that is.
+	// The ticket's category. It says what kind of work the ticket is. We use it for routing, and you can filter the list by it.  The same values apply everywhere a category appears, which is the filter, create and the ticket body. The values you may send are exactly the values you can be returned.  `security_incident` is its own category. It is not a technical ticket with a note.  `remote_hands` is on-site hands-and-eyes work at a facility. `scam_traceback` is a scam-call traceback handed to a wholesale client to continue tracing their own end customer. We raise both of these, and they appear on your tickets. An integration that filters the list must expect them. `scam_report` is yours to raise. Use it for a scam call or SMS, or a spoofed number, reported by you or your customer. `feedback` is feedback or a complaint about us. The category does not by itself make the ticket a complaint: we flag one that is. `site_visit` is a colocation site visit you asked for with `POST /colocation/services/{id}/visits`; we approve or decline it on the ticket.
 	Category  string    `json:"category"`
 	CreatedAt time.Time `json:"createdAt"`
 	// The ticket's last message or change.
 	LastActivityAt NullableTime `json:"lastActivityAt"`
-	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks and residential lines count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
+	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks, residential lines and Teams Direct Routing services count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
 	ExternalRef NullableString `json:"externalRef" validate:"regexp=^[A-Za-z0-9_.\\-]+$"`
 	// Your own key-value pairs on this object. You can set at most 20 keys. Each key can be up to 40 letters, digits, `_`, `.` or `-`. Each value is text of up to 255 characters. We store them and send them back on reads and webhooks. We never act on them. A map you send replaces the one we hold. Send `{}` or null to clear it. An empty object when none is set.
 	Metadata map[string]string `json:"metadata"`
@@ -46,7 +46,10 @@ type WebhookTicketEventData struct {
 	// The new status. On `ticket.statusChanged` only.
 	To *string `json:"to,omitempty"`
 	// On `ticket.csatSubmitted` only.
-	Rating               *int32 `json:"rating,omitempty"`
+	Rating *int32       `json:"rating,omitempty"`
+	Quote  *ChargeQuote `json:"quote,omitempty"`
+	// Why you passed your end user's ticket to us. On `ticket.passedToPlatform` only.
+	Reason               *string `json:"reason,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -458,6 +461,70 @@ func (o *WebhookTicketEventData) SetRating(v int32) {
 	o.Rating = &v
 }
 
+// GetQuote returns the Quote field value if set, zero value otherwise.
+func (o *WebhookTicketEventData) GetQuote() ChargeQuote {
+	if o == nil || IsNil(o.Quote) {
+		var ret ChargeQuote
+		return ret
+	}
+	return *o.Quote
+}
+
+// GetQuoteOk returns a tuple with the Quote field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookTicketEventData) GetQuoteOk() (*ChargeQuote, bool) {
+	if o == nil || IsNil(o.Quote) {
+		return nil, false
+	}
+	return o.Quote, true
+}
+
+// HasQuote returns a boolean if a field has been set.
+func (o *WebhookTicketEventData) HasQuote() bool {
+	if o != nil && !IsNil(o.Quote) {
+		return true
+	}
+
+	return false
+}
+
+// SetQuote gets a reference to the given ChargeQuote and assigns it to the Quote field.
+func (o *WebhookTicketEventData) SetQuote(v ChargeQuote) {
+	o.Quote = &v
+}
+
+// GetReason returns the Reason field value if set, zero value otherwise.
+func (o *WebhookTicketEventData) GetReason() string {
+	if o == nil || IsNil(o.Reason) {
+		var ret string
+		return ret
+	}
+	return *o.Reason
+}
+
+// GetReasonOk returns a tuple with the Reason field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookTicketEventData) GetReasonOk() (*string, bool) {
+	if o == nil || IsNil(o.Reason) {
+		return nil, false
+	}
+	return o.Reason, true
+}
+
+// HasReason returns a boolean if a field has been set.
+func (o *WebhookTicketEventData) HasReason() bool {
+	if o != nil && !IsNil(o.Reason) {
+		return true
+	}
+
+	return false
+}
+
+// SetReason gets a reference to the given string and assigns it to the Reason field.
+func (o *WebhookTicketEventData) SetReason(v string) {
+	o.Reason = &v
+}
+
 func (o WebhookTicketEventData) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -491,6 +558,12 @@ func (o WebhookTicketEventData) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Rating) {
 		toSerialize["rating"] = o.Rating
+	}
+	if !IsNil(o.Quote) {
+		toSerialize["quote"] = o.Quote
+	}
+	if !IsNil(o.Reason) {
+		toSerialize["reason"] = o.Reason
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -557,6 +630,8 @@ func (o *WebhookTicketEventData) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "from")
 		delete(additionalProperties, "to")
 		delete(additionalProperties, "rating")
+		delete(additionalProperties, "quote")
+		delete(additionalProperties, "reason")
 		o.AdditionalProperties = additionalProperties
 	}
 

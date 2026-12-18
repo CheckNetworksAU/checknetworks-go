@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -2109,7 +2109,8 @@ the call answers `400`. Rotation is not naturally idempotent, and a
 client that retries a request whose response it never saw must not
 silently rotate a secret it never read. With the header set, a retry of
 the exact same request replays the already-rotated secret instead of
-minting another one. An update that does not rotate the secret runs
+minting another one, for 24 hours. After that it answers `410`
+`idempotency_response_expired`, and still rotates nothing. An update that does not rotate the secret runs
 without the header too. Send one on every update anyway, so a client
 never has to tell them apart.
 
@@ -2234,6 +2235,17 @@ func (a *WebhooksAPIService) PatchWebhookExecute(r ApiPatchWebhookRequest) (*Pat
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 404 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 410 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -3222,7 +3234,8 @@ response includes the endpoint's `secret` **once**. Store it, because
 you cannot read it afterwards. You can rotate it with `PATCH`. The secret
 is the HMAC key for the `X-CN-Signature` body signature on every
 delivery. We never send the secret itself, so check the signature, not a
-header.
+header. A retry with the same `Idempotency-Key` returns the secret
+again for 24 hours only, then answers `410`.
 
 Endpoint URLs must use `https` on port 443 or 8443, carry no username
 or password, and name a host that already resolves to a public address
@@ -3236,9 +3249,10 @@ or get a new secret with `rotateSecret`. We check this before the
 25-endpoint limit.
 
 A key limited to one end user registers an endpoint for that end user.
-It gets only that end user's SMS and fax events. Its `events` may list
-only `sms.received`, `sms.delivered`, `sms.failed`, `fax.received`,
-`fax.sent` and `fax.failed`, and any other type, or `*`, is `422`. It
+It gets only that end user's SMS and fax events, and their numbers'
+Microsoft Teams link changes. Its `events` may list only `sms.received`,
+`sms.delivered`, `sms.failed`, `fax.received`, `fax.sent`, `fax.failed`
+and `number.teamsLinkChanged`, and any other type, or `*`, is `422`. It
 cannot set `filters`. One end user can register at most 5 endpoints. They
 do not count towards your account's 25, and a URL you already use is free
 for them.
@@ -3356,6 +3370,17 @@ func (a *WebhooksAPIService) PostWebhooksExecute(r ApiPostWebhooksRequest) (*Pos
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 409 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 410 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

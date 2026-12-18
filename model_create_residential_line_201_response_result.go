@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -26,7 +26,7 @@ type CreateResidentialLine201ResponseResult struct {
 	Name string `json:"name"`
 	// The line's SIP username, which its phone registers with. It is the line's identifier. Every `/residential-lines/{username}` endpoint addresses the line by this value. Call records and numbers name it in their `trunk` field with `trunkType: residentialLine`.
 	Username string `json:"username"`
-	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks and residential lines count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
+	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks, residential lines and Teams Direct Routing services count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
 	ExternalRef NullableString `json:"externalRef,omitempty" validate:"regexp=^[A-Za-z0-9_.\\-]+$"`
 	// Your own key-value pairs on this object. You can set at most 20 keys. Each key can be up to 40 letters, digits, `_`, `.` or `-`. Each value is text of up to 255 characters. We store them and send them back on reads and webhooks. We never act on them. A map you send replaces the one we hold. Send `{}` or null to clear it. An empty object when none is set.
 	Metadata *map[string]string `json:"metadata,omitempty"`
@@ -37,7 +37,7 @@ type CreateResidentialLine201ResponseResult struct {
 	Plan string `json:"plan"`
 	// The product the line's plan bills against. Your price for it is the row with this `productSku` on `GET /account/pricing`. Null only while we have no product set up for the plan.
 	ProductSku NullableString `json:"productSku,omitempty"`
-	// The line's status. A suspended line makes and receives no calls, except 000 and an emergency callback within the hour. It keeps billing. See `suspendedBy`.
+	// The line's status. A suspended line makes and receives no calls, except 000 and an emergency callback within the hour. It keeps billing. See `suspendedBy`. A line you cancel answers 404 from then on. A line we cancel still reads, as `cancelled`, and every change to it answers 422.
 	Status string `json:"status"`
 	// Who suspended the line, while `status` is `suspended`. `account` means you did, in the portal or with `POST /residential-lines/{username}/suspend`. You can resume it. `checkNetworks` means we placed a hold, for example for non-payment, or we suspended its end user. Only we lift it, and `POST /residential-lines/{username}/resume` answers 409. Null when the line is not suspended.
 	SuspendedBy NullableString `json:"suspendedBy,omitempty"`
@@ -49,9 +49,15 @@ type CreateResidentialLine201ResponseResult struct {
 	NumbersRoutedHere []string `json:"numbersRoutedHere,omitempty"`
 	// True while the line has no live number. It bills from the day it is ordered, but it cannot make or receive calls until its number is ordered. The portal's Residential Lines list shows this as Awaiting Number.
 	AwaitingNumber bool `json:"awaitingNumber"`
-	// The number the line presents on outbound calls. We set it to the line's own number when that number lands on the line. Null until then.
+	// The number the line presents on outbound calls. It is always one of the line's own `numbers`. We set it when the line's first number lands on the line, and it is null until then. To present another number, change the line's number with `number` on `PATCH /residential-lines/{username}`. The caller ID follows it.
 	DefaultCallerId NullableString `json:"defaultCallerId,omitempty"`
-	CreatedAt       NullableTime   `json:"createdAt,omitempty"`
+	// Whether every outbound call presents as Private, whatever the phone sends.
+	ForcePrivateCli *bool `json:"forcePrivateCli,omitempty"`
+	// The line's default state, which allows 8-digit local dialling. Null when none is set.
+	DefaultState NullableString `json:"defaultState,omitempty"`
+	// Whether every call on the line is recorded, a paid add-on. Turn it on or off with `recordingEnabled` on `PATCH /residential-lines/{username}`.
+	RecordingEnabled *bool        `json:"recordingEnabled,omitempty"`
+	CreatedAt        NullableTime `json:"createdAt,omitempty"`
 	// The line's SIP password. Shown only in this response.
 	SipPassword *string `json:"sipPassword,omitempty"`
 	// The address sent, to order the line's number against.
@@ -575,6 +581,113 @@ func (o *CreateResidentialLine201ResponseResult) UnsetDefaultCallerId() {
 	o.DefaultCallerId.Unset()
 }
 
+// GetForcePrivateCli returns the ForcePrivateCli field value if set, zero value otherwise.
+func (o *CreateResidentialLine201ResponseResult) GetForcePrivateCli() bool {
+	if o == nil || IsNil(o.ForcePrivateCli) {
+		var ret bool
+		return ret
+	}
+	return *o.ForcePrivateCli
+}
+
+// GetForcePrivateCliOk returns a tuple with the ForcePrivateCli field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateResidentialLine201ResponseResult) GetForcePrivateCliOk() (*bool, bool) {
+	if o == nil || IsNil(o.ForcePrivateCli) {
+		return nil, false
+	}
+	return o.ForcePrivateCli, true
+}
+
+// HasForcePrivateCli returns a boolean if a field has been set.
+func (o *CreateResidentialLine201ResponseResult) HasForcePrivateCli() bool {
+	if o != nil && !IsNil(o.ForcePrivateCli) {
+		return true
+	}
+
+	return false
+}
+
+// SetForcePrivateCli gets a reference to the given bool and assigns it to the ForcePrivateCli field.
+func (o *CreateResidentialLine201ResponseResult) SetForcePrivateCli(v bool) {
+	o.ForcePrivateCli = &v
+}
+
+// GetDefaultState returns the DefaultState field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *CreateResidentialLine201ResponseResult) GetDefaultState() string {
+	if o == nil || IsNil(o.DefaultState.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.DefaultState.Get()
+}
+
+// GetDefaultStateOk returns a tuple with the DefaultState field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *CreateResidentialLine201ResponseResult) GetDefaultStateOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.DefaultState.Get(), o.DefaultState.IsSet()
+}
+
+// HasDefaultState returns a boolean if a field has been set.
+func (o *CreateResidentialLine201ResponseResult) HasDefaultState() bool {
+	if o != nil && o.DefaultState.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetDefaultState gets a reference to the given NullableString and assigns it to the DefaultState field.
+func (o *CreateResidentialLine201ResponseResult) SetDefaultState(v string) {
+	o.DefaultState.Set(&v)
+}
+
+// SetDefaultStateNil sets the value for DefaultState to be an explicit nil
+func (o *CreateResidentialLine201ResponseResult) SetDefaultStateNil() {
+	o.DefaultState.Set(nil)
+}
+
+// UnsetDefaultState ensures that no value is present for DefaultState, not even an explicit nil
+func (o *CreateResidentialLine201ResponseResult) UnsetDefaultState() {
+	o.DefaultState.Unset()
+}
+
+// GetRecordingEnabled returns the RecordingEnabled field value if set, zero value otherwise.
+func (o *CreateResidentialLine201ResponseResult) GetRecordingEnabled() bool {
+	if o == nil || IsNil(o.RecordingEnabled) {
+		var ret bool
+		return ret
+	}
+	return *o.RecordingEnabled
+}
+
+// GetRecordingEnabledOk returns a tuple with the RecordingEnabled field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateResidentialLine201ResponseResult) GetRecordingEnabledOk() (*bool, bool) {
+	if o == nil || IsNil(o.RecordingEnabled) {
+		return nil, false
+	}
+	return o.RecordingEnabled, true
+}
+
+// HasRecordingEnabled returns a boolean if a field has been set.
+func (o *CreateResidentialLine201ResponseResult) HasRecordingEnabled() bool {
+	if o != nil && !IsNil(o.RecordingEnabled) {
+		return true
+	}
+
+	return false
+}
+
+// SetRecordingEnabled gets a reference to the given bool and assigns it to the RecordingEnabled field.
+func (o *CreateResidentialLine201ResponseResult) SetRecordingEnabled(v bool) {
+	o.RecordingEnabled = &v
+}
+
 // GetCreatedAt returns the CreatedAt field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *CreateResidentialLine201ResponseResult) GetCreatedAt() time.Time {
 	if o == nil || IsNil(o.CreatedAt.Get()) {
@@ -723,6 +836,15 @@ func (o CreateResidentialLine201ResponseResult) ToMap() (map[string]interface{},
 	if o.DefaultCallerId.IsSet() {
 		toSerialize["defaultCallerId"] = o.DefaultCallerId.Get()
 	}
+	if !IsNil(o.ForcePrivateCli) {
+		toSerialize["forcePrivateCli"] = o.ForcePrivateCli
+	}
+	if o.DefaultState.IsSet() {
+		toSerialize["defaultState"] = o.DefaultState.Get()
+	}
+	if !IsNil(o.RecordingEnabled) {
+		toSerialize["recordingEnabled"] = o.RecordingEnabled
+	}
 	if o.CreatedAt.IsSet() {
 		toSerialize["createdAt"] = o.CreatedAt.Get()
 	}
@@ -796,6 +918,9 @@ func (o *CreateResidentialLine201ResponseResult) UnmarshalJSON(data []byte) (err
 		delete(additionalProperties, "numbersRoutedHere")
 		delete(additionalProperties, "awaitingNumber")
 		delete(additionalProperties, "defaultCallerId")
+		delete(additionalProperties, "forcePrivateCli")
+		delete(additionalProperties, "defaultState")
+		delete(additionalProperties, "recordingEnabled")
 		delete(additionalProperties, "createdAt")
 		delete(additionalProperties, "sipPassword")
 		delete(additionalProperties, "emergencyAddressId")

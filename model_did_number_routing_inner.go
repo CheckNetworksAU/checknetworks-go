@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -21,17 +21,18 @@ var _ MappedNullable = &DidNumberRoutingInner{}
 
 // DidNumberRoutingInner struct for DidNumberRoutingInner
 type DidNumberRoutingInner struct {
-	// Where this step sends the call. Only we set `route_to_server`. You can read a chain that has one, but you cannot send it back. `fax2email` needs the number on a fax plan.
+	// Where this step sends the call. Only we set `route_to_server`. You can read a chain that has one, but you cannot send it back. `fax2email` needs the number on a fax plan. `voicemail` records a message to the mailbox in `voicemailBox`.
 	RouteType string `json:"routeType"`
-	// What it holds depends on `routeType`. It is a trunk's `sipUsername` or its `id`, a phone number, a SIP URI, or an email address. You can send either the `sipUsername` or the `id` of a trunk. It reads back as the `sipUsername`, or the `id` for a trunk with none, such as an IP-authenticated trunk. A SIP URI starts `sip:` or `sips:` and is not a private or reserved address. Null for `disconnected`, `time_of_day` and `geographic`. A phone number is never 000, 112 or 106, in any form (`+61000`, `0061112`, `1831000`). That is a `422`, \"Calls can’t be diverted to an emergency number (000, 112 or 106).\"
+	// What it holds depends on `routeType`. It is a trunk's `sipUsername` or its `id`, a phone number, a SIP URI, or an email address. You can send either the `sipUsername` or the `id` of a trunk. It reads back as the `sipUsername`, or the `id` for a trunk with none, such as an IP-authenticated trunk. A Teams Direct Routing service is sent and reads back by its `label`. A SIP URI starts `sip:` or `sips:` and is not a private or reserved address. Null for `disconnected`, `time_of_day` and `geographic`. A phone number is never 000, 112 or 106, in any form (`+61000`, `0061112`, `1831000`). That is a `422`, \"Calls can’t be diverted to an emergency number (000, 112 or 106).\" For `voicemail` it reads back as the mailbox's first address; send `voicemailBox` instead.
 	RouteTarget NullableString `json:"routeTarget"`
 	// For `disconnected`, what the caller hears. It is `hangup` when you send none. Null for every other route type.
 	DisconnectResponse NullableString `json:"disconnectResponse"`
 	// For `redirect`, the caller ID the forwarded call shows. It is the original caller's (the default) or this number. Null for every other route type.
 	RedirectCallerId NullableString `json:"redirectCallerId"`
 	// Your name for this step; null for none.
-	Label    NullableString                    `json:"label"`
-	Failover NullableNumberRoutingStepFailover `json:"failover"`
+	Label        NullableString                    `json:"label"`
+	VoicemailBox NullableVoicemailBox              `json:"voicemailBox"`
+	Failover     NullableNumberRoutingStepFailover `json:"failover"`
 	// The time zone its windows are in. Required for `time_of_day`, and only there.
 	Timezone *string `json:"timezone,omitempty"`
 	// Required for `time_of_day`, and only there. We check them in order, and the first match takes the call.
@@ -48,13 +49,14 @@ type _DidNumberRoutingInner DidNumberRoutingInner
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewDidNumberRoutingInner(routeType string, routeTarget NullableString, disconnectResponse NullableString, redirectCallerId NullableString, label NullableString, failover NullableNumberRoutingStepFailover) *DidNumberRoutingInner {
+func NewDidNumberRoutingInner(routeType string, routeTarget NullableString, disconnectResponse NullableString, redirectCallerId NullableString, label NullableString, voicemailBox NullableVoicemailBox, failover NullableNumberRoutingStepFailover) *DidNumberRoutingInner {
 	this := DidNumberRoutingInner{}
 	this.RouteType = routeType
 	this.RouteTarget = routeTarget
 	this.DisconnectResponse = disconnectResponse
 	this.RedirectCallerId = redirectCallerId
 	this.Label = label
+	this.VoicemailBox = voicemailBox
 	this.Failover = failover
 	return &this
 }
@@ -193,6 +195,32 @@ func (o *DidNumberRoutingInner) GetLabelOk() (*string, bool) {
 // SetLabel sets field value
 func (o *DidNumberRoutingInner) SetLabel(v string) {
 	o.Label.Set(&v)
+}
+
+// GetVoicemailBox returns the VoicemailBox field value
+// If the value is explicit nil, the zero value for VoicemailBox will be returned
+func (o *DidNumberRoutingInner) GetVoicemailBox() VoicemailBox {
+	if o == nil || o.VoicemailBox.Get() == nil {
+		var ret VoicemailBox
+		return ret
+	}
+
+	return *o.VoicemailBox.Get()
+}
+
+// GetVoicemailBoxOk returns a tuple with the VoicemailBox field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *DidNumberRoutingInner) GetVoicemailBoxOk() (*VoicemailBox, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.VoicemailBox.Get(), o.VoicemailBox.IsSet()
+}
+
+// SetVoicemailBox sets field value
+func (o *DidNumberRoutingInner) SetVoicemailBox(v VoicemailBox) {
+	o.VoicemailBox.Set(&v)
 }
 
 // GetFailover returns the Failover field value
@@ -364,6 +392,7 @@ func (o DidNumberRoutingInner) ToMap() (map[string]interface{}, error) {
 	toSerialize["disconnectResponse"] = o.DisconnectResponse.Get()
 	toSerialize["redirectCallerId"] = o.RedirectCallerId.Get()
 	toSerialize["label"] = o.Label.Get()
+	toSerialize["voicemailBox"] = o.VoicemailBox.Get()
 	toSerialize["failover"] = o.Failover.Get()
 	if !IsNil(o.Timezone) {
 		toSerialize["timezone"] = o.Timezone
@@ -395,6 +424,7 @@ func (o *DidNumberRoutingInner) UnmarshalJSON(data []byte) (err error) {
 		"disconnectResponse",
 		"redirectCallerId",
 		"label",
+		"voicemailBox",
 		"failover",
 	}
 
@@ -430,6 +460,7 @@ func (o *DidNumberRoutingInner) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "disconnectResponse")
 		delete(additionalProperties, "redirectCallerId")
 		delete(additionalProperties, "label")
+		delete(additionalProperties, "voicemailBox")
 		delete(additionalProperties, "failover")
 		delete(additionalProperties, "timezone")
 		delete(additionalProperties, "windows")

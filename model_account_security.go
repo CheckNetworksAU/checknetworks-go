@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -21,7 +21,8 @@ var _ MappedNullable = &AccountSecurity{}
 
 // AccountSecurity Your account's security settings, as on Company Settings > Security. You can only read them here. An Owner or Admin changes them in the portal.
 type AccountSecurity struct {
-	// Whether every staff login must use two-factor to sign in.
+	// Always true. Every portal login must sign in with a second factor, an authenticator app or a passkey, and this can't be turned off.
+	// Deprecated
 	RequireTwoFactor bool `json:"requireTwoFactor"`
 	// The addresses staff may sign in to the portal from. Empty means anywhere. This is the portal's list. Each API key has its own.
 	SignInIpAllowlist    []AccountSecuritySignInIpAllowlistInner `json:"signInIpAllowlist"`
@@ -50,6 +51,7 @@ func NewAccountSecurityWithDefaults() *AccountSecurity {
 }
 
 // GetRequireTwoFactor returns the RequireTwoFactor field value
+// Deprecated
 func (o *AccountSecurity) GetRequireTwoFactor() bool {
 	if o == nil {
 		var ret bool
@@ -61,6 +63,7 @@ func (o *AccountSecurity) GetRequireTwoFactor() bool {
 
 // GetRequireTwoFactorOk returns a tuple with the RequireTwoFactor field value
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *AccountSecurity) GetRequireTwoFactorOk() (*bool, bool) {
 	if o == nil {
 		return nil, false
@@ -69,6 +72,7 @@ func (o *AccountSecurity) GetRequireTwoFactorOk() (*bool, bool) {
 }
 
 // SetRequireTwoFactor sets field value
+// Deprecated
 func (o *AccountSecurity) SetRequireTwoFactor(v bool) {
 	o.RequireTwoFactor = v
 }

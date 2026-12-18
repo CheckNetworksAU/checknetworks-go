@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -27,7 +27,17 @@ type WebhookVoiceHoldEvent struct {
 	EventType  string    `json:"eventType"`
 	OccurredAt time.Time `json:"occurredAt"`
 	// A counter for the deliveries to this endpoint. Each delivery queued for it takes the next number. A redelivery or a replay is a new delivery, so it takes a new, higher number, and an old event sent again sorts after newer ones. Do not order events by it. Order them by `occurredAt`, which a redelivery keeps, and use `eventId` to drop repeats.
-	Sequence             int32                     `json:"sequence"`
+	Sequence int32 `json:"sequence"`
+	// The API version the event's `data` follows. It is `2`, as in the `/v2` paths. Within a version we only ever add fields to an event. Ignore fields you do not know.
+	ApiVersion *string `json:"apiVersion,omitempty"`
+	// `false` when the event comes from the sandbox. You can send both to one endpoint and tell them apart.
+	Livemode *bool `json:"livemode,omitempty"`
+	// `true` for a delivery you asked for with `POST /webhooks/{webhookId}/test`. It is a ping, or a sample event whose `data` describes nothing real. Do not act on it.
+	Test *bool `json:"test,omitempty"`
+	// The account the event belongs to, as `clientNumber` on `GET /account`. A delivery to an endpoint that a key limited to one end user registered leaves it out, tests, redeliveries and replays included.
+	AccountId NullableString `json:"accountId,omitempty"`
+	// Where to read the current state of what the event is about. Events can arrive late or out of order. Re-read it rather than trusting the event alone. Null when there is no single resource to read, and on a test.
+	ResourceUrl          NullableString            `json:"resourceUrl,omitempty"`
 	Data                 WebhookVoiceHoldEventData `json:"data"`
 	AdditionalProperties map[string]interface{}
 }
@@ -152,6 +162,188 @@ func (o *WebhookVoiceHoldEvent) SetSequence(v int32) {
 	o.Sequence = v
 }
 
+// GetApiVersion returns the ApiVersion field value if set, zero value otherwise.
+func (o *WebhookVoiceHoldEvent) GetApiVersion() string {
+	if o == nil || IsNil(o.ApiVersion) {
+		var ret string
+		return ret
+	}
+	return *o.ApiVersion
+}
+
+// GetApiVersionOk returns a tuple with the ApiVersion field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookVoiceHoldEvent) GetApiVersionOk() (*string, bool) {
+	if o == nil || IsNil(o.ApiVersion) {
+		return nil, false
+	}
+	return o.ApiVersion, true
+}
+
+// HasApiVersion returns a boolean if a field has been set.
+func (o *WebhookVoiceHoldEvent) HasApiVersion() bool {
+	if o != nil && !IsNil(o.ApiVersion) {
+		return true
+	}
+
+	return false
+}
+
+// SetApiVersion gets a reference to the given string and assigns it to the ApiVersion field.
+func (o *WebhookVoiceHoldEvent) SetApiVersion(v string) {
+	o.ApiVersion = &v
+}
+
+// GetLivemode returns the Livemode field value if set, zero value otherwise.
+func (o *WebhookVoiceHoldEvent) GetLivemode() bool {
+	if o == nil || IsNil(o.Livemode) {
+		var ret bool
+		return ret
+	}
+	return *o.Livemode
+}
+
+// GetLivemodeOk returns a tuple with the Livemode field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookVoiceHoldEvent) GetLivemodeOk() (*bool, bool) {
+	if o == nil || IsNil(o.Livemode) {
+		return nil, false
+	}
+	return o.Livemode, true
+}
+
+// HasLivemode returns a boolean if a field has been set.
+func (o *WebhookVoiceHoldEvent) HasLivemode() bool {
+	if o != nil && !IsNil(o.Livemode) {
+		return true
+	}
+
+	return false
+}
+
+// SetLivemode gets a reference to the given bool and assigns it to the Livemode field.
+func (o *WebhookVoiceHoldEvent) SetLivemode(v bool) {
+	o.Livemode = &v
+}
+
+// GetTest returns the Test field value if set, zero value otherwise.
+func (o *WebhookVoiceHoldEvent) GetTest() bool {
+	if o == nil || IsNil(o.Test) {
+		var ret bool
+		return ret
+	}
+	return *o.Test
+}
+
+// GetTestOk returns a tuple with the Test field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookVoiceHoldEvent) GetTestOk() (*bool, bool) {
+	if o == nil || IsNil(o.Test) {
+		return nil, false
+	}
+	return o.Test, true
+}
+
+// HasTest returns a boolean if a field has been set.
+func (o *WebhookVoiceHoldEvent) HasTest() bool {
+	if o != nil && !IsNil(o.Test) {
+		return true
+	}
+
+	return false
+}
+
+// SetTest gets a reference to the given bool and assigns it to the Test field.
+func (o *WebhookVoiceHoldEvent) SetTest(v bool) {
+	o.Test = &v
+}
+
+// GetAccountId returns the AccountId field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookVoiceHoldEvent) GetAccountId() string {
+	if o == nil || IsNil(o.AccountId.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.AccountId.Get()
+}
+
+// GetAccountIdOk returns a tuple with the AccountId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookVoiceHoldEvent) GetAccountIdOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.AccountId.Get(), o.AccountId.IsSet()
+}
+
+// HasAccountId returns a boolean if a field has been set.
+func (o *WebhookVoiceHoldEvent) HasAccountId() bool {
+	if o != nil && o.AccountId.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetAccountId gets a reference to the given NullableString and assigns it to the AccountId field.
+func (o *WebhookVoiceHoldEvent) SetAccountId(v string) {
+	o.AccountId.Set(&v)
+}
+
+// SetAccountIdNil sets the value for AccountId to be an explicit nil
+func (o *WebhookVoiceHoldEvent) SetAccountIdNil() {
+	o.AccountId.Set(nil)
+}
+
+// UnsetAccountId ensures that no value is present for AccountId, not even an explicit nil
+func (o *WebhookVoiceHoldEvent) UnsetAccountId() {
+	o.AccountId.Unset()
+}
+
+// GetResourceUrl returns the ResourceUrl field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *WebhookVoiceHoldEvent) GetResourceUrl() string {
+	if o == nil || IsNil(o.ResourceUrl.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.ResourceUrl.Get()
+}
+
+// GetResourceUrlOk returns a tuple with the ResourceUrl field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *WebhookVoiceHoldEvent) GetResourceUrlOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ResourceUrl.Get(), o.ResourceUrl.IsSet()
+}
+
+// HasResourceUrl returns a boolean if a field has been set.
+func (o *WebhookVoiceHoldEvent) HasResourceUrl() bool {
+	if o != nil && o.ResourceUrl.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetResourceUrl gets a reference to the given NullableString and assigns it to the ResourceUrl field.
+func (o *WebhookVoiceHoldEvent) SetResourceUrl(v string) {
+	o.ResourceUrl.Set(&v)
+}
+
+// SetResourceUrlNil sets the value for ResourceUrl to be an explicit nil
+func (o *WebhookVoiceHoldEvent) SetResourceUrlNil() {
+	o.ResourceUrl.Set(nil)
+}
+
+// UnsetResourceUrl ensures that no value is present for ResourceUrl, not even an explicit nil
+func (o *WebhookVoiceHoldEvent) UnsetResourceUrl() {
+	o.ResourceUrl.Unset()
+}
+
 // GetData returns the Data field value
 func (o *WebhookVoiceHoldEvent) GetData() WebhookVoiceHoldEventData {
 	if o == nil {
@@ -190,6 +382,21 @@ func (o WebhookVoiceHoldEvent) ToMap() (map[string]interface{}, error) {
 	toSerialize["eventType"] = o.EventType
 	toSerialize["occurredAt"] = o.OccurredAt
 	toSerialize["sequence"] = o.Sequence
+	if !IsNil(o.ApiVersion) {
+		toSerialize["apiVersion"] = o.ApiVersion
+	}
+	if !IsNil(o.Livemode) {
+		toSerialize["livemode"] = o.Livemode
+	}
+	if !IsNil(o.Test) {
+		toSerialize["test"] = o.Test
+	}
+	if o.AccountId.IsSet() {
+		toSerialize["accountId"] = o.AccountId.Get()
+	}
+	if o.ResourceUrl.IsSet() {
+		toSerialize["resourceUrl"] = o.ResourceUrl.Get()
+	}
 	toSerialize["data"] = o.Data
 
 	for key, value := range o.AdditionalProperties {
@@ -242,6 +449,11 @@ func (o *WebhookVoiceHoldEvent) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "eventType")
 		delete(additionalProperties, "occurredAt")
 		delete(additionalProperties, "sequence")
+		delete(additionalProperties, "apiVersion")
+		delete(additionalProperties, "livemode")
+		delete(additionalProperties, "test")
+		delete(additionalProperties, "accountId")
+		delete(additionalProperties, "resourceUrl")
 		delete(additionalProperties, "data")
 		o.AdditionalProperties = additionalProperties
 	}

@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -1881,7 +1881,10 @@ Limit: 30 per minute for the account (carrier write).
 Gives an order that is waiting for you what it needs. You see this on the
 order as `actionRequired`, and in the `order.appointmentRequired` or
 `order.ntdFull` webhook. We then place the order with the carrier, and it
-keeps its ID.
+keeps its ID. An order with no provisioning request yet waits for it
+instead, announced as `order.provisioningRequired`. An order waiting
+only for its provisioning request is answered by the provisioning call,
+not here.
 
   - **Appointment required:** send `appointmentId`, an appointment you
     reserved from the order's timeslots.
@@ -2372,13 +2375,21 @@ A mistake comes back as a 422 with the reason, and no order is placed. A
 201 means we accepted the order. Follow it with GET
 /data/orders/{orderId}.
 
-An order can need something only you can give. We accept it and hold it
-on our side, and send nothing to the carrier. It needs a technician
-appointment (`order.appointmentRequired`). Or, where every port on the
-NTD is in use, it needs a new NTD or a port to take over
+An order goes to the carrier only once its provisioning request stands.
+Send `staticIp` or `ipv6` and this call makes the request (IPoE), and
+the order is placed at once. Otherwise we hold the order as a draft
+under its PND, announced as `order.provisioningRequired`, with
+`actionRequired` "provisioningRequired". Send the request with POST
+/data/provisioning/ipoe, pppoe or layer2, naming the order. That call
+places it with the carrier.
+
+An order can also need something else only you can give. We accept it
+and hold it on our side, and send nothing to the carrier. It needs a
+technician appointment (`order.appointmentRequired`). Or, where every
+port on the NTD is in use, it needs a new NTD or a port to take over
 (`order.ntdFull`). Its `actionRequired` says what it needs, and its ID is
 a PND. Answer it with PATCH /data/orders/{orderId}. An order still
-waiting after 7 days is cancelled.
+waiting for anything after 7 days is cancelled.
 
 Send `bundleId` to add the order to a bundle as a draft instead (see
 `POST /bundles`). We check the order the same way. Nothing is sent until
@@ -2619,7 +2630,10 @@ Each document is used by one order. We keep it with the order as
 evidence, for as long as we keep the order record. We store it privately
 against your account and never serve it to anyone outside it.
 
-A file of another type or over 10 MB is a `422`.
+We pass the document on to the carrier, so every upload is
+virus-scanned. A file of another type or over 10 MB is a `422`, and so
+is one that fails the scan, or any upload while our scanner can't be
+reached: send it again in a few minutes.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiUploadOccupancyDocumentRequest

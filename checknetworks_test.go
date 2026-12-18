@@ -239,13 +239,15 @@ func TestAnEnumValueAddedLaterIsKept(t *testing.T) {
 }
 
 // OpticommCarrierError has no required field, so it takes any answer too; the
-// oneOf keeps the schema that knew the most of it.
+// oneOf keeps the schema that knew the most of it. Booking an appointment's 400
+// is such a oneOf (the static IP call's was, until #5774 stopped it reaching
+// Opticomm).
 func TestAOneOfFindsItsSchemaWithOrWithoutAFieldAddedLater(t *testing.T) {
 	for _, body := range []string{
 		`{"error":{"status":400,"code":"validation_failed","reason":"The given data was invalid.","messageId":"m-1"}}`,
 		`{"error":{"status":400,"code":"validation_failed","reason":"The given data was invalid.","messageId":"m-1"},"addedLater":true}`,
 	} {
-		var got GetOpticommProductStaticIp400Response
+		var got PostOpticommAppointments400Response
 		if err := json.Unmarshal([]byte(body), &got); err != nil {
 			t.Fatalf("%s: %v", body, err)
 		}

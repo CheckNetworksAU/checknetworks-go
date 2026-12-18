@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -286,7 +286,8 @@ func (r ApiGetOwnApiKeyRequest) Execute() (*GetOwnApiKey200Response, *http.Respo
 /*
 GetOwnApiKey Get This API Key
 
->**Required Scope(s):** none. Any token reads the key it was issued to.
+>**Required Scope(s):** none. Any key's token reads that key. An OAuth
+app's token has no key here and gets 404.
 
 Returns the key the calling token belongs to. You get its name, scopes, IP
 allowlist and end date. While a rotation's overlap runs, you also get when
@@ -380,6 +381,17 @@ func (a *AuthenticationAPIService) GetOwnApiKeyExecute(r ApiGetOwnApiKeyRequest)
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -591,21 +603,248 @@ func (a *AuthenticationAPIService) PingExecute(r ApiPingRequest) (*Ping200Respon
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiRevokeOwnApiKeyRequest struct {
+	ctx                    context.Context
+	ApiService             *AuthenticationAPIService
+	revokeOwnApiKeyRequest *RevokeOwnApiKeyRequest
+	idempotencyKey         *string
+}
+
+func (r ApiRevokeOwnApiKeyRequest) RevokeOwnApiKeyRequest(revokeOwnApiKeyRequest RevokeOwnApiKeyRequest) ApiRevokeOwnApiKeyRequest {
+	r.revokeOwnApiKeyRequest = &revokeOwnApiKeyRequest
+	return r
+}
+
+// **Required.** Send a unique value for this operation, such as a UUID. A retry then never does the work twice. Without it the request answers &#x60;400&#x60;. Send the same key and the same request again and you get the stored response, with &#x60;Idempotent-Replayed: true&#x60;. See Idempotency, above.
+func (r ApiRevokeOwnApiKeyRequest) IdempotencyKey(idempotencyKey string) ApiRevokeOwnApiKeyRequest {
+	r.idempotencyKey = &idempotencyKey
+	return r
+}
+
+func (r ApiRevokeOwnApiKeyRequest) Execute() (*http.Response, error) {
+	return r.ApiService.RevokeOwnApiKeyExecute(r)
+}
+
+/*
+RevokeOwnApiKey Revoke This API Key
+
+>**Required Scope(s):** none. Any key's token revokes that key. An OAuth
+app's token has no key here and gets 404. A key limited to one end user
+gets 403.
+
+Turns the calling key off for good, as Revoke does under API Keys in the
+portal. Its tokens stop working at once, including the token that asked,
+and the key mints no more. A revoked key cannot be turned back on: an
+Owner or Admin creates a new one in the portal.
+
+Use it when your own monitoring finds the key's secret where it should
+not be, so the key stops without waiting for someone who can sign in to
+the portal.
+
+Send the key's current client secret as `clientSecret`, as for
+`POST /account/api-keys/self/rotate`. During a rotation's overlap the
+previous secret is accepted too. Without `clientSecret` the call answers
+`422`, and with a wrong one `403` with code `invalid_client_secret`.
+
+We email the account's Owners when a key revokes itself.
+
+An `Idempotency-Key` is required.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiRevokeOwnApiKeyRequest
+*/
+func (a *AuthenticationAPIService) RevokeOwnApiKey(ctx context.Context) ApiRevokeOwnApiKeyRequest {
+	return ApiRevokeOwnApiKeyRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+func (a *AuthenticationAPIService) RevokeOwnApiKeyExecute(r ApiRevokeOwnApiKeyRequest) (*http.Response, error) {
+	var (
+		localVarHTTPMethod = http.MethodPost
+		localVarPostBody   interface{}
+		formFiles          []formFile
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AuthenticationAPIService.RevokeOwnApiKey")
+	if err != nil {
+		return nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/account/api-keys/self/revoke"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.revokeOwnApiKeyRequest == nil {
+		return nil, reportError("revokeOwnApiKeyRequest is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.idempotencyKey != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "Idempotency-Key", r.idempotencyKey, "simple", "")
+	}
+	// body params
+	localVarPostBody = r.revokeOwnApiKeyRequest
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 409 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarHTTPResponse, newErr
+	}
+
+	return localVarHTTPResponse, nil
+}
+
 type ApiRotateOwnApiKeyRequest struct {
 	ctx                    context.Context
 	ApiService             *AuthenticationAPIService
-	idempotencyKey         *string
 	rotateOwnApiKeyRequest *RotateOwnApiKeyRequest
+	idempotencyKey         *string
+}
+
+func (r ApiRotateOwnApiKeyRequest) RotateOwnApiKeyRequest(rotateOwnApiKeyRequest RotateOwnApiKeyRequest) ApiRotateOwnApiKeyRequest {
+	r.rotateOwnApiKeyRequest = &rotateOwnApiKeyRequest
+	return r
 }
 
 // **Required.** Send a unique value for this operation, such as a UUID. A retry then never does the work twice. Without it the request answers &#x60;400&#x60;. Send the same key and the same request again and you get the stored response, with &#x60;Idempotent-Replayed: true&#x60;. See Idempotency, above.
 func (r ApiRotateOwnApiKeyRequest) IdempotencyKey(idempotencyKey string) ApiRotateOwnApiKeyRequest {
 	r.idempotencyKey = &idempotencyKey
-	return r
-}
-
-func (r ApiRotateOwnApiKeyRequest) RotateOwnApiKeyRequest(rotateOwnApiKeyRequest RotateOwnApiKeyRequest) ApiRotateOwnApiKeyRequest {
-	r.rotateOwnApiKeyRequest = &rotateOwnApiKeyRequest
 	return r
 }
 
@@ -616,11 +855,20 @@ func (r ApiRotateOwnApiKeyRequest) Execute() (*RotateOwnApiKey200Response, *http
 /*
 RotateOwnApiKey Rotate This API Key's Secret
 
->**Required Scope(s):** none. Any token rotates the key it was issued to.
+>**Required Scope(s):** none. Any key's token rotates that key. An OAuth
+app's token has no key here and gets 404.
 
 Gives the calling key a new secret. The secret is returned in this
 response only, so store it before anything else. Use this to roll a secret
 on a schedule without an outage.
+
+Send the key's current client secret as `clientSecret`, the secret you
+request tokens with. A token alone is not enough, so a token that leaks
+from a log cannot be turned into a lasting secret. During a rotation's
+overlap the previous secret is accepted too. Without `clientSecret` the
+call answers `422`, and with a wrong one `403` with code
+`invalid_client_secret`. Nothing is rotated. This field became required
+in 2.0.0-pre.10.
 
 `rotationOverlapHours` is 0 to 168, and the default is 24. It keeps the old
 secret working for that long. Both secrets mint tokens, and tokens from
@@ -632,8 +880,10 @@ replaced still works.
 
 We email the account's Owners each time a key rotates itself.
 
-An `Idempotency-Key` is required. A retry with the same key returns the
-same new secret and does not rotate again.
+An `Idempotency-Key` is required. A retry with the same key within 24
+hours returns the same new secret and does not rotate again. After 24
+hours it answers `410` `idempotency_response_expired`, and still does not
+rotate again.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiRotateOwnApiKeyRequest
@@ -666,6 +916,9 @@ func (a *AuthenticationAPIService) RotateOwnApiKeyExecute(r ApiRotateOwnApiKeyRe
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if r.rotateOwnApiKeyRequest == nil {
+		return localVarReturnValue, nil, reportError("rotateOwnApiKeyRequest is required and must be specified")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}
@@ -744,7 +997,29 @@ func (a *AuthenticationAPIService) RotateOwnApiKeyExecute(r ApiRotateOwnApiKeyRe
 			newErr.model = v
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
 		if localVarHTTPResponse.StatusCode == 409 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 410 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

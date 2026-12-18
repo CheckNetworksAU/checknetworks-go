@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -21,7 +21,7 @@ var _ MappedNullable = &ProductOrder{}
 
 // ProductOrder struct for ProductOrder
 type ProductOrder struct {
-	// The unique NBN Order ID. While nbn does not hold the order, it is one of our PNDs. That is the case when the order is Acknowledged before it reaches nbn, or is PendingReview.
+	// The unique NBN Order ID. While nbn does not hold the order, it is one of our PNDs. That is the case when the order is Acknowledged before it reaches nbn (held for its provisioning request, or on its way), or is PendingReview.
 	Id *string `json:"id,omitempty"`
 	// Link to this order on this API.
 	Href *string `json:"href,omitempty"`
@@ -29,7 +29,7 @@ type ProductOrder struct {
 	OrderType *string `json:"orderType,omitempty"`
 	// The current state of the order, from the nbn Product Order state model, plus one state of ours. `PendingReview` means the order passed our checks but nbn could not accept it as we sent it. The fault is ours and we need nothing from you. We correct and resubmit it. Until nbn gives it an Order ID, its id is one of our PNDs. `GET /nbn/orders/product/{orderId}` accepts the PND, and keeps accepting it afterwards. The order ends `Cancelled` if it cannot be placed. A genuine refusal is never `PendingReview`. Examples are informed consent not evidenced, or no NTD capacity. The order is refused with a 422.
 	State *string `json:"state,omitempty"`
-	// The current substate of the order as per the nbn Product Order state model.
+	// The current substate of the order as per the nbn Product Order state model. An order we hold for its provisioning request is \"Acknowledged\" and \"Pending\" until the provisioning call places it with nbn.
 	SubState *string `json:"subState,omitempty"`
 	// Date when the order was created
 	OrderDate *time.Time `json:"orderDate,omitempty"`

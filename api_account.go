@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -156,6 +156,224 @@ func (a *AccountAPIService) AddCreditAlertRecipientExecute(r ApiAddCreditAlertRe
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 422 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiAddSftpSourceAddressRequest struct {
+	ctx                         context.Context
+	ApiService                  *AccountAPIService
+	addSftpSourceAddressRequest *AddSftpSourceAddressRequest
+	idempotencyKey              *string
+}
+
+func (r ApiAddSftpSourceAddressRequest) AddSftpSourceAddressRequest(addSftpSourceAddressRequest AddSftpSourceAddressRequest) ApiAddSftpSourceAddressRequest {
+	r.addSftpSourceAddressRequest = &addSftpSourceAddressRequest
+	return r
+}
+
+// Optional. Send a unique value for this operation, such as a UUID. A retry then never does the work twice. Send the same key and the same request again and you get the stored response, with &#x60;Idempotent-Replayed: true&#x60;. See Idempotency, above.
+func (r ApiAddSftpSourceAddressRequest) IdempotencyKey(idempotencyKey string) ApiAddSftpSourceAddressRequest {
+	r.idempotencyKey = &idempotencyKey
+	return r
+}
+
+func (r ApiAddSftpSourceAddressRequest) Execute() (*AddSftpSourceAddress201Response, *http.Response, error) {
+	return r.ApiService.AddSftpSourceAddressExecute(r)
+}
+
+/*
+AddSftpSourceAddress Add SFTP Source Address
+
+>**Required Scope(s):** account:create
+
+Adds an address your SFTP logins may connect from. It needs no approval
+from us. Our firewall applies the list every 15 minutes, so the address
+is `pending` until the next apply, given in `appliesBy`, then `live`.
+
+An address must meet all of these, or the request is `422` on
+`ipAddress` saying why:
+
+  - **An IPv4 address, or a prefix no wider than `/24`**, which is 256
+    addresses. A prefix must start on its boundary, such as
+    `203.0.113.0/24`. We store a single address as `/32`. IPv6 is refused.
+  - **Public.** Private, CGNAT (`100.64.0.0/10`) and reserved ranges are
+    refused, and so are our own ranges.
+  - **Not already on your list**, and not covering a blocked address.
+  - **At most 10 addresses** on the account, blocked ones included.
+
+We block an address when our SFTP server sees misuse from it: repeated
+failed logins, or a login as another account's user. A blocked address
+is taken off the firewall and stays on your list, off the firewall, until
+our staff unblock it. You cannot remove it yourself. Contact support to
+ask.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiAddSftpSourceAddressRequest
+*/
+func (a *AccountAPIService) AddSftpSourceAddress(ctx context.Context) ApiAddSftpSourceAddressRequest {
+	return ApiAddSftpSourceAddressRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return AddSftpSourceAddress201Response
+func (a *AccountAPIService) AddSftpSourceAddressExecute(r ApiAddSftpSourceAddressRequest) (*AddSftpSourceAddress201Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPost
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *AddSftpSourceAddress201Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AccountAPIService.AddSftpSourceAddress")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/sftp/source-addresses"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.addSftpSourceAddressRequest == nil {
+		return localVarReturnValue, nil, reportError("addSftpSourceAddressRequest is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.idempotencyKey != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "Idempotency-Key", r.idempotencyKey, "simple", "")
+	}
+	// body params
+	localVarPostBody = r.addSftpSourceAddressRequest
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -428,13 +646,14 @@ Writes a large export in the background instead of one long streamed
 response. The call answers `202` with the export at once. Follow it with
 `GET /exports/{exportId}`, or wait for `export.ready` or `export.failed`.
 A ready export carries a signed `downloadUrl`, good for an hour. We keep
-its file for 7 days.
+its file for 91 days.
 
 The rows are the streamed reads' own. A file holds what `?format=` on
 the list would have streamed for the same window and filters:
 
   - `cdrs`: `GET /voice/cdrs`. Filters `trunk`, `endUser`, `direction`,
-    `disposition`, `q`, `invoice`, `sort`.
+    `disposition`, `q`, `invoice`, `sort`. A `csv` file leaves out the
+    call quality fields, as the streamed CSV does; `ndjson` keeps them.
   - `sms`: `GET /sms`. Filters `direction`, `status`, `q`, `sort`.
   - `invoiceLines`: each invoice issued in the window, one row per line as
     `GET /account/invoices/{invoiceId}?format=csv` has it. No filters.
@@ -1653,11 +1872,12 @@ DeleteEndUserPortalLogo Remove End-User Portal Logo
 
 >**Required Scope(s):** account:update
 
-Remove a logo. Removing one that is not set does nothing. A variant
-other than `light` or `dark` answers `404`.
+Remove a logo. Removing one that is not set does nothing. Without its own
+logos, your status page uses the portal's. Any other variant answers
+`404`.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param variant `light` is the main logo. It also appears on your end users' invoices. `dark` is the dark-mode logo.
+	@param variant `light` is the main logo. It also appears on your end users' invoices. `dark` is the dark-mode logo. `status` is your status page's own logo, and `status-dark` its logo for a header that takes white text.
 	@return ApiDeleteEndUserPortalLogoRequest
 */
 func (a *AccountAPIService) DeleteEndUserPortalLogo(ctx context.Context, variant string) ApiDeleteEndUserPortalLogoRequest {
@@ -1775,6 +1995,336 @@ func (a *AccountAPIService) DeleteEndUserPortalLogoExecute(r ApiDeleteEndUserPor
 			return localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 500 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarHTTPResponse, newErr
+	}
+
+	return localVarHTTPResponse, nil
+}
+
+type ApiDeleteEndUserPortalStatusFaviconRequest struct {
+	ctx            context.Context
+	ApiService     *AccountAPIService
+	idempotencyKey *string
+}
+
+// Optional. Send a unique value for this operation, such as a UUID. A retry then never does the work twice. Send the same key and the same request again and you get the stored response, with &#x60;Idempotent-Replayed: true&#x60;. See Idempotency, above.
+func (r ApiDeleteEndUserPortalStatusFaviconRequest) IdempotencyKey(idempotencyKey string) ApiDeleteEndUserPortalStatusFaviconRequest {
+	r.idempotencyKey = &idempotencyKey
+	return r
+}
+
+func (r ApiDeleteEndUserPortalStatusFaviconRequest) Execute() (*http.Response, error) {
+	return r.ApiService.DeleteEndUserPortalStatusFaviconExecute(r)
+}
+
+/*
+DeleteEndUserPortalStatusFavicon Remove Status Page Favicon
+
+>**Required Scope(s):** account:update
+
+Remove your status page's favicon. The page goes back to your portal
+icon. Removing one that is not set does nothing.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiDeleteEndUserPortalStatusFaviconRequest
+*/
+func (a *AccountAPIService) DeleteEndUserPortalStatusFavicon(ctx context.Context) ApiDeleteEndUserPortalStatusFaviconRequest {
+	return ApiDeleteEndUserPortalStatusFaviconRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+func (a *AccountAPIService) DeleteEndUserPortalStatusFaviconExecute(r ApiDeleteEndUserPortalStatusFaviconRequest) (*http.Response, error) {
+	var (
+		localVarHTTPMethod = http.MethodDelete
+		localVarPostBody   interface{}
+		formFiles          []formFile
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AccountAPIService.DeleteEndUserPortalStatusFavicon")
+	if err != nil {
+		return nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/end-user-portal/status-favicon"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.idempotencyKey != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "Idempotency-Key", r.idempotencyKey, "simple", "")
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarHTTPResponse, newErr
+	}
+
+	return localVarHTTPResponse, nil
+}
+
+type ApiDeleteSftpSourceAddressRequest struct {
+	ctx            context.Context
+	ApiService     *AccountAPIService
+	addressId      string
+	idempotencyKey *string
+}
+
+// Optional. Send a unique value for this operation, such as a UUID. A retry then never does the work twice. Send the same key and the same request again and you get the stored response, with &#x60;Idempotent-Replayed: true&#x60;. See Idempotency, above.
+func (r ApiDeleteSftpSourceAddressRequest) IdempotencyKey(idempotencyKey string) ApiDeleteSftpSourceAddressRequest {
+	r.idempotencyKey = &idempotencyKey
+	return r
+}
+
+func (r ApiDeleteSftpSourceAddressRequest) Execute() (*http.Response, error) {
+	return r.ApiService.DeleteSftpSourceAddressExecute(r)
+}
+
+/*
+DeleteSftpSourceAddress Remove SFTP Source Address
+
+>**Required Scope(s):** account:delete
+
+Removes an address from the addresses your SFTP logins may connect from.
+Our firewall stops taking connections from it at its next apply, within
+15 minutes.
+
+A `blocked` address cannot be removed: the request is `422` on
+`addressId`, and the address stays on your list, off the firewall, until
+our staff unblock it. Contact support to ask.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param addressId The address's `id`, as the list gives it.
+	@return ApiDeleteSftpSourceAddressRequest
+*/
+func (a *AccountAPIService) DeleteSftpSourceAddress(ctx context.Context, addressId string) ApiDeleteSftpSourceAddressRequest {
+	return ApiDeleteSftpSourceAddressRequest{
+		ApiService: a,
+		ctx:        ctx,
+		addressId:  addressId,
+	}
+}
+
+// Execute executes the request
+func (a *AccountAPIService) DeleteSftpSourceAddressExecute(r ApiDeleteSftpSourceAddressRequest) (*http.Response, error) {
+	var (
+		localVarHTTPMethod = http.MethodDelete
+		localVarPostBody   interface{}
+		formFiles          []formFile
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AccountAPIService.DeleteSftpSourceAddress")
+	if err != nil {
+		return nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/sftp/source-addresses/{addressId}"
+	localVarPath = strings.Replace(localVarPath, "{"+"addressId"+"}", url.PathEscape(parameterValueToString(r.addressId, "addressId")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.idempotencyKey != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "Idempotency-Key", r.idempotencyKey, "simple", "")
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -2502,8 +3052,9 @@ Returns your account's audit trail, newest first. It shows what your
 portal users did and what your API keys did, named by the key. It shows
 what each OAuth app you connected did on your account. Those entries show
 as `apiKey`, named by the app, and appear only on your account's trail. It
-also shows what our support staff did on your behalf. Those show as
-`Support`, and we never name the staff member. The entries are the same as
+also shows what our support staff did on your behalf, and the changes our
+staff made to your account's settings, credit and contacts. Those show as
+`Support`, with no name, email or IP address. The entries are the same as
 the portal's Audit Log page. Use them to feed a security log system.
 
 Page with `page`, or follow `nextCursor` by passing it back as `cursor`
@@ -3296,6 +3847,173 @@ func (a *AccountAPIService) GetAccountNoticeExecute(r ApiGetAccountNoticeRequest
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiGetAccountNoticeRecipientsRequest struct {
+	ctx        context.Context
+	ApiService *AccountAPIService
+}
+
+func (r ApiGetAccountNoticeRecipientsRequest) Execute() (*GetAccountNoticeRecipients200Response, *http.Response, error) {
+	return r.ApiService.GetAccountNoticeRecipientsExecute(r)
+}
+
+/*
+GetAccountNoticeRecipients Get Account Notice Recipients
+
+>**Required Scope(s):** account:read
+
+Who we email about each notice across your account. A trunk, residential
+line, data service, transit service or end user can have addresses of
+its own as well: every level that has them hears the notice, each
+address once. With none set anywhere, we email your technical contact,
+else your primary, else your billing contact.
+
+The data and transit notices (`outage`, `serviceDegradation`,
+`orderActionRequired`, `carrierCease`, `ontUpgrade`,
+`connectionProblems`, `serviceOffline` and `transitDown`) also go to the
+users of your account who turned the notice on. For those, the fallback
+contact is emailed only when no user is opted in and no address is set,
+and never for `connectionProblems`, which only goes to those who asked.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiGetAccountNoticeRecipientsRequest
+*/
+func (a *AccountAPIService) GetAccountNoticeRecipients(ctx context.Context) ApiGetAccountNoticeRecipientsRequest {
+	return ApiGetAccountNoticeRecipientsRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return GetAccountNoticeRecipients200Response
+func (a *AccountAPIService) GetAccountNoticeRecipientsExecute(r ApiGetAccountNoticeRecipientsRequest) (*GetAccountNoticeRecipients200Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodGet
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *GetAccountNoticeRecipients200Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AccountAPIService.GetAccountNoticeRecipients")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/account/notice-recipients"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiGetAccountNotificationSettingsRequest struct {
 	ctx        context.Context
 	ApiService *AccountAPIService
@@ -3310,9 +4028,11 @@ GetAccountNotificationSettings Get Notification Settings
 
 >**Required Scope(s):** account:read
 
-Returns where automated mail goes, and whether your residential end users
-are sent data usage notices. Company Settings shows the same in the
-portal.
+Returns where automated mail goes, and whether the account's service
+offline alerts (`service.offline` and `service.online`) are on, and the
+threshold for connection problem alerts. Company Settings shows the same
+in the portal. Services authenticated by the carrier's RADIUS are not
+covered by offline alerts.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiGetAccountNotificationSettingsRequest
@@ -4819,6 +5539,12 @@ its GST, and with GST (`...ExGst`, `...Gst`, `...IncGst`).
 The units count every answered call, including inbound and free ones.
 The charges leave those out.
 
+The call figures, in the charges and the units, are refreshed every 15
+minutes, so a call can take up to 15 minutes to count here. `asAt` is when
+they were last worked out. Data, SMS and number figures are read as you
+ask. A month already billed still shows its calls here as the month's
+usage; its invoice holds what was charged.
+
 Set `format=csv` for the Usage page's charges CSV. It has one row per item,
 then each group's subtotal.
 
@@ -5013,6 +5739,9 @@ is listed alphabetically, including those with no usage. Your own services,
 the ones you have not resold to an end user, come last with
 `endUser: null`, when they have any usage. These are the Usage page's
 "Usage by End User" figures.
+
+The call figures are refreshed every 15 minutes, so a call can take up to
+15 minutes to count here. `asAt` is when they were last worked out.
 
 Set `format=csv` for the Usage page's CSV of the same table. It has units
 only.
@@ -6836,7 +7565,7 @@ GetEndUserPortalLogo Download End-User Portal Logo
 Returns the stored logo image. It answers 404 when none is set.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param variant `light` is the main logo. It also appears on your end users' invoices. `dark` is the dark-mode logo.
+	@param variant `light` is the main logo. It also appears on your end users' invoices. `dark` is the dark-mode logo. `status` is your status page's own logo, and `status-dark` its logo for a header that takes white text.
 	@return ApiGetEndUserPortalLogoRequest
 */
 func (a *AccountAPIService) GetEndUserPortalLogo(ctx context.Context, variant string) ApiGetEndUserPortalLogoRequest {
@@ -6978,6 +7707,162 @@ func (a *AccountAPIService) GetEndUserPortalLogoExecute(r ApiGetEndUserPortalLog
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiGetEndUserPortalStatusFaviconRequest struct {
+	ctx        context.Context
+	ApiService *AccountAPIService
+}
+
+func (r ApiGetEndUserPortalStatusFaviconRequest) Execute() (*os.File, *http.Response, error) {
+	return r.ApiService.GetEndUserPortalStatusFaviconExecute(r)
+}
+
+/*
+GetEndUserPortalStatusFavicon Download Status Page Favicon
+
+>**Required Scope(s):** account:read
+
+Returns your status page's own favicon. It answers 404 when none is set.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiGetEndUserPortalStatusFaviconRequest
+*/
+func (a *AccountAPIService) GetEndUserPortalStatusFavicon(ctx context.Context) ApiGetEndUserPortalStatusFaviconRequest {
+	return ApiGetEndUserPortalStatusFaviconRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return *os.File
+func (a *AccountAPIService) GetEndUserPortalStatusFaviconExecute(r ApiGetEndUserPortalStatusFaviconRequest) (*os.File, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodGet
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *os.File
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AccountAPIService.GetEndUserPortalStatusFavicon")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/end-user-portal/status-favicon"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"image/png", "application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiGetExportRequest struct {
 	ctx        context.Context
 	ApiService *AccountAPIService
@@ -6994,7 +7879,7 @@ GetExport Get an Export
 >**Required Scope(s):** the read scope of the export's type (`voice:read`, `sms:read`, `billing:read` or `data:read`)
 
 The export's state, row count and size. While it is `ready` and its file
-is kept (7 days), `downloadUrl` is a signed link to the file. The link is
+is kept (91 days), `downloadUrl` is a signed link to the file. The link is
 good for one hour. Each read gives a new one, so read the export again
 when a link has expired.
 
@@ -7185,7 +8070,7 @@ GetExportDownload Download an Export
 The file of a ready export, through the signed `downloadUrl` that
 `GET /exports/{exportId}` gives you. It needs no token. The signature is
 the authority, and it lasts one hour. An expired or altered link answers
-`403`, so read the export again for a new one. A file past its 7 days
+`403`, so read the export again for a new one. A file past its 91 days
 answers `410`.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
@@ -7738,6 +8623,205 @@ func (a *AccountAPIService) GetInvoiceExecute(r ApiGetInvoiceRequest) (*GetInvoi
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 422 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiGetInvoiceCallsCsvRequest struct {
+	ctx        context.Context
+	ApiService *AccountAPIService
+	invoiceId  string
+}
+
+func (r ApiGetInvoiceCallsCsvRequest) Execute() (string, *http.Response, error) {
+	return r.ApiService.GetInvoiceCallsCsvExecute(r)
+}
+
+/*
+GetInvoiceCallsCsv Download Invoice Calls CSV
+
+>**Required Scope(s):** billing:read
+
+Downloads every call a Detailed invoice charges, as CSV. The invoice's
+PDF lists up to 5,000 calls; this file lists them all. It is the same file
+the portal offers and the invoice email attaches when it is under 10 MB.
+
+One row per call, after a header row:
+
+| Column | Holds |
+|---|---|
+| `Date / Time` | When the call started, on the invoice's clock (`YYYY-MM-DD HH:MM:SS`). |
+| `Time Zone` | That clock, as an IANA zone. |
+| `Number Dialled` | The number called. |
+| `Duration (seconds)` | The call's length. |
+| `Call Class` | The class the call is billed under, as the invoice names it. |
+| `Charge (excl. GST)` | The call's charge in dollars, to $0.0001. |
+| `Included` | `Yes` when a plan included the call, which then charges `0.0000`. |
+
+A Summary invoice, an invoice with no calls, a draft, or an invoice
+outside your account returns `404`.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param invoiceId The invoice's `id`, as `GET /account/invoices` gives it.
+	@return ApiGetInvoiceCallsCsvRequest
+*/
+func (a *AccountAPIService) GetInvoiceCallsCsv(ctx context.Context, invoiceId string) ApiGetInvoiceCallsCsvRequest {
+	return ApiGetInvoiceCallsCsvRequest{
+		ApiService: a,
+		ctx:        ctx,
+		invoiceId:  invoiceId,
+	}
+}
+
+// Execute executes the request
+//
+//	@return string
+func (a *AccountAPIService) GetInvoiceCallsCsvExecute(r ApiGetInvoiceCallsCsvRequest) (string, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodGet
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue string
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AccountAPIService.GetInvoiceCallsCsv")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/account/invoices/{invoiceId}/calls.csv"
+	localVarPath = strings.Replace(localVarPath, "{"+"invoiceId"+"}", url.PathEscape(parameterValueToString(r.invoiceId, "invoiceId")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"text/csv", "application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -9895,7 +10979,10 @@ ListCreditNotes List Credit Notes
 
 Returns a paginated list of credit notes issued against your account,
 ordered newest first. Only issued credit notes are returned. `q` searches
-the credit note number.
+the credit note number. A balance adjustment we make on our side is not a
+credit note sent to you and is not listed: it shows on your statement
+(`GET /account/statement`) as a *Balance adjustment* line against the
+invoice.
 
 ### Bulk export
 
@@ -11828,6 +12915,259 @@ func (a *AccountAPIService) ListPaymentsExecute(r ApiListPaymentsRequest) (*List
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiListSftpSourceAddressesRequest struct {
+	ctx          context.Context
+	ApiService   *AccountAPIService
+	page         *int32
+	perPage      *int32
+	sort         *string
+	q            *string
+	updatedSince *string
+	createdFrom  *string
+	createdTo    *string
+}
+
+// The page to return, from &#x60;1&#x60;. A value that is not a whole number of at least 1 is refused with &#x60;422 - validation_failed&#x60; naming &#x60;page&#x60;. We never change it for you.
+func (r ApiListSftpSourceAddressesRequest) Page(page int32) ApiListSftpSourceAddressesRequest {
+	r.page = &page
+	return r
+}
+
+// Rows per page. Send a whole number from &#x60;1&#x60; to &#x60;200&#x60;. The default is &#x60;50&#x60;. A value outside that range, or not a whole number, is refused with &#x60;422 - validation_failed&#x60; naming &#x60;perPage&#x60;. We never reduce or round it.
+func (r ApiListSftpSourceAddressesRequest) PerPage(perPage int32) ApiListSftpSourceAddressesRequest {
+	r.perPage = &perPage
+	return r
+}
+
+// Order by this field, &#x60;-&#x60; in front for descending. An unknown field is &#x60;422&#x60;.
+func (r ApiListSftpSourceAddressesRequest) Sort(sort string) ApiListSftpSourceAddressesRequest {
+	r.sort = &sort
+	return r
+}
+
+// Only rows whose searchable fields contain this text, ignoring case. Each list&#39;s description names the fields it searches. Send at most 100 characters. A longer value is refused with &#x60;422 - validation_failed&#x60;.
+func (r ApiListSftpSourceAddressesRequest) Q(q string) ApiListSftpSourceAddressesRequest {
+	r.q = &q
+	return r
+}
+
+// Only rows changed at or after this time. Send an ISO 8601 date or date-time, such as &#x60;2026-11-01&#x60; or &#x60;2026-11-01T09:00:00Z&#x60;. A date alone means the start of that day (UTC). Any other value is refused with &#x60;422 - validation_failed&#x60;.
+func (r ApiListSftpSourceAddressesRequest) UpdatedSince(updatedSince string) ApiListSftpSourceAddressesRequest {
+	r.updatedSince = &updatedSince
+	return r
+}
+
+// Only rows created at or after this time. Send an ISO 8601 date or date-time. A date alone means the start of that day (UTC). Any other value is refused with &#x60;422 - validation_failed&#x60;.
+func (r ApiListSftpSourceAddressesRequest) CreatedFrom(createdFrom string) ApiListSftpSourceAddressesRequest {
+	r.createdFrom = &createdFrom
+	return r
+}
+
+// Only rows created at or before this time. Send an ISO 8601 date or date-time. A date alone includes the whole of that day (UTC). Any other value is refused with &#x60;422 - validation_failed&#x60;.
+func (r ApiListSftpSourceAddressesRequest) CreatedTo(createdTo string) ApiListSftpSourceAddressesRequest {
+	r.createdTo = &createdTo
+	return r
+}
+
+func (r ApiListSftpSourceAddressesRequest) Execute() (*ListSftpSourceAddresses200Response, *http.Response, error) {
+	return r.ApiService.ListSftpSourceAddressesExecute(r)
+}
+
+/*
+ListSftpSourceAddresses List SFTP Source Addresses
+
+>**Required Scope(s):** account:read
+
+Returns the addresses your SFTP logins may connect from, in address
+order, paged like every list. They are the ones under Integrations in
+Company Settings. Our SFTP server takes connections only from the
+addresses on this list, for call record exports and usage uploads alike.
+`q` searches the address and its description.
+
+Each address is `pending` until our firewall's next apply carries it,
+then `live`. A `blocked` address is off the list until our staff unblock
+it.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiListSftpSourceAddressesRequest
+*/
+func (a *AccountAPIService) ListSftpSourceAddresses(ctx context.Context) ApiListSftpSourceAddressesRequest {
+	return ApiListSftpSourceAddressesRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return ListSftpSourceAddresses200Response
+func (a *AccountAPIService) ListSftpSourceAddressesExecute(r ApiListSftpSourceAddressesRequest) (*ListSftpSourceAddresses200Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodGet
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *ListSftpSourceAddresses200Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AccountAPIService.ListSftpSourceAddresses")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/sftp/source-addresses"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	if r.page != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
+	} else {
+		var defaultValue int32 = 1
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", defaultValue, "form", "")
+		r.page = &defaultValue
+	}
+	if r.perPage != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "perPage", r.perPage, "form", "")
+	} else {
+		var defaultValue int32 = 50
+		parameterAddToHeaderOrQuery(localVarQueryParams, "perPage", defaultValue, "form", "")
+		r.perPage = &defaultValue
+	}
+	if r.sort != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "sort", r.sort, "form", "")
+	}
+	if r.q != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "q", r.q, "form", "")
+	}
+	if r.updatedSince != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "updatedSince", r.updatedSince, "form", "")
+	}
+	if r.createdFrom != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "createdFrom", r.createdFrom, "form", "")
+	}
+	if r.createdTo != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "createdTo", r.createdTo, "form", "")
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiListUsageAlertsRequest struct {
 	ctx        context.Context
 	ApiService *AccountAPIService
@@ -12357,8 +13697,17 @@ PatchAccountNotificationSettings Update Notification Settings
 
 >**Required Scope(s):** account:update
 
-Changes the notification address, the usage notices, or both. Only the
-fields you send change. A sender must be one of `availableSenders`.
+Changes the notification address and the service offline alerts. Only
+the fields sent change; in `offlineAlerts`, only the switches sent.
+Offline alerts send `service.offline` when a live data service has been
+offline for 10 minutes and `service.online` when it is back, and, with
+`email` on, email them to the `serviceOffline` notice recipients.
+Services authenticated by the carrier's RADIUS are not covered.
+
+`connectionProblemAlerts.minDropouts` sets how many dropouts in 24 hours
+put a service on the daily connection problem alert, from 1 to 500. Null
+puts back the default, 10. Every change is recorded in the audit log, as
+a change in the portal is.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiPatchAccountNotificationSettingsRequest
@@ -12542,6 +13891,13 @@ that has less than 4.5:1 contrast against white, and the error gives
 its ratio. Set logos with `PUT /end-user-portal/logos/{variant}` and the
 icon with `PUT /end-user-portal/icon`. Each change is in your audit log
 under this key's name.
+
+The `statusPage` fields brand your own status page. They don't need the
+display name. We refuse a `statusPageBrandColor` with less than 4.5:1
+contrast against white, and a `statusPageHeaderColor` whose text reaches
+4.5:1 in neither white nor dark ink, and the error gives the ratios. Set
+the status page's logos with the `status` and `status-dark` variants, and
+its favicon with `PUT /end-user-portal/status-favicon`.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiPatchEndUserPortalBrandingRequest
@@ -13852,12 +15208,12 @@ PutEndUserPortalLogo Upload End-User Portal Logo
 
 Replace a logo. Send the image as the multipart field `logo`. The light
 logo is PNG or JPEG, because it is also your invoice logo. The dark logo
-is PNG, JPEG or WebP. We never accept SVG. We read the format from the
+and the status page's logos are PNG, JPEG or WebP. We never accept SVG. We read the format from the
 file's content, not its name. The size limit is the portal's, which is
 1 MB unless we have told you otherwise.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param variant `light` is the main logo. It also appears on your end users' invoices. `dark` is the dark-mode logo.
+	@param variant `light` is the main logo. It also appears on your end users' invoices. `dark` is the dark-mode logo. `status` is your status page's own logo, and `status-dark` its logo for a header that takes white text.
 	@return ApiPutEndUserPortalLogoRequest
 */
 func (a *AccountAPIService) PutEndUserPortalLogo(ctx context.Context, variant string) ApiPutEndUserPortalLogoRequest {
@@ -13974,6 +15330,200 @@ func (a *AccountAPIService) PutEndUserPortalLogoExecute(r ApiPutEndUserPortalLog
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 404 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiPutEndUserPortalStatusFaviconRequest struct {
+	ctx            context.Context
+	ApiService     *AccountAPIService
+	icon           *os.File
+	idempotencyKey *string
+}
+
+func (r ApiPutEndUserPortalStatusFaviconRequest) Icon(icon *os.File) ApiPutEndUserPortalStatusFaviconRequest {
+	r.icon = icon
+	return r
+}
+
+// Optional. Send a unique value for this operation, such as a UUID. A retry then never does the work twice. Send the same key and the same request again and you get the stored response, with &#x60;Idempotent-Replayed: true&#x60;. See Idempotency, above.
+func (r ApiPutEndUserPortalStatusFaviconRequest) IdempotencyKey(idempotencyKey string) ApiPutEndUserPortalStatusFaviconRequest {
+	r.idempotencyKey = &idempotencyKey
+	return r
+}
+
+func (r ApiPutEndUserPortalStatusFaviconRequest) Execute() (*GetEndUserPortalBranding200Response, *http.Response, error) {
+	return r.ApiService.PutEndUserPortalStatusFaviconExecute(r)
+}
+
+/*
+PutEndUserPortalStatusFavicon Upload Status Page Favicon
+
+>**Required Scope(s):** account:update
+
+Replace the favicon of your own status page, the icon in its browser
+tab. Send the image as the multipart field `icon`. It follows the portal
+icon's rules: a square PNG, at least 180 by 180 pixels and up to 512 KB.
+We never accept SVG. We read the format from the file's content, not its
+name. With none set, the status page uses your portal icon.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiPutEndUserPortalStatusFaviconRequest
+*/
+func (a *AccountAPIService) PutEndUserPortalStatusFavicon(ctx context.Context) ApiPutEndUserPortalStatusFaviconRequest {
+	return ApiPutEndUserPortalStatusFaviconRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return GetEndUserPortalBranding200Response
+func (a *AccountAPIService) PutEndUserPortalStatusFaviconExecute(r ApiPutEndUserPortalStatusFaviconRequest) (*GetEndUserPortalBranding200Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPut
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *GetEndUserPortalBranding200Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AccountAPIService.PutEndUserPortalStatusFavicon")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/end-user-portal/status-favicon"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.icon == nil {
+		return localVarReturnValue, nil, reportError("icon is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"multipart/form-data"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.idempotencyKey != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "Idempotency-Key", r.idempotencyKey, "simple", "")
+	}
+	var iconLocalVarFormFileName string
+	var iconLocalVarFileName string
+	var iconLocalVarFileBytes []byte
+
+	iconLocalVarFormFileName = "icon"
+	iconLocalVarFile := r.icon
+
+	if iconLocalVarFile != nil {
+		fbs, _ := io.ReadAll(iconLocalVarFile)
+
+		iconLocalVarFileBytes = fbs
+		iconLocalVarFileName = iconLocalVarFile.Name()
+		iconLocalVarFile.Close()
+		formFiles = append(formFiles, formFile{fileBytes: iconLocalVarFileBytes, fileName: iconLocalVarFileName, formFileName: iconLocalVarFormFileName})
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -14945,6 +16495,196 @@ func (a *AccountAPIService) ResetSandboxExecute(r ApiResetSandboxRequest) (*Rese
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 404 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiSetAccountNoticeRecipientsRequest struct {
+	ctx                    context.Context
+	ApiService             *AccountAPIService
+	noticeRecipientsUpdate *NoticeRecipientsUpdate
+	idempotencyKey         *string
+}
+
+func (r ApiSetAccountNoticeRecipientsRequest) NoticeRecipientsUpdate(noticeRecipientsUpdate NoticeRecipientsUpdate) ApiSetAccountNoticeRecipientsRequest {
+	r.noticeRecipientsUpdate = &noticeRecipientsUpdate
+	return r
+}
+
+// Optional. Send a unique value for this operation, such as a UUID. A retry then never does the work twice. Send the same key and the same request again and you get the stored response, with &#x60;Idempotent-Replayed: true&#x60;. See Idempotency, above.
+func (r ApiSetAccountNoticeRecipientsRequest) IdempotencyKey(idempotencyKey string) ApiSetAccountNoticeRecipientsRequest {
+	r.idempotencyKey = &idempotencyKey
+	return r
+}
+
+func (r ApiSetAccountNoticeRecipientsRequest) Execute() (*GetAccountNoticeRecipients200Response, *http.Response, error) {
+	return r.ApiService.SetAccountNoticeRecipientsExecute(r)
+}
+
+/*
+SetAccountNoticeRecipients Set Account Notice Recipients
+
+>**Required Scope(s):** account:update
+
+Replaces the account's addresses for one notice type: any of the types
+in `NoticeRecipientsUpdate`. Send an empty `emails` to clear them.
+At most 10.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiSetAccountNoticeRecipientsRequest
+*/
+func (a *AccountAPIService) SetAccountNoticeRecipients(ctx context.Context) ApiSetAccountNoticeRecipientsRequest {
+	return ApiSetAccountNoticeRecipientsRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return GetAccountNoticeRecipients200Response
+func (a *AccountAPIService) SetAccountNoticeRecipientsExecute(r ApiSetAccountNoticeRecipientsRequest) (*GetAccountNoticeRecipients200Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPut
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *GetAccountNoticeRecipients200Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AccountAPIService.SetAccountNoticeRecipients")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/account/notice-recipients"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.noticeRecipientsUpdate == nil {
+		return localVarReturnValue, nil, reportError("noticeRecipientsUpdate is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.idempotencyKey != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "Idempotency-Key", r.idempotencyKey, "simple", "")
+	}
+	// body params
+	localVarPostBody = r.noticeRecipientsUpdate
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
 			var v Error
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

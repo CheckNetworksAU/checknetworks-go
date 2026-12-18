@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -23,7 +23,10 @@ var _ MappedNullable = &PostDataProvisioningLayer2Request{}
 type PostDataProvisioningLayer2Request struct {
 	// The Order to provision (your PND reference or the carrier order number).
 	OrderNumber string `json:"orderNumber"`
-	// The interconnect to hand this service off on, from GET /data/layer2/destinations. Leave it out to use your default destination for the order's POI. We choose the outer VLAN (S-Tag) on it from that POI.
+	// The interconnect to hand this service off on, from GET /data/interconnects or GET /data/layer2/destinations. Leave it out to use your default destination for the order's POI. We choose the outer VLAN (S-Tag) on it from that POI.
+	InterconnectId *string `json:"interconnectId,omitempty"`
+	// The same as `interconnectId`, kept for compatibility. Use `interconnectId`. Both with different values is a `422`.
+	// Deprecated
 	Handoff *string `json:"handoff,omitempty"`
 	// The inner VLAN (C-Tag) to use for this service, if you want to pick it. It is refused when it is reserved or in use on the handoff it lands on, as `GET /data/interconnects/{interconnectId}/tags/{tag}` answers. If another of your pending orders has already chosen it, it is accepted with a warning in `warnings`: the service built first keeps the tag, and the other is refused when it is built.  If you leave it out, we allocate the next free one and return it to you.  Either way, we allocate the tags as soon as you ask, not when the carrier finishes. You can configure your own side immediately, and a tag we allocate is never given to another order meanwhile.
 	CTag                 *int32 `json:"cTag,omitempty"`
@@ -74,7 +77,40 @@ func (o *PostDataProvisioningLayer2Request) SetOrderNumber(v string) {
 	o.OrderNumber = v
 }
 
+// GetInterconnectId returns the InterconnectId field value if set, zero value otherwise.
+func (o *PostDataProvisioningLayer2Request) GetInterconnectId() string {
+	if o == nil || IsNil(o.InterconnectId) {
+		var ret string
+		return ret
+	}
+	return *o.InterconnectId
+}
+
+// GetInterconnectIdOk returns a tuple with the InterconnectId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *PostDataProvisioningLayer2Request) GetInterconnectIdOk() (*string, bool) {
+	if o == nil || IsNil(o.InterconnectId) {
+		return nil, false
+	}
+	return o.InterconnectId, true
+}
+
+// HasInterconnectId returns a boolean if a field has been set.
+func (o *PostDataProvisioningLayer2Request) HasInterconnectId() bool {
+	if o != nil && !IsNil(o.InterconnectId) {
+		return true
+	}
+
+	return false
+}
+
+// SetInterconnectId gets a reference to the given string and assigns it to the InterconnectId field.
+func (o *PostDataProvisioningLayer2Request) SetInterconnectId(v string) {
+	o.InterconnectId = &v
+}
+
 // GetHandoff returns the Handoff field value if set, zero value otherwise.
+// Deprecated
 func (o *PostDataProvisioningLayer2Request) GetHandoff() string {
 	if o == nil || IsNil(o.Handoff) {
 		var ret string
@@ -85,6 +121,7 @@ func (o *PostDataProvisioningLayer2Request) GetHandoff() string {
 
 // GetHandoffOk returns a tuple with the Handoff field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *PostDataProvisioningLayer2Request) GetHandoffOk() (*string, bool) {
 	if o == nil || IsNil(o.Handoff) {
 		return nil, false
@@ -102,6 +139,7 @@ func (o *PostDataProvisioningLayer2Request) HasHandoff() bool {
 }
 
 // SetHandoff gets a reference to the given string and assigns it to the Handoff field.
+// Deprecated
 func (o *PostDataProvisioningLayer2Request) SetHandoff(v string) {
 	o.Handoff = &v
 }
@@ -149,6 +187,9 @@ func (o PostDataProvisioningLayer2Request) MarshalJSON() ([]byte, error) {
 func (o PostDataProvisioningLayer2Request) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["orderNumber"] = o.OrderNumber
+	if !IsNil(o.InterconnectId) {
+		toSerialize["interconnectId"] = o.InterconnectId
+	}
 	if !IsNil(o.Handoff) {
 		toSerialize["handoff"] = o.Handoff
 	}
@@ -199,6 +240,7 @@ func (o *PostDataProvisioningLayer2Request) UnmarshalJSON(data []byte) (err erro
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "orderNumber")
+		delete(additionalProperties, "interconnectId")
 		delete(additionalProperties, "handoff")
 		delete(additionalProperties, "cTag")
 		o.AdditionalProperties = additionalProperties

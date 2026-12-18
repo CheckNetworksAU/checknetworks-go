@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -27,8 +27,10 @@ type WebhookEndUserEventData struct {
 	// Your own reference for the end user, or null when it has none or it is withheld.
 	Reference NullableString `json:"reference,omitempty"`
 	// On `endUser.updated`, the names of the fields that changed, such as `name` or `billingEmail`. The values are not sent.
-	ChangedFields []string  `json:"changedFields,omitempty"`
-	ChangedAt     time.Time `json:"changedAt"`
+	ChangedFields []string `json:"changedFields,omitempty"`
+	// On `endUser.suspended` only, why the end user was suspended: `nonPayment` or `other`, as the suspension gave it. A suspension we place, or one made without a type, is `other`.
+	ReasonType *string   `json:"reasonType,omitempty"`
+	ChangedAt  time.Time `json:"changedAt"`
 	// Always `false`. The event is a pointer; read the end user for its details.
 	Full bool `json:"full"`
 	// `true` when the end user is under a safety flag and contact details are withheld.
@@ -158,6 +160,38 @@ func (o *WebhookEndUserEventData) SetChangedFields(v []string) {
 	o.ChangedFields = v
 }
 
+// GetReasonType returns the ReasonType field value if set, zero value otherwise.
+func (o *WebhookEndUserEventData) GetReasonType() string {
+	if o == nil || IsNil(o.ReasonType) {
+		var ret string
+		return ret
+	}
+	return *o.ReasonType
+}
+
+// GetReasonTypeOk returns a tuple with the ReasonType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *WebhookEndUserEventData) GetReasonTypeOk() (*string, bool) {
+	if o == nil || IsNil(o.ReasonType) {
+		return nil, false
+	}
+	return o.ReasonType, true
+}
+
+// HasReasonType returns a boolean if a field has been set.
+func (o *WebhookEndUserEventData) HasReasonType() bool {
+	if o != nil && !IsNil(o.ReasonType) {
+		return true
+	}
+
+	return false
+}
+
+// SetReasonType gets a reference to the given string and assigns it to the ReasonType field.
+func (o *WebhookEndUserEventData) SetReasonType(v string) {
+	o.ReasonType = &v
+}
+
 // GetChangedAt returns the ChangedAt field value
 func (o *WebhookEndUserEventData) GetChangedAt() time.Time {
 	if o == nil {
@@ -247,6 +281,9 @@ func (o WebhookEndUserEventData) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ChangedFields) {
 		toSerialize["changedFields"] = o.ChangedFields
 	}
+	if !IsNil(o.ReasonType) {
+		toSerialize["reasonType"] = o.ReasonType
+	}
 	toSerialize["changedAt"] = o.ChangedAt
 	toSerialize["full"] = o.Full
 	toSerialize["detailsWithheld"] = o.DetailsWithheld
@@ -299,6 +336,7 @@ func (o *WebhookEndUserEventData) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "endUserId")
 		delete(additionalProperties, "reference")
 		delete(additionalProperties, "changedFields")
+		delete(additionalProperties, "reasonType")
 		delete(additionalProperties, "changedAt")
 		delete(additionalProperties, "full")
 		delete(additionalProperties, "detailsWithheld")

@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -21,8 +21,10 @@ var _ MappedNullable = &ListAccountNotices200Response{}
 
 // ListAccountNotices200Response struct for ListAccountNotices200Response
 type ListAccountNotices200Response struct {
-	// Notices matching the query. Absent on a cursor page.
+	// Notices matching the query, counted no further than 10,000. Absent on a cursor page. Page numbers reach at most 10,000 notices (`page × perPage`); a deeper page is `422` on `page`, so walk further with `cursor`.
 	Total *int32 `json:"total,omitempty"`
+	// True when more than 10,000 notices match, so `total` reads 10,000. Absent on a cursor page.
+	TotalIsBounded *bool `json:"totalIsBounded,omitempty"`
 	// The page returned. Absent on a cursor page.
 	Page    *int32 `json:"page,omitempty"`
 	PerPage int32  `json:"perPage"`
@@ -84,6 +86,38 @@ func (o *ListAccountNotices200Response) HasTotal() bool {
 // SetTotal gets a reference to the given int32 and assigns it to the Total field.
 func (o *ListAccountNotices200Response) SetTotal(v int32) {
 	o.Total = &v
+}
+
+// GetTotalIsBounded returns the TotalIsBounded field value if set, zero value otherwise.
+func (o *ListAccountNotices200Response) GetTotalIsBounded() bool {
+	if o == nil || IsNil(o.TotalIsBounded) {
+		var ret bool
+		return ret
+	}
+	return *o.TotalIsBounded
+}
+
+// GetTotalIsBoundedOk returns a tuple with the TotalIsBounded field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ListAccountNotices200Response) GetTotalIsBoundedOk() (*bool, bool) {
+	if o == nil || IsNil(o.TotalIsBounded) {
+		return nil, false
+	}
+	return o.TotalIsBounded, true
+}
+
+// HasTotalIsBounded returns a boolean if a field has been set.
+func (o *ListAccountNotices200Response) HasTotalIsBounded() bool {
+	if o != nil && !IsNil(o.TotalIsBounded) {
+		return true
+	}
+
+	return false
+}
+
+// SetTotalIsBounded gets a reference to the given bool and assigns it to the TotalIsBounded field.
+func (o *ListAccountNotices200Response) SetTotalIsBounded(v bool) {
+	o.TotalIsBounded = &v
 }
 
 // GetPage returns the Page field value if set, zero value otherwise.
@@ -205,6 +239,9 @@ func (o ListAccountNotices200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Total) {
 		toSerialize["total"] = o.Total
 	}
+	if !IsNil(o.TotalIsBounded) {
+		toSerialize["totalIsBounded"] = o.TotalIsBounded
+	}
 	if !IsNil(o.Page) {
 		toSerialize["page"] = o.Page
 	}
@@ -257,6 +294,7 @@ func (o *ListAccountNotices200Response) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "total")
+		delete(additionalProperties, "totalIsBounded")
 		delete(additionalProperties, "page")
 		delete(additionalProperties, "perPage")
 		delete(additionalProperties, "nextCursor")

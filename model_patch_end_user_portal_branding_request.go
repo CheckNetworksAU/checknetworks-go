@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -20,16 +20,19 @@ var _ MappedNullable = &PatchEndUserPortalBrandingRequest{}
 
 // PatchEndUserPortalBrandingRequest struct for PatchEndUserPortalBrandingRequest
 type PatchEndUserPortalBrandingRequest struct {
-	DisplayName          *string        `json:"displayName,omitempty"`
-	BrandColor           NullableString `json:"brandColor,omitempty" validate:"regexp=^#[0-9A-Fa-f]{6}$"`
-	SupportEmail         NullableString `json:"supportEmail,omitempty"`
-	SupportPhone         NullableString `json:"supportPhone,omitempty"`
-	SupportUrl           NullableString `json:"supportUrl,omitempty"`
-	SupportHours         NullableString `json:"supportHours,omitempty"`
-	AfterHoursPhone      NullableString `json:"afterHoursPhone,omitempty"`
-	TicketsEnabled       *bool          `json:"ticketsEnabled,omitempty"`
-	EmailLogoPosition    *string        `json:"emailLogoPosition,omitempty"`
-	AdditionalProperties map[string]interface{}
+	DisplayName           *string        `json:"displayName,omitempty"`
+	BrandColor            NullableString `json:"brandColor,omitempty" validate:"regexp=^#[0-9A-Fa-f]{6}$"`
+	SupportEmail          NullableString `json:"supportEmail,omitempty"`
+	SupportPhone          NullableString `json:"supportPhone,omitempty"`
+	SupportUrl            NullableString `json:"supportUrl,omitempty"`
+	SupportHours          NullableString `json:"supportHours,omitempty"`
+	AfterHoursPhone       NullableString `json:"afterHoursPhone,omitempty"`
+	TicketsEnabled        *bool          `json:"ticketsEnabled,omitempty"`
+	EmailLogoPosition     *string        `json:"emailLogoPosition,omitempty"`
+	StatusPageName        NullableString `json:"statusPageName,omitempty"`
+	StatusPageBrandColor  NullableString `json:"statusPageBrandColor,omitempty" validate:"regexp=^#[0-9A-Fa-f]{6}$"`
+	StatusPageHeaderColor NullableString `json:"statusPageHeaderColor,omitempty" validate:"regexp=^#[0-9A-Fa-f]{6}$"`
+	AdditionalProperties  map[string]interface{}
 }
 
 type _PatchEndUserPortalBrandingRequest PatchEndUserPortalBrandingRequest
@@ -405,6 +408,135 @@ func (o *PatchEndUserPortalBrandingRequest) SetEmailLogoPosition(v string) {
 	o.EmailLogoPosition = &v
 }
 
+// GetStatusPageName returns the StatusPageName field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *PatchEndUserPortalBrandingRequest) GetStatusPageName() string {
+	if o == nil || IsNil(o.StatusPageName.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.StatusPageName.Get()
+}
+
+// GetStatusPageNameOk returns a tuple with the StatusPageName field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PatchEndUserPortalBrandingRequest) GetStatusPageNameOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.StatusPageName.Get(), o.StatusPageName.IsSet()
+}
+
+// HasStatusPageName returns a boolean if a field has been set.
+func (o *PatchEndUserPortalBrandingRequest) HasStatusPageName() bool {
+	if o != nil && o.StatusPageName.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetStatusPageName gets a reference to the given NullableString and assigns it to the StatusPageName field.
+func (o *PatchEndUserPortalBrandingRequest) SetStatusPageName(v string) {
+	o.StatusPageName.Set(&v)
+}
+
+// SetStatusPageNameNil sets the value for StatusPageName to be an explicit nil
+func (o *PatchEndUserPortalBrandingRequest) SetStatusPageNameNil() {
+	o.StatusPageName.Set(nil)
+}
+
+// UnsetStatusPageName ensures that no value is present for StatusPageName, not even an explicit nil
+func (o *PatchEndUserPortalBrandingRequest) UnsetStatusPageName() {
+	o.StatusPageName.Unset()
+}
+
+// GetStatusPageBrandColor returns the StatusPageBrandColor field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *PatchEndUserPortalBrandingRequest) GetStatusPageBrandColor() string {
+	if o == nil || IsNil(o.StatusPageBrandColor.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.StatusPageBrandColor.Get()
+}
+
+// GetStatusPageBrandColorOk returns a tuple with the StatusPageBrandColor field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PatchEndUserPortalBrandingRequest) GetStatusPageBrandColorOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.StatusPageBrandColor.Get(), o.StatusPageBrandColor.IsSet()
+}
+
+// HasStatusPageBrandColor returns a boolean if a field has been set.
+func (o *PatchEndUserPortalBrandingRequest) HasStatusPageBrandColor() bool {
+	if o != nil && o.StatusPageBrandColor.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetStatusPageBrandColor gets a reference to the given NullableString and assigns it to the StatusPageBrandColor field.
+func (o *PatchEndUserPortalBrandingRequest) SetStatusPageBrandColor(v string) {
+	o.StatusPageBrandColor.Set(&v)
+}
+
+// SetStatusPageBrandColorNil sets the value for StatusPageBrandColor to be an explicit nil
+func (o *PatchEndUserPortalBrandingRequest) SetStatusPageBrandColorNil() {
+	o.StatusPageBrandColor.Set(nil)
+}
+
+// UnsetStatusPageBrandColor ensures that no value is present for StatusPageBrandColor, not even an explicit nil
+func (o *PatchEndUserPortalBrandingRequest) UnsetStatusPageBrandColor() {
+	o.StatusPageBrandColor.Unset()
+}
+
+// GetStatusPageHeaderColor returns the StatusPageHeaderColor field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *PatchEndUserPortalBrandingRequest) GetStatusPageHeaderColor() string {
+	if o == nil || IsNil(o.StatusPageHeaderColor.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.StatusPageHeaderColor.Get()
+}
+
+// GetStatusPageHeaderColorOk returns a tuple with the StatusPageHeaderColor field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PatchEndUserPortalBrandingRequest) GetStatusPageHeaderColorOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.StatusPageHeaderColor.Get(), o.StatusPageHeaderColor.IsSet()
+}
+
+// HasStatusPageHeaderColor returns a boolean if a field has been set.
+func (o *PatchEndUserPortalBrandingRequest) HasStatusPageHeaderColor() bool {
+	if o != nil && o.StatusPageHeaderColor.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetStatusPageHeaderColor gets a reference to the given NullableString and assigns it to the StatusPageHeaderColor field.
+func (o *PatchEndUserPortalBrandingRequest) SetStatusPageHeaderColor(v string) {
+	o.StatusPageHeaderColor.Set(&v)
+}
+
+// SetStatusPageHeaderColorNil sets the value for StatusPageHeaderColor to be an explicit nil
+func (o *PatchEndUserPortalBrandingRequest) SetStatusPageHeaderColorNil() {
+	o.StatusPageHeaderColor.Set(nil)
+}
+
+// UnsetStatusPageHeaderColor ensures that no value is present for StatusPageHeaderColor, not even an explicit nil
+func (o *PatchEndUserPortalBrandingRequest) UnsetStatusPageHeaderColor() {
+	o.StatusPageHeaderColor.Unset()
+}
+
 func (o PatchEndUserPortalBrandingRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -442,6 +574,15 @@ func (o PatchEndUserPortalBrandingRequest) ToMap() (map[string]interface{}, erro
 	if !IsNil(o.EmailLogoPosition) {
 		toSerialize["emailLogoPosition"] = o.EmailLogoPosition
 	}
+	if o.StatusPageName.IsSet() {
+		toSerialize["statusPageName"] = o.StatusPageName.Get()
+	}
+	if o.StatusPageBrandColor.IsSet() {
+		toSerialize["statusPageBrandColor"] = o.StatusPageBrandColor.Get()
+	}
+	if o.StatusPageHeaderColor.IsSet() {
+		toSerialize["statusPageHeaderColor"] = o.StatusPageHeaderColor.Get()
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -473,6 +614,9 @@ func (o *PatchEndUserPortalBrandingRequest) UnmarshalJSON(data []byte) (err erro
 		delete(additionalProperties, "afterHoursPhone")
 		delete(additionalProperties, "ticketsEnabled")
 		delete(additionalProperties, "emailLogoPosition")
+		delete(additionalProperties, "statusPageName")
+		delete(additionalProperties, "statusPageBrandColor")
+		delete(additionalProperties, "statusPageHeaderColor")
 		o.AdditionalProperties = additionalProperties
 	}
 

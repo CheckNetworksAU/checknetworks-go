@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -24,7 +24,7 @@ var _ MappedNullable = &ErrorError{}
 type ErrorError struct {
 	// HTTP status code for the error.
 	Status int32 `json:"status"`
-	// A stable code to branch on. `reason` is free text and may change. Each code has an entry at `docUrl` saying what to do. A refusal says why. `key_revoked`, `key_expired`, `secret_rotated`, `scopes_changed` and `missing_scope` need a new key, token or scope. `ip_not_allowed` needs the caller's address on the key's allowlist. `account_suspended` and `account_inactive` need a person on your side. `end_user_keys_off` is a key limited to one end user while their provider has API keys switched off for them. `owner_protected` is a change to an Owner, which a key, acting as an Admin, may never make. That covers an Owner's name, email, role, two-factor or removal. `app_disabled` and `app_access_revoked` mean the app must be connected again. Both come from an OAuth app's token. `idempotency_in_progress` comes with `Retry-After` and means retry later. `idempotency_key_reused` means send the new request under a new key. The `carrier_` codes and the five before them are the canonical carrier errors. They are the same whichever carrier refused. `address_not_serviceable`, `duplicate_order`, `insufficient_capacity`, `auth_validation_failed`, `customer_authority_required` and `charge_acknowledgement_required` mean a carrier refused the request on its merits. `carrier_bad_request` means a carrier refused it for any other reason, and its own code is in `carrierCode`. `carrier_unauthenticated`, `carrier_rate_limited` and `carrier_unavailable` mean our link to the carrier failed, so retry later. `carrier_unknown` is a carrier failure we could not classify. `caller_id_authorisation_required` means a trunk's caller ID is one your account neither holds nor has had approved. Ask for it with `POST /caller-id-authorisations`. `hold_expired` means a number order named a hold that has run out. Hold the number again. `no_end_user_portal_access` means you asked for a sign-in link for an end user who cannot use the end-user portal. `sender_not_approved` means a `POST /sms` or `POST /sms/bulk` used a sender your account has no approval for. Request one with `POST /sms/senders`. `emergency_call` means we refused a hang-up because the call is to 000, 112 or 106. `sq_batch_allowance_exceeded` means a qualification batch is over your account's allowance. `remainingRows` says how many rows you may still send today. `no_live_session` means you asked for a session reset with nothing connected to drop. `session_not_resettable` means you asked for one on a network where a reset is not possible. `res_line_needs_number` means a change would leave a Res Line with no number. `resLines` names each line. Send the request again with a `resLineResolutions` choice for each. `bundle_draft_limit` means you sent a data order for a bundle that already holds as many draft orders as one may. Send or remove some of its drafts, or start another bundle. We may add codes. Treat an unknown code by its `status`.
+	// A stable code to branch on. `reason` is free text and may change. Each code has an entry at `docUrl` saying what to do. A refusal says why. `key_revoked`, `key_expired`, `secret_rotated`, `scopes_changed` and `missing_scope` need a new key, token or scope. `ip_not_allowed` needs the caller's address on the key's allowlist. `invalid_client_secret` means a call on the key itself sent a `clientSecret` that is not the key's. `account_suspended` and `account_inactive` need a person on your side. `end_user_keys_off` is a key limited to one end user while their provider has API keys switched off for them. `owner_protected` is a change to an Owner, which a key, acting as an Admin, may never make. That covers an Owner's name, email, role, two-factor or removal. `app_disabled` and `app_access_revoked` mean the app must be connected again. Both come from an OAuth app's token. `idempotency_in_progress` comes with `Retry-After` and means retry later. `idempotency_key_reused` means send the new request under a new key. `idempotency_response_expired` is a retry, more than 24 hours on, of a request whose response held a secret. The request ran once and does not run again. The `carrier_` codes and the five before them are the canonical carrier errors. They are the same whichever carrier refused. `address_not_serviceable`, `duplicate_order`, `insufficient_capacity`, `auth_validation_failed`, `customer_authority_required` and `charge_acknowledgement_required` mean a carrier refused the request on its merits. `carrier_bad_request` means a carrier refused it for any other reason, and its own code is in `carrierCode`. `carrier_unauthenticated`, `carrier_rate_limited` and `carrier_unavailable` mean our link to the carrier failed, so retry later. `carrier_unknown` is a carrier failure we could not classify. `caller_id_authorisation_required` means a trunk's caller ID is one your account neither holds nor has had approved. Ask for it with `POST /caller-id-authorisations`. `hold_expired` means a number order named a hold that has run out. Hold the number again. `no_end_user_portal_access` means you asked for a sign-in link for an end user who cannot use the end-user portal. `sender_not_approved` means a `POST /sms` or `POST /sms/bulk` used a sender your account has no approval for. Request one with `POST /sms/senders`. `credit_limit_reached` means a `POST /sms` or `POST /sms/bulk` from an account at its credit limit. A payment that brings it back under lifts it. `emergency_call` means we refused a hang-up because the call is to 000, 112 or 106. `sq_batch_allowance_exceeded` means a qualification batch is over your account's allowance. `remainingRows` says how many rows you may still send today. `no_live_session` means you asked for a session reset, a ping or a traceroute with nothing connected. `session_not_resettable` means you asked for one on a network where a reset is not possible. `probe_not_possible` means you asked for a ping or traceroute of a service our network cannot test: one handed to you at layer 2, one that signs in to the carrier's network, or one that is suspended or not live. `res_line_needs_number` means a change would leave a Res Line with no number. `resLines` names each line. Send the request again with a `resLineResolutions` choice for each. `bundle_draft_limit` means you sent a data order for a bundle that already holds as many draft orders as one may. Send or remove some of its drafts, or start another bundle. `routed_subnet_not_offered` means the service cannot take a routed /29. `reason` says why. `ip_pool_missing` and `ip_pool_exhausted` mean we have no /29 for it yet. Contact us. On an IPv4 type change they mean we have no address of that type free for the service. `ipv4_type_not_changeable` means the service's IPv4 type cannot be changed: it is not live, or the type is not offered on it (`cgnat` where the network gives the address). `not_an_address`, `not_live`, `gateway_address`, `outside_prefixes`, `expiry_too_long`, `limit_reached`, `already_blackholed` and `placed_by_us` say why a transit blackhole was refused. They never pass on a retry. `registry_unavailable` comes with `503` and `Retry-After`. We could not reach the routing registry to check the address, so try again. `paused`, `destination_not_allowed`, `cap_reached`, `sender_blocked`, `credit_hold`, `not_available`, `content`, `tenant_mismatch`, `velocity_destination`, `velocity_integration`, `send_failed` and `send_timed_out` come from `POST /otp` only, and say why an Entra MFA code was not accepted. `POST /otp` describes each. We may add codes. Treat an unknown code by its `status`.
 	Code string `json:"code"`
 	// Client-friendly reason for the error.
 	Reason string `json:"reason"`
@@ -46,9 +46,11 @@ type ErrorError struct {
 	Allowance *ErrorErrorAllowance `json:"allowance,omitempty"`
 	// On a `res_line_needs_number` error, each Res Line the change would leave with no number, and the choices for it. Send the request again with `resLineResolutions` holding one choice per line. Absent on every other error.
 	ResLines []ErrorErrorResLinesInner `json:"resLines,omitempty"`
+	// On an error from `POST /otp`, our ID for the code request, when we recorded one. Absent on every other error.
+	Id NullableString `json:"id,omitempty"`
 	// On a `409` from `POST /webhooks`, the endpoint already registered at that URL. Absent on every other error.
 	ExistingWebhookId *string `json:"existingWebhookId,omitempty"`
-	// On a `validation_failed` error, one entry per failed rule, naming the input it was about. Absent on every other error.
+	// On a `validation_failed` error, one entry per failed rule, naming the input it was about. A transit blackhole refusal about one input names it here too, such as `address` or `expiresInHours`. Absent on every other error.
 	Fields               []ErrorErrorFieldsInner `json:"fields,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
@@ -478,6 +480,49 @@ func (o *ErrorError) SetResLines(v []ErrorErrorResLinesInner) {
 	o.ResLines = v
 }
 
+// GetId returns the Id field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ErrorError) GetId() string {
+	if o == nil || IsNil(o.Id.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Id.Get()
+}
+
+// GetIdOk returns a tuple with the Id field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ErrorError) GetIdOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Id.Get(), o.Id.IsSet()
+}
+
+// HasId returns a boolean if a field has been set.
+func (o *ErrorError) HasId() bool {
+	if o != nil && o.Id.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetId gets a reference to the given NullableString and assigns it to the Id field.
+func (o *ErrorError) SetId(v string) {
+	o.Id.Set(&v)
+}
+
+// SetIdNil sets the value for Id to be an explicit nil
+func (o *ErrorError) SetIdNil() {
+	o.Id.Set(nil)
+}
+
+// UnsetId ensures that no value is present for Id, not even an explicit nil
+func (o *ErrorError) UnsetId() {
+	o.Id.Unset()
+}
+
 // GetExistingWebhookId returns the ExistingWebhookId field value if set, zero value otherwise.
 func (o *ErrorError) GetExistingWebhookId() string {
 	if o == nil || IsNil(o.ExistingWebhookId) {
@@ -585,6 +630,9 @@ func (o ErrorError) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ResLines) {
 		toSerialize["resLines"] = o.ResLines
 	}
+	if o.Id.IsSet() {
+		toSerialize["id"] = o.Id.Get()
+	}
 	if !IsNil(o.ExistingWebhookId) {
 		toSerialize["existingWebhookId"] = o.ExistingWebhookId
 	}
@@ -649,6 +697,7 @@ func (o *ErrorError) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "heldUntil")
 		delete(additionalProperties, "allowance")
 		delete(additionalProperties, "resLines")
+		delete(additionalProperties, "id")
 		delete(additionalProperties, "existingWebhookId")
 		delete(additionalProperties, "fields")
 		o.AdditionalProperties = additionalProperties

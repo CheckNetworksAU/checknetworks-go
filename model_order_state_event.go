@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -22,15 +22,13 @@ var _ MappedNullable = &OrderStateEvent{}
 type OrderStateEvent struct {
 	// Unique NBN identifier for the Product Order
 	Id *string `json:"id,omitempty"`
-	// Hyperlink to access the order
+	// Hyperlink to the order on this API
 	Href *string `json:"href,omitempty"`
-	// Type of notification for the event
+	// What changed. nbn adds kinds over time, so read an unknown one as a progress update. Kinds seen include OrderAcknowledged, OrderAccepted, OrderScheduled, OrderRescheduled, OrderOnSchedule, SiteSurveyScheduled, SiteSurveyRescheduled, SiteSurveyComplete, AppointmentScheduled, AppointmentRescheduled, AppointmentCompleted, ConstructionStarted, ConstructionCompleted, RemediationCompleted, ServiceTestCompleted, KeepCustomerInformed, RSPActionRequired, InformationRequiredReminder, RSPActionCompleted, LocationChanged, OrderRejected, OrderCancelled and OrderCompleted.
 	NotificationType *string `json:"notificationType,omitempty"`
-	// Unique identifier specific to a reason
+	// The kind of record the event is about.
 	ObjectType *string `json:"objectType,omitempty"`
-	// RSP Reference ID
-	ExternalID *string `json:"externalID,omitempty"`
-	// State of the Event
+	// State of the order after the event
 	State *string `json:"state,omitempty"`
 	// Tracks the lifecycle sub status of the product order
 	SubState             *string `json:"subState,omitempty"`
@@ -184,38 +182,6 @@ func (o *OrderStateEvent) SetObjectType(v string) {
 	o.ObjectType = &v
 }
 
-// GetExternalID returns the ExternalID field value if set, zero value otherwise.
-func (o *OrderStateEvent) GetExternalID() string {
-	if o == nil || IsNil(o.ExternalID) {
-		var ret string
-		return ret
-	}
-	return *o.ExternalID
-}
-
-// GetExternalIDOk returns a tuple with the ExternalID field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *OrderStateEvent) GetExternalIDOk() (*string, bool) {
-	if o == nil || IsNil(o.ExternalID) {
-		return nil, false
-	}
-	return o.ExternalID, true
-}
-
-// HasExternalID returns a boolean if a field has been set.
-func (o *OrderStateEvent) HasExternalID() bool {
-	if o != nil && !IsNil(o.ExternalID) {
-		return true
-	}
-
-	return false
-}
-
-// SetExternalID gets a reference to the given string and assigns it to the ExternalID field.
-func (o *OrderStateEvent) SetExternalID(v string) {
-	o.ExternalID = &v
-}
-
 // GetState returns the State field value if set, zero value otherwise.
 func (o *OrderStateEvent) GetState() string {
 	if o == nil || IsNil(o.State) {
@@ -302,9 +268,6 @@ func (o OrderStateEvent) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.ObjectType) {
 		toSerialize["objectType"] = o.ObjectType
 	}
-	if !IsNil(o.ExternalID) {
-		toSerialize["externalID"] = o.ExternalID
-	}
 	if !IsNil(o.State) {
 		toSerialize["state"] = o.State
 	}
@@ -337,7 +300,6 @@ func (o *OrderStateEvent) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "href")
 		delete(additionalProperties, "notificationType")
 		delete(additionalProperties, "objectType")
-		delete(additionalProperties, "externalID")
 		delete(additionalProperties, "state")
 		delete(additionalProperties, "subState")
 		o.AdditionalProperties = additionalProperties

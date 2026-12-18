@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -64,16 +64,23 @@ type Cdr struct {
 	SipCauseCode NullableInt32 `json:"sipCauseCode,omitempty"`
 	// The permission class the dialled destination fell into, such as `AUMobile` or `International`.
 	CallClass NullableString `json:"callClass,omitempty"`
-	// The `sipUsername` of the trunk this call belongs to, as `GET /trunks` returns it. Null for a call with no trunk.
+	// The `sipUsername` of the trunk this call belongs to, as `GET /trunks` returns it. For a Teams Direct Routing service it is the service's `label`. Null for a call with no trunk.
 	Trunk NullableString `json:"trunk,omitempty"`
-	// Where to find `trunk`. `trunk` is at `GET /trunks/{username}`. `residentialLine` is at `GET /residential-lines/{username}`. Null with no trunk.
+	// Where to find `trunk`. `trunk` is at `GET /trunks/{username}`. `residentialLine` is at `GET /residential-lines/{username}`. `teamsDirectRouting` is at `GET /teams-direct-routing/{label}`. Null with no trunk.
 	TrunkType NullableString `json:"trunkType,omitempty"`
 	// The end user of the call's trunk, by its public number. We bill the call to that end user. Null for your own trunk or a call with no trunk.
 	EndUser NullableString `json:"endUser,omitempty"`
+	// The audio codec the call used, as the media server reported it. Null for a call with no media, such as one that was never answered.
+	Codec   NullableString `json:"codec,omitempty"`
+	Quality *CdrQuality    `json:"quality,omitempty"`
+	// True when either side heard a MOS below 3.5, where listeners start to notice the call's quality. The portal's Call History flags these calls as Poor. False for a call with no quality figures.
+	PoorQuality *bool `json:"poorQuality,omitempty"`
 	// When the call record was written, in UTC.
 	CreatedAt NullableTime `json:"createdAt,omitempty"`
 	// When the call record last changed, such as by a re-rate, in UTC.
-	UpdatedAt            NullableTime `json:"updatedAt,omitempty"`
+	UpdatedAt NullableTime `json:"updatedAt,omitempty"`
+	// `entra_otp` for a call we placed to read out an Entra MFA code, sent with `POST /otp`. Null for every other call. The code is never on the record.
+	Origin               NullableString `json:"origin,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -999,6 +1006,113 @@ func (o *Cdr) UnsetEndUser() {
 	o.EndUser.Unset()
 }
 
+// GetCodec returns the Codec field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *Cdr) GetCodec() string {
+	if o == nil || IsNil(o.Codec.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Codec.Get()
+}
+
+// GetCodecOk returns a tuple with the Codec field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *Cdr) GetCodecOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Codec.Get(), o.Codec.IsSet()
+}
+
+// HasCodec returns a boolean if a field has been set.
+func (o *Cdr) HasCodec() bool {
+	if o != nil && o.Codec.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetCodec gets a reference to the given NullableString and assigns it to the Codec field.
+func (o *Cdr) SetCodec(v string) {
+	o.Codec.Set(&v)
+}
+
+// SetCodecNil sets the value for Codec to be an explicit nil
+func (o *Cdr) SetCodecNil() {
+	o.Codec.Set(nil)
+}
+
+// UnsetCodec ensures that no value is present for Codec, not even an explicit nil
+func (o *Cdr) UnsetCodec() {
+	o.Codec.Unset()
+}
+
+// GetQuality returns the Quality field value if set, zero value otherwise.
+func (o *Cdr) GetQuality() CdrQuality {
+	if o == nil || IsNil(o.Quality) {
+		var ret CdrQuality
+		return ret
+	}
+	return *o.Quality
+}
+
+// GetQualityOk returns a tuple with the Quality field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Cdr) GetQualityOk() (*CdrQuality, bool) {
+	if o == nil || IsNil(o.Quality) {
+		return nil, false
+	}
+	return o.Quality, true
+}
+
+// HasQuality returns a boolean if a field has been set.
+func (o *Cdr) HasQuality() bool {
+	if o != nil && !IsNil(o.Quality) {
+		return true
+	}
+
+	return false
+}
+
+// SetQuality gets a reference to the given CdrQuality and assigns it to the Quality field.
+func (o *Cdr) SetQuality(v CdrQuality) {
+	o.Quality = &v
+}
+
+// GetPoorQuality returns the PoorQuality field value if set, zero value otherwise.
+func (o *Cdr) GetPoorQuality() bool {
+	if o == nil || IsNil(o.PoorQuality) {
+		var ret bool
+		return ret
+	}
+	return *o.PoorQuality
+}
+
+// GetPoorQualityOk returns a tuple with the PoorQuality field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Cdr) GetPoorQualityOk() (*bool, bool) {
+	if o == nil || IsNil(o.PoorQuality) {
+		return nil, false
+	}
+	return o.PoorQuality, true
+}
+
+// HasPoorQuality returns a boolean if a field has been set.
+func (o *Cdr) HasPoorQuality() bool {
+	if o != nil && !IsNil(o.PoorQuality) {
+		return true
+	}
+
+	return false
+}
+
+// SetPoorQuality gets a reference to the given bool and assigns it to the PoorQuality field.
+func (o *Cdr) SetPoorQuality(v bool) {
+	o.PoorQuality = &v
+}
+
 // GetCreatedAt returns the CreatedAt field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *Cdr) GetCreatedAt() time.Time {
 	if o == nil || IsNil(o.CreatedAt.Get()) {
@@ -1085,6 +1199,49 @@ func (o *Cdr) UnsetUpdatedAt() {
 	o.UpdatedAt.Unset()
 }
 
+// GetOrigin returns the Origin field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *Cdr) GetOrigin() string {
+	if o == nil || IsNil(o.Origin.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Origin.Get()
+}
+
+// GetOriginOk returns a tuple with the Origin field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *Cdr) GetOriginOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Origin.Get(), o.Origin.IsSet()
+}
+
+// HasOrigin returns a boolean if a field has been set.
+func (o *Cdr) HasOrigin() bool {
+	if o != nil && o.Origin.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetOrigin gets a reference to the given NullableString and assigns it to the Origin field.
+func (o *Cdr) SetOrigin(v string) {
+	o.Origin.Set(&v)
+}
+
+// SetOriginNil sets the value for Origin to be an explicit nil
+func (o *Cdr) SetOriginNil() {
+	o.Origin.Set(nil)
+}
+
+// UnsetOrigin ensures that no value is present for Origin, not even an explicit nil
+func (o *Cdr) UnsetOrigin() {
+	o.Origin.Unset()
+}
+
 func (o Cdr) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -1167,11 +1324,23 @@ func (o Cdr) ToMap() (map[string]interface{}, error) {
 	if o.EndUser.IsSet() {
 		toSerialize["endUser"] = o.EndUser.Get()
 	}
+	if o.Codec.IsSet() {
+		toSerialize["codec"] = o.Codec.Get()
+	}
+	if !IsNil(o.Quality) {
+		toSerialize["quality"] = o.Quality
+	}
+	if !IsNil(o.PoorQuality) {
+		toSerialize["poorQuality"] = o.PoorQuality
+	}
 	if o.CreatedAt.IsSet() {
 		toSerialize["createdAt"] = o.CreatedAt.Get()
 	}
 	if o.UpdatedAt.IsSet() {
 		toSerialize["updatedAt"] = o.UpdatedAt.Get()
+	}
+	if o.Origin.IsSet() {
+		toSerialize["origin"] = o.Origin.Get()
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -1219,8 +1388,12 @@ func (o *Cdr) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "trunk")
 		delete(additionalProperties, "trunkType")
 		delete(additionalProperties, "endUser")
+		delete(additionalProperties, "codec")
+		delete(additionalProperties, "quality")
+		delete(additionalProperties, "poorQuality")
 		delete(additionalProperties, "createdAt")
 		delete(additionalProperties, "updatedAt")
+		delete(additionalProperties, "origin")
 		o.AdditionalProperties = additionalProperties
 	}
 

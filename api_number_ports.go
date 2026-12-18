@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -269,7 +269,8 @@ portal's port request form, with the same checks and the same refusals.
     `CatC` is a list of fixed-line numbers. An entry ending `#` is a range
     of 10, and `##` is a range of 100. `Mob` is one mobile number.
     `Inbound` is one 13, 1300 or 1800 number. Every type but `CatC` takes
-    one number.
+    one number. To port several mobile numbers at once, one port each, use
+    `POST /ports/bulk`.
   - `trunk` and `emergencyAddressId` are where the numbers land when the
     port completes. `trunk` is a `sipUsername` from `GET /trunks`.
     `emergencyAddressId` comes from `GET /emergency-addresses`.
@@ -279,6 +280,11 @@ portal's port request form, with the same checks and the same refusals.
     `dateOfBirth` is the proof instead.
   - A mobile port needs `accountType`. Send `postpaid` with the losing
     carrier's `accountNumber`, or `prepaid` with `dateOfBirth`.
+  - A mobile port needs `handsetWillStopWorking: true`. It confirms the end
+    user knows the number will stop working on the mobile phone it is in
+    now. Calls and texts to it come to your service instead, with no SIM.
+    Without it, the port is a 422 on `handsetWillStopWorking`. Any other
+    port type must not send it.
   - You must accept `consents.portingAuthority` and `consents.terms`.
     `consents.authorisedAgent` is recommended. We record your API key as
     the one who gave the consents, under the name it had then. We do not
@@ -339,6 +345,235 @@ func (a *NumberPortsAPIService) CreatePortExecute(r ApiCreatePortRequest) (*Crea
 	}
 
 	localVarPath := localBasePath + "/ports"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.portInRequest == nil {
+		return localVarReturnValue, nil, reportError("portInRequest is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json", "multipart/form-data"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.idempotencyKey != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "Idempotency-Key", r.idempotencyKey, "simple", "")
+	}
+	// body params
+	localVarPostBody = r.portInRequest
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiCreatePortBulkRequest struct {
+	ctx            context.Context
+	ApiService     *NumberPortsAPIService
+	portInRequest  *PortInRequest
+	idempotencyKey *string
+}
+
+func (r ApiCreatePortBulkRequest) PortInRequest(portInRequest PortInRequest) ApiCreatePortBulkRequest {
+	r.portInRequest = &portInRequest
+	return r
+}
+
+// **Required.** Send a unique value for this operation, such as a UUID. A retry then never does the work twice. Without it the request answers &#x60;400&#x60;. Send the same key and the same request again and you get the stored response, with &#x60;Idempotent-Replayed: true&#x60;. See Idempotency, above.
+func (r ApiCreatePortBulkRequest) IdempotencyKey(idempotencyKey string) ApiCreatePortBulkRequest {
+	r.idempotencyKey = &idempotencyKey
+	return r
+}
+
+func (r ApiCreatePortBulkRequest) Execute() (*CreatePortBulk201Response, *http.Response, error) {
+	return r.ApiService.CreatePortBulkExecute(r)
+}
+
+/*
+CreatePortBulk Request Several Mobile Port-Ins
+
+>**Required Scope(s):** voice:create
+
+Asks for up to 50 mobile numbers to be ported to you in one request, for
+example a business moving its staff's mobiles. It takes the fields of
+`POST /ports` for a `Mob` port, with every number in `numbers`.
+
+We make one port for each number. The end user, contact, `accountType`
+and its proof, the bill, `trunk`, `emergencyAddressId`, consents and
+`metadata` are shared. Each port is a standard mobile port of its own:
+
+  - We text each number its own verification code. The person holding each
+    phone confirms its own port: by replying to the text, or by you sending
+    the code with `POST /ports/{reference}/confirm`. Send a fresh one with
+    `POST /ports/{reference}/verification-code`.
+  - Each port is lodged once its own code is confirmed. A port whose code
+    is not confirmed waits; the others go ahead without it.
+  - Each port has its own reference, state and events, as any port does.
+
+The ports share a `portGroup` reference. `GET /ports?portGroup=` lists
+them. The port contact gets one email listing them all, in place of one
+for each port.
+
+Every number is checked before any port is made. One the account may not
+port is a 422 on its own `numbers.N` and nothing is made: a number that
+is not a 10-digit mobile number, one listed twice, one already on another
+open port, or one whose verification failed in the last day. A number
+refused in the moment between the checks and its port being made (another
+port for it arriving) is listed in `refused`, and the others are made.
+
+`portType` must be `Mob`. There is no `externalRef`, since it names one
+port: set one on each port afterwards. `authorityHolder` is not taken: a
+mobile port is authorised by its code. An account that may not place
+orders gets a 403.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiCreatePortBulkRequest
+*/
+func (a *NumberPortsAPIService) CreatePortBulk(ctx context.Context) ApiCreatePortBulkRequest {
+	return ApiCreatePortBulkRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return CreatePortBulk201Response
+func (a *NumberPortsAPIService) CreatePortBulkExecute(r ApiCreatePortBulkRequest) (*CreatePortBulk201Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPost
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *CreatePortBulk201Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "NumberPortsAPIService.CreatePortBulk")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/ports/bulk"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -677,6 +912,7 @@ type ApiListPortsRequest struct {
 	number         *string
 	needsAttention *string
 	externalRef    *string
+	portGroup      *string
 	endUser        *string
 	format         *string
 	page           *int32
@@ -714,6 +950,12 @@ func (r ApiListPortsRequest) NeedsAttention(needsAttention string) ApiListPortsR
 // Only the object holding this &#x60;externalRef&#x60;, matched exactly (case counts). Send up to 64 letters, digits, &#x60;_&#x60;, &#x60;.&#x60; or &#x60;-&#x60;. Any other value is refused with &#x60;422 - validation_failed&#x60;. A reference no object holds gives an empty list.
 func (r ApiListPortsRequest) ExternalRef(externalRef string) ApiListPortsRequest {
 	r.externalRef = &externalRef
+	return r
+}
+
+// Only the ports this bulk mobile port-in made, by its group reference.
+func (r ApiListPortsRequest) PortGroup(portGroup string) ApiListPortsRequest {
+	r.portGroup = &portGroup
 	return r
 }
 
@@ -768,6 +1010,8 @@ You can filter by these:
     time, or past a date they carry. That is a cutover that passed or a
     verification code that lapsed.
   - `externalRef`, which is the reference you gave the port.
+  - `portGroup`, which is the ports one bulk mobile port-in made
+    (`POST /ports/bulk`).
   - `endUser`, which is the end user the port is for, or the end user of
     its trunk or Residential Line.
 
@@ -828,6 +1072,9 @@ func (a *NumberPortsAPIService) ListPortsExecute(r ApiListPortsRequest) (*ListPo
 	}
 	if r.externalRef != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "externalRef", r.externalRef, "form", "")
+	}
+	if r.portGroup != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "portGroup", r.portGroup, "form", "")
 	}
 	if r.endUser != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "endUser", r.endUser, "form", "")
@@ -968,6 +1215,240 @@ func (a *NumberPortsAPIService) ListPortsExecute(r ApiListPortsRequest) (*ListPo
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiObjectToPortOutRequest struct {
+	ctx                    context.Context
+	ApiService             *NumberPortsAPIService
+	reference              string
+	objectToPortOutRequest *ObjectToPortOutRequest
+	idempotencyKey         *string
+}
+
+func (r ApiObjectToPortOutRequest) ObjectToPortOutRequest(objectToPortOutRequest ObjectToPortOutRequest) ApiObjectToPortOutRequest {
+	r.objectToPortOutRequest = &objectToPortOutRequest
+	return r
+}
+
+// Optional. Send a unique value for this operation, such as a UUID. A retry then never does the work twice. Send the same key and the same request again and you get the stored response, with &#x60;Idempotent-Replayed: true&#x60;. See Idempotency, above.
+func (r ApiObjectToPortOutRequest) IdempotencyKey(idempotencyKey string) ApiObjectToPortOutRequest {
+	r.idempotencyKey = &idempotencyKey
+	return r
+}
+
+func (r ApiObjectToPortOutRequest) Execute() (*GetPort200Response, *http.Response, error) {
+	return r.ApiService.ObjectToPortOutExecute(r)
+}
+
+/*
+ObjectToPortOut Object to a Port-Out to Another Check Networks Client
+
+>**Required Scope(s):** voice:update
+
+Objects to one of your numbers moving to another Check Networks client.
+Such a port-out is processed in-house, so no staff member answers it for
+you: you have one business day, on your account's calendar, until its
+`respondBy`. We send `port.objectionWindowOpened` when it opens.
+
+Object only on the standard grounds, by `code`:
+
+- `001`: Number Not Found.
+- `003`: Inactive Service.
+- `004`: Disconnected Service.
+- `005`: Complex Service.
+
+The port-out moves to `rejected` with the code, the other client's port
+is rejected with the code's words, and the number stays with you. Your
+`note` stays with us: the other client never sees it, and neither side
+is told who the other is. We send the step as `order.statusChanged`.
+
+Without an objection, the number moves at the port-out's `scheduledFor`.
+
+Once `respondBy` has passed, or on a port-out from another carrier, which
+our team works, or on a port-in, it is a 409 with the reason.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param reference The port's reference. A port on another account answers 404, as an unknown reference does.
+	@return ApiObjectToPortOutRequest
+*/
+func (a *NumberPortsAPIService) ObjectToPortOut(ctx context.Context, reference string) ApiObjectToPortOutRequest {
+	return ApiObjectToPortOutRequest{
+		ApiService: a,
+		ctx:        ctx,
+		reference:  reference,
+	}
+}
+
+// Execute executes the request
+//
+//	@return GetPort200Response
+func (a *NumberPortsAPIService) ObjectToPortOutExecute(r ApiObjectToPortOutRequest) (*GetPort200Response, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPost
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *GetPort200Response
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "NumberPortsAPIService.ObjectToPortOut")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/ports/{reference}/object"
+	localVarPath = strings.Replace(localVarPath, "{"+"reference"+"}", url.PathEscape(parameterValueToString(r.reference, "reference")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.objectToPortOutRequest == nil {
+		return localVarReturnValue, nil, reportError("objectToPortOutRequest is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.idempotencyKey != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "Idempotency-Key", r.idempotencyKey, "simple", "")
+	}
+	// body params
+	localVarPostBody = r.objectToPortOutRequest
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 409 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 429 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiResendPortVerificationCodeRequest struct {
 	ctx            context.Context
 	ApiService     *NumberPortsAPIService
@@ -999,6 +1480,12 @@ We count the five wrong codes a port can take across every code sent. A
 resend does not give more tries. `verificationCode.attemptsRemaining` on
 the port says how many are left. Resends count against your API rate
 limit like any other write.
+
+A port can be sent **five** codes in all, the first included, at least a
+minute apart, whoever asks for them. A resend within a minute of the last
+code is a `429` with `Retry-After`, and sends nothing. A sixth code is a
+422 on `reference`: withdraw the port and submit a new one if the holder
+still needs a code.
 
 A port that is not a mobile port waiting for its code is a 422 on
 `reference`. So is a number the code cannot be sent to. The message says

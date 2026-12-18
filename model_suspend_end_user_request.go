@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -22,7 +22,9 @@ var _ MappedNullable = &SuspendEndUserRequest{}
 // SuspendEndUserRequest struct for SuspendEndUserRequest
 type SuspendEndUserRequest struct {
 	// Why, shown on the end user as `suspendReason`.
-	Reason               string `json:"reason"`
+	Reason string `json:"reason"`
+	// Why you are suspending them. `nonPayment` emails the end user the suspension notice; `other` sends none. Carried on the `endUser.suspended` webhook.
+	ReasonType           string `json:"reasonType"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -32,9 +34,10 @@ type _SuspendEndUserRequest SuspendEndUserRequest
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewSuspendEndUserRequest(reason string) *SuspendEndUserRequest {
+func NewSuspendEndUserRequest(reason string, reasonType string) *SuspendEndUserRequest {
 	this := SuspendEndUserRequest{}
 	this.Reason = reason
+	this.ReasonType = reasonType
 	return &this
 }
 
@@ -70,6 +73,30 @@ func (o *SuspendEndUserRequest) SetReason(v string) {
 	o.Reason = v
 }
 
+// GetReasonType returns the ReasonType field value
+func (o *SuspendEndUserRequest) GetReasonType() string {
+	if o == nil {
+		var ret string
+		return ret
+	}
+
+	return o.ReasonType
+}
+
+// GetReasonTypeOk returns a tuple with the ReasonType field value
+// and a boolean to check if the value has been set.
+func (o *SuspendEndUserRequest) GetReasonTypeOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.ReasonType, true
+}
+
+// SetReasonType sets field value
+func (o *SuspendEndUserRequest) SetReasonType(v string) {
+	o.ReasonType = v
+}
+
 func (o SuspendEndUserRequest) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -81,6 +108,7 @@ func (o SuspendEndUserRequest) MarshalJSON() ([]byte, error) {
 func (o SuspendEndUserRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["reason"] = o.Reason
+	toSerialize["reasonType"] = o.ReasonType
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -95,6 +123,7 @@ func (o *SuspendEndUserRequest) UnmarshalJSON(data []byte) (err error) {
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
 		"reason",
+		"reasonType",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -125,6 +154,7 @@ func (o *SuspendEndUserRequest) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "reason")
+		delete(additionalProperties, "reasonType")
 		o.AdditionalProperties = additionalProperties
 	}
 

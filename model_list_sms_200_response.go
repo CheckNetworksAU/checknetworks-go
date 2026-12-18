@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -21,8 +21,11 @@ var _ MappedNullable = &ListSms200Response{}
 
 // ListSms200Response struct for ListSms200Response
 type ListSms200Response struct {
-	// Messages matching the query. Absent on a cursor page.
+	// Messages matching the query, counted no further than 10,000. Absent on a cursor page.
 	Total *int32 `json:"total,omitempty"`
+	// True when more than 10,000 messages match, so `total` reads 10,000. Absent on a cursor page.
+	TotalIsBounded *bool                     `json:"totalIsBounded,omitempty"`
+	Window         *ListSms200ResponseWindow `json:"window,omitempty"`
 	// The page returned. Absent on a cursor page.
 	Page    *int32 `json:"page,omitempty"`
 	PerPage int32  `json:"perPage"`
@@ -84,6 +87,70 @@ func (o *ListSms200Response) HasTotal() bool {
 // SetTotal gets a reference to the given int32 and assigns it to the Total field.
 func (o *ListSms200Response) SetTotal(v int32) {
 	o.Total = &v
+}
+
+// GetTotalIsBounded returns the TotalIsBounded field value if set, zero value otherwise.
+func (o *ListSms200Response) GetTotalIsBounded() bool {
+	if o == nil || IsNil(o.TotalIsBounded) {
+		var ret bool
+		return ret
+	}
+	return *o.TotalIsBounded
+}
+
+// GetTotalIsBoundedOk returns a tuple with the TotalIsBounded field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ListSms200Response) GetTotalIsBoundedOk() (*bool, bool) {
+	if o == nil || IsNil(o.TotalIsBounded) {
+		return nil, false
+	}
+	return o.TotalIsBounded, true
+}
+
+// HasTotalIsBounded returns a boolean if a field has been set.
+func (o *ListSms200Response) HasTotalIsBounded() bool {
+	if o != nil && !IsNil(o.TotalIsBounded) {
+		return true
+	}
+
+	return false
+}
+
+// SetTotalIsBounded gets a reference to the given bool and assigns it to the TotalIsBounded field.
+func (o *ListSms200Response) SetTotalIsBounded(v bool) {
+	o.TotalIsBounded = &v
+}
+
+// GetWindow returns the Window field value if set, zero value otherwise.
+func (o *ListSms200Response) GetWindow() ListSms200ResponseWindow {
+	if o == nil || IsNil(o.Window) {
+		var ret ListSms200ResponseWindow
+		return ret
+	}
+	return *o.Window
+}
+
+// GetWindowOk returns a tuple with the Window field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ListSms200Response) GetWindowOk() (*ListSms200ResponseWindow, bool) {
+	if o == nil || IsNil(o.Window) {
+		return nil, false
+	}
+	return o.Window, true
+}
+
+// HasWindow returns a boolean if a field has been set.
+func (o *ListSms200Response) HasWindow() bool {
+	if o != nil && !IsNil(o.Window) {
+		return true
+	}
+
+	return false
+}
+
+// SetWindow gets a reference to the given ListSms200ResponseWindow and assigns it to the Window field.
+func (o *ListSms200Response) SetWindow(v ListSms200ResponseWindow) {
+	o.Window = &v
 }
 
 // GetPage returns the Page field value if set, zero value otherwise.
@@ -205,6 +272,12 @@ func (o ListSms200Response) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Total) {
 		toSerialize["total"] = o.Total
 	}
+	if !IsNil(o.TotalIsBounded) {
+		toSerialize["totalIsBounded"] = o.TotalIsBounded
+	}
+	if !IsNil(o.Window) {
+		toSerialize["window"] = o.Window
+	}
 	if !IsNil(o.Page) {
 		toSerialize["page"] = o.Page
 	}
@@ -257,6 +330,8 @@ func (o *ListSms200Response) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "total")
+		delete(additionalProperties, "totalIsBounded")
+		delete(additionalProperties, "window")
 		delete(additionalProperties, "page")
 		delete(additionalProperties, "perPage")
 		delete(additionalProperties, "nextCursor")

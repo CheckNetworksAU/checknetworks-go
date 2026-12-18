@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -47,7 +47,7 @@ type DataService struct {
 	ProductSku NullableString `json:"productSku,omitempty"`
 	// Your own reference for the service.
 	CustomerReference NullableString `json:"customerReference,omitempty"`
-	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks and residential lines count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
+	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks, residential lines and Teams Direct Routing services count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
 	ExternalRef NullableString `json:"externalRef,omitempty" validate:"regexp=^[A-Za-z0-9_.\\-]+$"`
 	// Your own key-value pairs on this object. You can set at most 20 keys. Each key can be up to 40 letters, digits, `_`, `.` or `-`. Each value is text of up to 255 characters. We store them and send them back on reads and webhooks. We never act on them. A map you send replaces the one we hold. Send `{}` or null to clear it. An empty object when none is set.
 	Metadata *map[string]string `json:"metadata,omitempty"`
@@ -55,10 +55,22 @@ type DataService struct {
 	Tags []string `json:"tags,omitempty"`
 	// The service's RADIUS user reference, for the RADIUS endpoints such as `GET /data/radius/{ref}`.
 	RadiusUser NullableString `json:"radiusUser,omitempty"`
+	// The routed IPv4 /29 on the service, routed to its static address, or null. Add one with `POST /data/services/{ref}/routed-subnet`, or ask for one with the connect's provisioning step (`routedSubnet` on `POST /data/provisioning/ipoe` or `/pppoe`). It is charged monthly.
+	RoutedSubnet NullableString `json:"routedSubnet,omitempty"`
+	// The service's IPv4 address type on our network, read from the address it holds. `cgnat` is a shared address behind carrier-grade NAT, so nothing can connect in. `dynamic` is a public address of its own that can change when the session reconnects. `static` is a public address that stays, charged monthly. CGNAT and dynamic public are free. Change it with `POST /data/services/{ref}/ipv4`. Where the network gives the address (a layer 3 service bought from the network), it is `dynamic` or `static` only. Null for a service handed to you at layer 2.
+	Ipv4Type NullableString `json:"ipv4Type,omitempty"`
+	// Your latest request on the service, or null if you have never asked: a dynamic public address, or a static address added or removed where the network gives the address. While it is `pending` the service keeps its type.
+	Ipv4Request NullableDataServiceIpv4Request `json:"ipv4Request,omitempty"`
+	// Whether the service can take a static IPv4 address with `POST /data/services/{ref}/ipv4`. On our network it applies at once. Where the network gives the address, we apply it for you, which can take up to one business day. False for a service that is not live or is handed to you at layer 2.
+	Ipv4StaticOffered *bool `json:"ipv4StaticOffered,omitempty"`
 	// The retail customer you assigned the service to, by its public number, or null.
 	EndUser NullableString `json:"endUser,omitempty"`
 	// That end user's name, or null.
-	EndUserName   NullableString                   `json:"endUserName,omitempty"`
+	EndUserName NullableString `json:"endUserName,omitempty"`
+	// On `GET /data/services` only. Whether the service has a session with us now, by the rule Connection Problems uses. For a layer 2 handoff, whether a device was seen on it in the last 15 minutes. Null when we don't hold the session: a service the carrier's RADIUS authenticates (such as an Opticomm layer 3 service, or another carrier's layer 3 service), or one that is not live. Check one of those with `GET /data/radius/{ref}/online`.
+	Online NullableBool `json:"online,omitempty"`
+	// On `GET /data/services` only. When the service's session was last heard, or null when none is in the records we keep. Null too wherever `online` is null.
+	LastSeenAt    NullableTime                     `json:"lastSeenAt,omitempty"`
 	EndUserDetail NullableDataServiceEndUserDetail `json:"endUserDetail,omitempty"`
 	// When the service was ordered. The list opens newest first on this.
 	RequestedAt NullableTime `json:"requestedAt,omitempty"`
@@ -753,6 +765,167 @@ func (o *DataService) UnsetRadiusUser() {
 	o.RadiusUser.Unset()
 }
 
+// GetRoutedSubnet returns the RoutedSubnet field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *DataService) GetRoutedSubnet() string {
+	if o == nil || IsNil(o.RoutedSubnet.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.RoutedSubnet.Get()
+}
+
+// GetRoutedSubnetOk returns a tuple with the RoutedSubnet field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *DataService) GetRoutedSubnetOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.RoutedSubnet.Get(), o.RoutedSubnet.IsSet()
+}
+
+// HasRoutedSubnet returns a boolean if a field has been set.
+func (o *DataService) HasRoutedSubnet() bool {
+	if o != nil && o.RoutedSubnet.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetRoutedSubnet gets a reference to the given NullableString and assigns it to the RoutedSubnet field.
+func (o *DataService) SetRoutedSubnet(v string) {
+	o.RoutedSubnet.Set(&v)
+}
+
+// SetRoutedSubnetNil sets the value for RoutedSubnet to be an explicit nil
+func (o *DataService) SetRoutedSubnetNil() {
+	o.RoutedSubnet.Set(nil)
+}
+
+// UnsetRoutedSubnet ensures that no value is present for RoutedSubnet, not even an explicit nil
+func (o *DataService) UnsetRoutedSubnet() {
+	o.RoutedSubnet.Unset()
+}
+
+// GetIpv4Type returns the Ipv4Type field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *DataService) GetIpv4Type() string {
+	if o == nil || IsNil(o.Ipv4Type.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Ipv4Type.Get()
+}
+
+// GetIpv4TypeOk returns a tuple with the Ipv4Type field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *DataService) GetIpv4TypeOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Ipv4Type.Get(), o.Ipv4Type.IsSet()
+}
+
+// HasIpv4Type returns a boolean if a field has been set.
+func (o *DataService) HasIpv4Type() bool {
+	if o != nil && o.Ipv4Type.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetIpv4Type gets a reference to the given NullableString and assigns it to the Ipv4Type field.
+func (o *DataService) SetIpv4Type(v string) {
+	o.Ipv4Type.Set(&v)
+}
+
+// SetIpv4TypeNil sets the value for Ipv4Type to be an explicit nil
+func (o *DataService) SetIpv4TypeNil() {
+	o.Ipv4Type.Set(nil)
+}
+
+// UnsetIpv4Type ensures that no value is present for Ipv4Type, not even an explicit nil
+func (o *DataService) UnsetIpv4Type() {
+	o.Ipv4Type.Unset()
+}
+
+// GetIpv4Request returns the Ipv4Request field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *DataService) GetIpv4Request() DataServiceIpv4Request {
+	if o == nil || IsNil(o.Ipv4Request.Get()) {
+		var ret DataServiceIpv4Request
+		return ret
+	}
+	return *o.Ipv4Request.Get()
+}
+
+// GetIpv4RequestOk returns a tuple with the Ipv4Request field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *DataService) GetIpv4RequestOk() (*DataServiceIpv4Request, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Ipv4Request.Get(), o.Ipv4Request.IsSet()
+}
+
+// HasIpv4Request returns a boolean if a field has been set.
+func (o *DataService) HasIpv4Request() bool {
+	if o != nil && o.Ipv4Request.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetIpv4Request gets a reference to the given NullableDataServiceIpv4Request and assigns it to the Ipv4Request field.
+func (o *DataService) SetIpv4Request(v DataServiceIpv4Request) {
+	o.Ipv4Request.Set(&v)
+}
+
+// SetIpv4RequestNil sets the value for Ipv4Request to be an explicit nil
+func (o *DataService) SetIpv4RequestNil() {
+	o.Ipv4Request.Set(nil)
+}
+
+// UnsetIpv4Request ensures that no value is present for Ipv4Request, not even an explicit nil
+func (o *DataService) UnsetIpv4Request() {
+	o.Ipv4Request.Unset()
+}
+
+// GetIpv4StaticOffered returns the Ipv4StaticOffered field value if set, zero value otherwise.
+func (o *DataService) GetIpv4StaticOffered() bool {
+	if o == nil || IsNil(o.Ipv4StaticOffered) {
+		var ret bool
+		return ret
+	}
+	return *o.Ipv4StaticOffered
+}
+
+// GetIpv4StaticOfferedOk returns a tuple with the Ipv4StaticOffered field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *DataService) GetIpv4StaticOfferedOk() (*bool, bool) {
+	if o == nil || IsNil(o.Ipv4StaticOffered) {
+		return nil, false
+	}
+	return o.Ipv4StaticOffered, true
+}
+
+// HasIpv4StaticOffered returns a boolean if a field has been set.
+func (o *DataService) HasIpv4StaticOffered() bool {
+	if o != nil && !IsNil(o.Ipv4StaticOffered) {
+		return true
+	}
+
+	return false
+}
+
+// SetIpv4StaticOffered gets a reference to the given bool and assigns it to the Ipv4StaticOffered field.
+func (o *DataService) SetIpv4StaticOffered(v bool) {
+	o.Ipv4StaticOffered = &v
+}
+
 // GetEndUser returns the EndUser field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *DataService) GetEndUser() string {
 	if o == nil || IsNil(o.EndUser.Get()) {
@@ -837,6 +1010,92 @@ func (o *DataService) SetEndUserNameNil() {
 // UnsetEndUserName ensures that no value is present for EndUserName, not even an explicit nil
 func (o *DataService) UnsetEndUserName() {
 	o.EndUserName.Unset()
+}
+
+// GetOnline returns the Online field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *DataService) GetOnline() bool {
+	if o == nil || IsNil(o.Online.Get()) {
+		var ret bool
+		return ret
+	}
+	return *o.Online.Get()
+}
+
+// GetOnlineOk returns a tuple with the Online field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *DataService) GetOnlineOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Online.Get(), o.Online.IsSet()
+}
+
+// HasOnline returns a boolean if a field has been set.
+func (o *DataService) HasOnline() bool {
+	if o != nil && o.Online.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetOnline gets a reference to the given NullableBool and assigns it to the Online field.
+func (o *DataService) SetOnline(v bool) {
+	o.Online.Set(&v)
+}
+
+// SetOnlineNil sets the value for Online to be an explicit nil
+func (o *DataService) SetOnlineNil() {
+	o.Online.Set(nil)
+}
+
+// UnsetOnline ensures that no value is present for Online, not even an explicit nil
+func (o *DataService) UnsetOnline() {
+	o.Online.Unset()
+}
+
+// GetLastSeenAt returns the LastSeenAt field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *DataService) GetLastSeenAt() time.Time {
+	if o == nil || IsNil(o.LastSeenAt.Get()) {
+		var ret time.Time
+		return ret
+	}
+	return *o.LastSeenAt.Get()
+}
+
+// GetLastSeenAtOk returns a tuple with the LastSeenAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *DataService) GetLastSeenAtOk() (*time.Time, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.LastSeenAt.Get(), o.LastSeenAt.IsSet()
+}
+
+// HasLastSeenAt returns a boolean if a field has been set.
+func (o *DataService) HasLastSeenAt() bool {
+	if o != nil && o.LastSeenAt.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetLastSeenAt gets a reference to the given NullableTime and assigns it to the LastSeenAt field.
+func (o *DataService) SetLastSeenAt(v time.Time) {
+	o.LastSeenAt.Set(&v)
+}
+
+// SetLastSeenAtNil sets the value for LastSeenAt to be an explicit nil
+func (o *DataService) SetLastSeenAtNil() {
+	o.LastSeenAt.Set(nil)
+}
+
+// UnsetLastSeenAt ensures that no value is present for LastSeenAt, not even an explicit nil
+func (o *DataService) UnsetLastSeenAt() {
+	o.LastSeenAt.Unset()
 }
 
 // GetEndUserDetail returns the EndUserDetail field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -1151,11 +1410,29 @@ func (o DataService) ToMap() (map[string]interface{}, error) {
 	if o.RadiusUser.IsSet() {
 		toSerialize["radiusUser"] = o.RadiusUser.Get()
 	}
+	if o.RoutedSubnet.IsSet() {
+		toSerialize["routedSubnet"] = o.RoutedSubnet.Get()
+	}
+	if o.Ipv4Type.IsSet() {
+		toSerialize["ipv4Type"] = o.Ipv4Type.Get()
+	}
+	if o.Ipv4Request.IsSet() {
+		toSerialize["ipv4Request"] = o.Ipv4Request.Get()
+	}
+	if !IsNil(o.Ipv4StaticOffered) {
+		toSerialize["ipv4StaticOffered"] = o.Ipv4StaticOffered
+	}
 	if o.EndUser.IsSet() {
 		toSerialize["endUser"] = o.EndUser.Get()
 	}
 	if o.EndUserName.IsSet() {
 		toSerialize["endUserName"] = o.EndUserName.Get()
+	}
+	if o.Online.IsSet() {
+		toSerialize["online"] = o.Online.Get()
+	}
+	if o.LastSeenAt.IsSet() {
+		toSerialize["lastSeenAt"] = o.LastSeenAt.Get()
 	}
 	if o.EndUserDetail.IsSet() {
 		toSerialize["endUserDetail"] = o.EndUserDetail.Get()
@@ -1240,8 +1517,14 @@ func (o *DataService) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "metadata")
 		delete(additionalProperties, "tags")
 		delete(additionalProperties, "radiusUser")
+		delete(additionalProperties, "routedSubnet")
+		delete(additionalProperties, "ipv4Type")
+		delete(additionalProperties, "ipv4Request")
+		delete(additionalProperties, "ipv4StaticOffered")
 		delete(additionalProperties, "endUser")
 		delete(additionalProperties, "endUserName")
+		delete(additionalProperties, "online")
+		delete(additionalProperties, "lastSeenAt")
 		delete(additionalProperties, "endUserDetail")
 		delete(additionalProperties, "requestedAt")
 		delete(additionalProperties, "activatedAt")

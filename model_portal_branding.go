@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -19,7 +19,7 @@ import (
 // checks if the PortalBranding type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &PortalBranding{}
 
-// PortalBranding The end-user portal's branding, as Portal Branding shows it in the portal. The same values theme the end-user portal and the emails your end users are sent.
+// PortalBranding The end-user portal's branding, as Portal Branding shows it in the portal. The same values theme the end-user portal and the emails your end users are sent. The `statusPage` fields brand your own status page, as Branding & Domain shows them beside its switch; each falls back to the portal's.
 type PortalBranding struct {
 	// The brand name end users see. Empty until first set.
 	DisplayName string `json:"displayName"`
@@ -38,7 +38,15 @@ type PortalBranding struct {
 	EmailLogoPosition string              `json:"emailLogoPosition"`
 	Logos             PortalBrandingLogos `json:"logos"`
 	// Where to download the icon your end users see in their browser tab and on a phone's home screen (with your token), or null when none is set and the portal shows a plain neutral icon.
-	Icon                 NullableString `json:"icon"`
+	Icon NullableString `json:"icon"`
+	// Your status page's name, such as \"Acme Network Status\", in its header and browser tab. Null uses `displayName`.
+	StatusPageName NullableString `json:"statusPageName"`
+	// Your status page's buttons and links. It carries white text, so it must reach 4.5:1 contrast against white. Null uses `brandColor`. The colours that show each service's state (green, amber and red) never change.
+	StatusPageBrandColor NullableString `json:"statusPageBrandColor" validate:"regexp=^#[0-9A-Fa-f]{6}$"`
+	// An optional background for your status page's header. Its text is white or dark ink, whichever reads on it, and one of them must reach 4.5:1. Null is a white header.
+	StatusPageHeaderColor NullableString `json:"statusPageHeaderColor" validate:"regexp=^#[0-9A-Fa-f]{6}$"`
+	// Where to download your status page's favicon (with your token), or null when none is set and the page uses `icon`.
+	StatusPageFavicon    NullableString `json:"statusPageFavicon"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -48,7 +56,7 @@ type _PortalBranding PortalBranding
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewPortalBranding(displayName string, brandColor NullableString, supportEmail NullableString, supportPhone NullableString, supportUrl NullableString, supportHours NullableString, afterHoursPhone NullableString, ticketsEnabled bool, emailLogoPosition string, logos PortalBrandingLogos, icon NullableString) *PortalBranding {
+func NewPortalBranding(displayName string, brandColor NullableString, supportEmail NullableString, supportPhone NullableString, supportUrl NullableString, supportHours NullableString, afterHoursPhone NullableString, ticketsEnabled bool, emailLogoPosition string, logos PortalBrandingLogos, icon NullableString, statusPageName NullableString, statusPageBrandColor NullableString, statusPageHeaderColor NullableString, statusPageFavicon NullableString) *PortalBranding {
 	this := PortalBranding{}
 	this.DisplayName = displayName
 	this.BrandColor = brandColor
@@ -61,6 +69,10 @@ func NewPortalBranding(displayName string, brandColor NullableString, supportEma
 	this.EmailLogoPosition = emailLogoPosition
 	this.Logos = logos
 	this.Icon = icon
+	this.StatusPageName = statusPageName
+	this.StatusPageBrandColor = statusPageBrandColor
+	this.StatusPageHeaderColor = statusPageHeaderColor
+	this.StatusPageFavicon = statusPageFavicon
 	return &this
 }
 
@@ -350,6 +362,110 @@ func (o *PortalBranding) SetIcon(v string) {
 	o.Icon.Set(&v)
 }
 
+// GetStatusPageName returns the StatusPageName field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *PortalBranding) GetStatusPageName() string {
+	if o == nil || o.StatusPageName.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.StatusPageName.Get()
+}
+
+// GetStatusPageNameOk returns a tuple with the StatusPageName field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PortalBranding) GetStatusPageNameOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.StatusPageName.Get(), o.StatusPageName.IsSet()
+}
+
+// SetStatusPageName sets field value
+func (o *PortalBranding) SetStatusPageName(v string) {
+	o.StatusPageName.Set(&v)
+}
+
+// GetStatusPageBrandColor returns the StatusPageBrandColor field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *PortalBranding) GetStatusPageBrandColor() string {
+	if o == nil || o.StatusPageBrandColor.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.StatusPageBrandColor.Get()
+}
+
+// GetStatusPageBrandColorOk returns a tuple with the StatusPageBrandColor field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PortalBranding) GetStatusPageBrandColorOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.StatusPageBrandColor.Get(), o.StatusPageBrandColor.IsSet()
+}
+
+// SetStatusPageBrandColor sets field value
+func (o *PortalBranding) SetStatusPageBrandColor(v string) {
+	o.StatusPageBrandColor.Set(&v)
+}
+
+// GetStatusPageHeaderColor returns the StatusPageHeaderColor field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *PortalBranding) GetStatusPageHeaderColor() string {
+	if o == nil || o.StatusPageHeaderColor.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.StatusPageHeaderColor.Get()
+}
+
+// GetStatusPageHeaderColorOk returns a tuple with the StatusPageHeaderColor field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PortalBranding) GetStatusPageHeaderColorOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.StatusPageHeaderColor.Get(), o.StatusPageHeaderColor.IsSet()
+}
+
+// SetStatusPageHeaderColor sets field value
+func (o *PortalBranding) SetStatusPageHeaderColor(v string) {
+	o.StatusPageHeaderColor.Set(&v)
+}
+
+// GetStatusPageFavicon returns the StatusPageFavicon field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *PortalBranding) GetStatusPageFavicon() string {
+	if o == nil || o.StatusPageFavicon.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.StatusPageFavicon.Get()
+}
+
+// GetStatusPageFaviconOk returns a tuple with the StatusPageFavicon field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PortalBranding) GetStatusPageFaviconOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.StatusPageFavicon.Get(), o.StatusPageFavicon.IsSet()
+}
+
+// SetStatusPageFavicon sets field value
+func (o *PortalBranding) SetStatusPageFavicon(v string) {
+	o.StatusPageFavicon.Set(&v)
+}
+
 func (o PortalBranding) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -371,6 +487,10 @@ func (o PortalBranding) ToMap() (map[string]interface{}, error) {
 	toSerialize["emailLogoPosition"] = o.EmailLogoPosition
 	toSerialize["logos"] = o.Logos
 	toSerialize["icon"] = o.Icon.Get()
+	toSerialize["statusPageName"] = o.StatusPageName.Get()
+	toSerialize["statusPageBrandColor"] = o.StatusPageBrandColor.Get()
+	toSerialize["statusPageHeaderColor"] = o.StatusPageHeaderColor.Get()
+	toSerialize["statusPageFavicon"] = o.StatusPageFavicon.Get()
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -395,6 +515,10 @@ func (o *PortalBranding) UnmarshalJSON(data []byte) (err error) {
 		"emailLogoPosition",
 		"logos",
 		"icon",
+		"statusPageName",
+		"statusPageBrandColor",
+		"statusPageHeaderColor",
+		"statusPageFavicon",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -435,6 +559,10 @@ func (o *PortalBranding) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "emailLogoPosition")
 		delete(additionalProperties, "logos")
 		delete(additionalProperties, "icon")
+		delete(additionalProperties, "statusPageName")
+		delete(additionalProperties, "statusPageBrandColor")
+		delete(additionalProperties, "statusPageHeaderColor")
+		delete(additionalProperties, "statusPageFavicon")
 		o.AdditionalProperties = additionalProperties
 	}
 

@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -24,7 +24,11 @@ type PortalBrandingLogos struct {
 	// The main logo, also the logo on your end users' invoices.
 	Light NullableString `json:"light"`
 	// The logo shown in dark mode.
-	Dark                 NullableString `json:"dark"`
+	Dark NullableString `json:"dark"`
+	// Your status page's own logo, for a white header. Null uses the main logo. Set it with the `status` variant.
+	Status NullableString `json:"status"`
+	// Your status page's logo for a header background that takes white text. Null uses the dark-mode logo, then the status page's logo. Set it with the `status-dark` variant.
+	StatusDark           NullableString `json:"statusDark"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -34,10 +38,12 @@ type _PortalBrandingLogos PortalBrandingLogos
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewPortalBrandingLogos(light NullableString, dark NullableString) *PortalBrandingLogos {
+func NewPortalBrandingLogos(light NullableString, dark NullableString, status NullableString, statusDark NullableString) *PortalBrandingLogos {
 	this := PortalBrandingLogos{}
 	this.Light = light
 	this.Dark = dark
+	this.Status = status
+	this.StatusDark = statusDark
 	return &this
 }
 
@@ -101,6 +107,58 @@ func (o *PortalBrandingLogos) SetDark(v string) {
 	o.Dark.Set(&v)
 }
 
+// GetStatus returns the Status field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *PortalBrandingLogos) GetStatus() string {
+	if o == nil || o.Status.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.Status.Get()
+}
+
+// GetStatusOk returns a tuple with the Status field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PortalBrandingLogos) GetStatusOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Status.Get(), o.Status.IsSet()
+}
+
+// SetStatus sets field value
+func (o *PortalBrandingLogos) SetStatus(v string) {
+	o.Status.Set(&v)
+}
+
+// GetStatusDark returns the StatusDark field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *PortalBrandingLogos) GetStatusDark() string {
+	if o == nil || o.StatusDark.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.StatusDark.Get()
+}
+
+// GetStatusDarkOk returns a tuple with the StatusDark field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *PortalBrandingLogos) GetStatusDarkOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.StatusDark.Get(), o.StatusDark.IsSet()
+}
+
+// SetStatusDark sets field value
+func (o *PortalBrandingLogos) SetStatusDark(v string) {
+	o.StatusDark.Set(&v)
+}
+
 func (o PortalBrandingLogos) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -113,6 +171,8 @@ func (o PortalBrandingLogos) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["light"] = o.Light.Get()
 	toSerialize["dark"] = o.Dark.Get()
+	toSerialize["status"] = o.Status.Get()
+	toSerialize["statusDark"] = o.StatusDark.Get()
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -128,6 +188,8 @@ func (o *PortalBrandingLogos) UnmarshalJSON(data []byte) (err error) {
 	requiredProperties := []string{
 		"light",
 		"dark",
+		"status",
+		"statusDark",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -159,6 +221,8 @@ func (o *PortalBrandingLogos) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "light")
 		delete(additionalProperties, "dark")
+		delete(additionalProperties, "status")
+		delete(additionalProperties, "statusDark")
 		o.AdditionalProperties = additionalProperties
 	}
 

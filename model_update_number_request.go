@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -20,7 +20,7 @@ var _ MappedNullable = &UpdateNumberRequest{}
 
 // UpdateNumberRequest struct for UpdateNumberRequest
 type UpdateNumberRequest struct {
-	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks and residential lines count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
+	// Your own reference for this object, such as your customer or job id. It saves you keeping a map from our ids to yours. It can be up to 64 letters, digits, `_`, `.` or `-`. It is unique on your account for each kind of object. Two trunks cannot share one, but a trunk and a ticket can, and so can a trunk and a VPN user. Trunks, residential lines and Teams Direct Routing services count as one kind, so a trunk and a line cannot share one either. A port in takes one too, kept for the port. The list's `externalRef` filter matches it exactly. Set it on create or with PATCH, on create only for a port in, or on an SMS sender request when you ask for the sender. Send null to clear it. Null when none is set.
 	ExternalRef NullableString        `json:"externalRef,omitempty" validate:"regexp=^[A-Za-z0-9_.\\-]+$"`
 	Metadata    NullableMetadataInput `json:"metadata,omitempty"`
 	// A label or description for this number, up to 80 characters. Null or empty clears it.
@@ -30,7 +30,8 @@ type UpdateNumberRequest struct {
 	// The target for the route, interpreted per `routeType` (see above). Omit it, or send null, for `disconnected`. A `redirect` to 000, 112 or 106, in any form, is a `422`, \"Calls can’t be diverted to an emergency number (000, 112 or 106).\"
 	RouteTarget NullableString `json:"routeTarget,omitempty"`
 	// For `routeType` `disconnected`, what the caller hears. Defaults to `hangup` when omitted or null.
-	DisconnectResponse NullableString `json:"disconnectResponse,omitempty"`
+	DisconnectResponse NullableString       `json:"disconnectResponse,omitempty"`
+	VoicemailBox       NullableVoicemailBox `json:"voicemailBox,omitempty"`
 	// Send `true` with `routeType` to replace a chain of more than one route with the single route. Without it, such a number answers `409`.
 	ReplaceRouting *bool `json:"replaceRouting,omitempty"`
 	// The whole routing chain, first route first. Replaces the number's chain.
@@ -309,6 +310,49 @@ func (o *UpdateNumberRequest) UnsetDisconnectResponse() {
 	o.DisconnectResponse.Unset()
 }
 
+// GetVoicemailBox returns the VoicemailBox field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *UpdateNumberRequest) GetVoicemailBox() VoicemailBox {
+	if o == nil || IsNil(o.VoicemailBox.Get()) {
+		var ret VoicemailBox
+		return ret
+	}
+	return *o.VoicemailBox.Get()
+}
+
+// GetVoicemailBoxOk returns a tuple with the VoicemailBox field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *UpdateNumberRequest) GetVoicemailBoxOk() (*VoicemailBox, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.VoicemailBox.Get(), o.VoicemailBox.IsSet()
+}
+
+// HasVoicemailBox returns a boolean if a field has been set.
+func (o *UpdateNumberRequest) HasVoicemailBox() bool {
+	if o != nil && o.VoicemailBox.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetVoicemailBox gets a reference to the given NullableVoicemailBox and assigns it to the VoicemailBox field.
+func (o *UpdateNumberRequest) SetVoicemailBox(v VoicemailBox) {
+	o.VoicemailBox.Set(&v)
+}
+
+// SetVoicemailBoxNil sets the value for VoicemailBox to be an explicit nil
+func (o *UpdateNumberRequest) SetVoicemailBoxNil() {
+	o.VoicemailBox.Set(nil)
+}
+
+// UnsetVoicemailBox ensures that no value is present for VoicemailBox, not even an explicit nil
+func (o *UpdateNumberRequest) UnsetVoicemailBox() {
+	o.VoicemailBox.Unset()
+}
+
 // GetReplaceRouting returns the ReplaceRouting field value if set, zero value otherwise.
 func (o *UpdateNumberRequest) GetReplaceRouting() bool {
 	if o == nil || IsNil(o.ReplaceRouting) {
@@ -497,6 +541,9 @@ func (o UpdateNumberRequest) ToMap() (map[string]interface{}, error) {
 	if o.DisconnectResponse.IsSet() {
 		toSerialize["disconnectResponse"] = o.DisconnectResponse.Get()
 	}
+	if o.VoicemailBox.IsSet() {
+		toSerialize["voicemailBox"] = o.VoicemailBox.Get()
+	}
 	if !IsNil(o.ReplaceRouting) {
 		toSerialize["replaceRouting"] = o.ReplaceRouting
 	}
@@ -540,6 +587,7 @@ func (o *UpdateNumberRequest) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "routeType")
 		delete(additionalProperties, "routeTarget")
 		delete(additionalProperties, "disconnectResponse")
+		delete(additionalProperties, "voicemailBox")
 		delete(additionalProperties, "replaceRouting")
 		delete(additionalProperties, "routing")
 		delete(additionalProperties, "emergencyAddressId")

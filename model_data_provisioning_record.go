@@ -1,9 +1,9 @@
 /*
 Check Networks API
 
-The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python and JavaScript, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
+The Check Networks API lets you run your services from your own systems: qualify and order NBN and Opticomm data services, manage phone numbers, SIP trunks and SMS, raise support tickets, receive webhooks, and read your account and billing.  This is the reference: every endpoint and webhook, with the scope it needs, its parameters, its responses and request samples. How the API works, the guides and the client libraries are on the [developer site](https://api.checknetworks.tools/docs/):  - [Quick start](https://api.checknetworks.tools/docs/start/quick-start/):   a key, a token and a first call against the sandbox. - [Conventions](https://api.checknetworks.tools/docs/concepts/conventions/):   names, money, lists, time zones and the error body. - [Errors](https://api.checknetworks.tools/docs/concepts/errors/),   [retrying writes safely](https://api.checknetworks.tools/docs/concepts/idempotency/),   [rate limits](https://api.checknetworks.tools/docs/concepts/limits/) and   [versions and deprecation](https://api.checknetworks.tools/docs/concepts/versioning/). - [Webhooks](https://api.checknetworks.tools/docs/webhooks/webhooks/) and   every [event type](https://api.checknetworks.tools/docs/webhooks/event-types/). - [Client libraries](https://api.checknetworks.tools/docs/sdks/client-libraries/)   for PHP, Python, JavaScript, .NET and Go, and the   [changelog](https://api.checknetworks.tools/docs/reference/changelog/).  Endpoints marked **Coming Soon** are published early so you can build against them. Until they go live they answer `501 - Not Implemented`.  For help with the API, email support@checknetworks.com.au and quote the `CN-Message-Id` header of the response.
 
-API version: 2.0.0-pre.9
+API version: 2.0.0-pre.10
 Contact: support@checknetworks.com.au
 */
 
@@ -32,11 +32,16 @@ type DataProvisioningRecord struct {
 	DeliveryMode *string `json:"deliveryMode,omitempty"`
 	// The Layer 3 session protocol. Null for Layer 2.
 	Protocol NullableString `json:"protocol,omitempty"`
-	// Whether the IPv4 address is held stable. Null for Layer 2.
+	// Whether the service has a static public IPv4 address. Null for Layer 2.
 	StaticIp NullableBool `json:"staticIp,omitempty"`
+	// The IPv4 type asked for: `cgnat`, `dynamic` (public, once we approve it) or `static`. Null for Layer 2.
+	Ipv4Type NullableString `json:"ipv4Type,omitempty"`
 	// Whether IPv6 is provisioned. Null for Layer 2.
 	Ipv6 NullableBool `json:"ipv6,omitempty"`
-	// Layer 2 only. The interconnect this service hands off on.
+	// Layer 2 only. The interconnect this service hands off on, as `GET /data/interconnects` names it.
+	InterconnectId NullableString `json:"interconnectId,omitempty"`
+	// The same as `interconnectId`, kept for compatibility. Use `interconnectId`.
+	// Deprecated
 	Handoff NullableString `json:"handoff,omitempty"`
 	// Layer 2 only. The outer VLAN.
 	STag NullableInt32 `json:"sTag,omitempty"`
@@ -325,6 +330,49 @@ func (o *DataProvisioningRecord) UnsetStaticIp() {
 	o.StaticIp.Unset()
 }
 
+// GetIpv4Type returns the Ipv4Type field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *DataProvisioningRecord) GetIpv4Type() string {
+	if o == nil || IsNil(o.Ipv4Type.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.Ipv4Type.Get()
+}
+
+// GetIpv4TypeOk returns a tuple with the Ipv4Type field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *DataProvisioningRecord) GetIpv4TypeOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Ipv4Type.Get(), o.Ipv4Type.IsSet()
+}
+
+// HasIpv4Type returns a boolean if a field has been set.
+func (o *DataProvisioningRecord) HasIpv4Type() bool {
+	if o != nil && o.Ipv4Type.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetIpv4Type gets a reference to the given NullableString and assigns it to the Ipv4Type field.
+func (o *DataProvisioningRecord) SetIpv4Type(v string) {
+	o.Ipv4Type.Set(&v)
+}
+
+// SetIpv4TypeNil sets the value for Ipv4Type to be an explicit nil
+func (o *DataProvisioningRecord) SetIpv4TypeNil() {
+	o.Ipv4Type.Set(nil)
+}
+
+// UnsetIpv4Type ensures that no value is present for Ipv4Type, not even an explicit nil
+func (o *DataProvisioningRecord) UnsetIpv4Type() {
+	o.Ipv4Type.Unset()
+}
+
 // GetIpv6 returns the Ipv6 field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *DataProvisioningRecord) GetIpv6() bool {
 	if o == nil || IsNil(o.Ipv6.Get()) {
@@ -368,7 +416,51 @@ func (o *DataProvisioningRecord) UnsetIpv6() {
 	o.Ipv6.Unset()
 }
 
+// GetInterconnectId returns the InterconnectId field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *DataProvisioningRecord) GetInterconnectId() string {
+	if o == nil || IsNil(o.InterconnectId.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.InterconnectId.Get()
+}
+
+// GetInterconnectIdOk returns a tuple with the InterconnectId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *DataProvisioningRecord) GetInterconnectIdOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.InterconnectId.Get(), o.InterconnectId.IsSet()
+}
+
+// HasInterconnectId returns a boolean if a field has been set.
+func (o *DataProvisioningRecord) HasInterconnectId() bool {
+	if o != nil && o.InterconnectId.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetInterconnectId gets a reference to the given NullableString and assigns it to the InterconnectId field.
+func (o *DataProvisioningRecord) SetInterconnectId(v string) {
+	o.InterconnectId.Set(&v)
+}
+
+// SetInterconnectIdNil sets the value for InterconnectId to be an explicit nil
+func (o *DataProvisioningRecord) SetInterconnectIdNil() {
+	o.InterconnectId.Set(nil)
+}
+
+// UnsetInterconnectId ensures that no value is present for InterconnectId, not even an explicit nil
+func (o *DataProvisioningRecord) UnsetInterconnectId() {
+	o.InterconnectId.Unset()
+}
+
 // GetHandoff returns the Handoff field value if set, zero value otherwise (both if not set or set to explicit null).
+// Deprecated
 func (o *DataProvisioningRecord) GetHandoff() string {
 	if o == nil || IsNil(o.Handoff.Get()) {
 		var ret string
@@ -380,6 +472,7 @@ func (o *DataProvisioningRecord) GetHandoff() string {
 // GetHandoffOk returns a tuple with the Handoff field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
+// Deprecated
 func (o *DataProvisioningRecord) GetHandoffOk() (*string, bool) {
 	if o == nil {
 		return nil, false
@@ -397,6 +490,7 @@ func (o *DataProvisioningRecord) HasHandoff() bool {
 }
 
 // SetHandoff gets a reference to the given NullableString and assigns it to the Handoff field.
+// Deprecated
 func (o *DataProvisioningRecord) SetHandoff(v string) {
 	o.Handoff.Set(&v)
 }
@@ -614,8 +708,14 @@ func (o DataProvisioningRecord) ToMap() (map[string]interface{}, error) {
 	if o.StaticIp.IsSet() {
 		toSerialize["staticIp"] = o.StaticIp.Get()
 	}
+	if o.Ipv4Type.IsSet() {
+		toSerialize["ipv4Type"] = o.Ipv4Type.Get()
+	}
 	if o.Ipv6.IsSet() {
 		toSerialize["ipv6"] = o.Ipv6.Get()
+	}
+	if o.InterconnectId.IsSet() {
+		toSerialize["interconnectId"] = o.InterconnectId.Get()
 	}
 	if o.Handoff.IsSet() {
 		toSerialize["handoff"] = o.Handoff.Get()
@@ -661,7 +761,9 @@ func (o *DataProvisioningRecord) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "deliveryMode")
 		delete(additionalProperties, "protocol")
 		delete(additionalProperties, "staticIp")
+		delete(additionalProperties, "ipv4Type")
 		delete(additionalProperties, "ipv6")
+		delete(additionalProperties, "interconnectId")
 		delete(additionalProperties, "handoff")
 		delete(additionalProperties, "sTag")
 		delete(additionalProperties, "cTag")
